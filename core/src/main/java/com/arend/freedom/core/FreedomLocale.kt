@@ -19,7 +19,7 @@ object FreedomLocale {
 
     fun current(): String = FreedomStorage.readConfig("language")?.takeIf { it in supported } ?: SYSTEM
 
-    fun set(language: String) = FreedomStorage.writeConfig("language", language)
+    fun set(language: String): Boolean = FreedomStorage.writeConfig("language", language)
 
     fun wrap(base: Context): Context {
         val lang = current()

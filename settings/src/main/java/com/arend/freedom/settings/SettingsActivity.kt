@@ -78,6 +78,8 @@ class SettingsActivity : ComponentActivity() {
 
     private var colors by mutableStateOf<FreedomColors>(FreedomThemes.Eagle)
     private var hasStorage by mutableStateOf(false)
+    /** Shared settings usable (directly or through the launcher): no storage permission needed. */
+    private var configOk by mutableStateOf(false)
     private var screen by mutableStateOf(Screen.MAIN)
     private var liteMode by mutableStateOf("auto")
     private var lockOn by mutableStateOf(false)
@@ -119,6 +121,7 @@ class SettingsActivity : ComponentActivity() {
         if (FreedomLocale.current() != appliedLanguage) { recreate(); return }
         enterImmersive()
         hasStorage = FreedomStorage.hasAccess()
+        configOk = FreedomStorage.canUseConfig()
         FreedomStorage.ensureLayout()
         colors = FreedomThemes.active()
         liteMode = FreedomPerformance.mode()
@@ -158,7 +161,7 @@ class SettingsActivity : ComponentActivity() {
                     "off" -> R.string.lite_off
                     else -> R.string.lite_auto
                 })) {
-                    if (!hasStorage) return@Entry
+                    if (!configOk) return@Entry
                     val nextMode = when (mode) { "auto" -> "on"; "on" -> "off"; else -> null }
                     FreedomPerformance.setLite(nextMode)
                     liteMode = FreedomPerformance.mode()
@@ -320,13 +323,13 @@ class SettingsActivity : ComponentActivity() {
                 )
             }
         }
-        if (!hasStorage) {
+        if (!configOk) {
             Text(stringResource(R.string.no_storage_feature), color = colors.textDim, modifier = Modifier.padding(16.dp))
         }
     }
 
     private fun setLanguage(lang: String) {
-        if (!hasStorage) return
+        if (!configOk) return
         FreedomLocale.set(lang)
         recreate()
     }

@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.arend.freedom.core.FreedomStorage
 import org.json.JSONObject
-import java.io.File
 
 /** A Freedom theme. Loaded from Freedom/themes/<name>/theme.json, or one of the built-ins. */
 data class FreedomColors(
@@ -62,20 +61,18 @@ object FreedomThemes {
 
     /** Names of all available themes (built-in + folders in Freedom/themes). */
     fun available(): List<String> {
-        val custom = if (!FreedomStorage.hasAccess()) emptyList() else runCatching {
-            FreedomStorage.themes.listFiles { f -> File(f, "theme.json").isFile }?.map { it.name }.orEmpty()
-        }.getOrDefault(emptyList())
+        val custom = FreedomStorage.customThemes()
         return (builtIns.map { it.name } + custom).distinct()
     }
 
     fun active(): FreedomColors = load(FreedomStorage.readConfig("theme") ?: Eagle.name)
 
-    fun setActive(name: String) = FreedomStorage.writeConfig("theme", name)
+    fun setActive(name: String): Boolean = FreedomStorage.writeConfig("theme", name)
 
     fun load(name: String): FreedomColors {
         builtIns.firstOrNull { it.name == name }?.let { return it }
-        val file = File(FreedomStorage.themes, "$name/theme.json")
-        return runCatching { parse(name, JSONObject(file.readText())) }.getOrDefault(Eagle)
+        val json = FreedomStorage.themeJson(name) ?: return Eagle
+        return runCatching { parse(name, JSONObject(json)) }.getOrDefault(Eagle)
     }
 
     private fun parse(name: String, j: JSONObject): FreedomColors {

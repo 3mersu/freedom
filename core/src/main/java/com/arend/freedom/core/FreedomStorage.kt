@@ -77,17 +77,46 @@ object FreedomStorage {
     }
 
     /**
-     * Reads a shared setting. Never throws: without storage access (each Freedom app needs its
-     * own permission) it returns null and the caller uses its default.
+     * Reads a shared setting. Never throws. Apps without storage access read it through the
+     * Freedom launcher (see [FreedomConfigProvider]), so only the launcher needs that permission.
      */
-    fun readConfig(key: String): String? {
-        if (!hasAccess()) return null
-        return runCatching { File(config, key).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
-    }
+    fun readConfig(key: String): String? =
+        if (hasAccess()) readConfigDirect(key) else ConfigBridge.get(key)
 
     /** Writes a shared setting. Returns false (and never throws) when it could not be saved. */
     fun writeConfig(key: String, value: String): Boolean =
-        ensureLayout() && runCatching { File(config, key).writeText(value) }.isSuccess
+        if (hasAccess()) writeConfigDirect(key, value) else ConfigBridge.put(key, value)
+
+    /** True when shared settings can be read and saved, directly or through the launcher. */
+    fun canUseConfig(): Boolean = hasAccess() || ConfigBridge.available()
+
+    internal fun readConfigDirect(key: String): String? {
+        if (!isSafeName(key)) return null
+        return runCatching { File(config, key).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
+    }
+
+    internal fun writeConfigDirect(key: String, value: String): Boolean =
+        isSafeName(key) && ensureLayout() && runCatching { File(config, key).writeText(value) }.isSuccess
+
+    /** Custom theme names (folders with theme.json) and their JSON, directly or via the launcher. */
+    fun customThemes(): List<String> =
+        if (hasAccess()) customThemesDirect() else ConfigBridge.themes()
+
+    fun themeJson(name: String): String? =
+        if (hasAccess()) themeJsonDirect(name) else ConfigBridge.theme(name)
+
+    internal fun customThemesDirect(): List<String> = runCatching {
+        themes.listFiles { f -> File(f, "theme.json").isFile }?.map { it.name }.orEmpty()
+    }.getOrDefault(emptyList())
+
+    internal fun themeJsonDirect(name: String): String? {
+        if (!isSafeName(name)) return null
+        return runCatching { File(themes, "$name/theme.json").takeIf { it.isFile }?.readText() }.getOrNull()
+    }
+
+    /** Keys and theme names are plain file names: no path tricks through the bridge. */
+    internal fun isSafeName(n: String) =
+        n.isNotBlank() && n.length <= 64 && n != "." && n != ".." && n.all { it.isLetterOrDigit() || it in "._-" }
 
     /** Current wallpaper file chosen by the user, if any. */
     fun currentWallpaper(): File? {

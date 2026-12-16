@@ -10,6 +10,13 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
+    <!-- Read/save shared settings through the launcher (only apps signed with the Freedom key). -->
+    <!-- Declared by every Freedom app, so the install order does not matter. -->
+    <permission
+        android:name="com.arend.freedom.permission.CONFIG"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.arend.freedom.permission.CONFIG" />
+
     <!-- Lets any Freedom app see the other Freedom apps (Android 11+ package visibility). -->
     <queries>
         <intent>
@@ -20,6 +27,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <provider android:authorities="com.arend.freedom.config" />
     </queries>
 
     <!-- requestLegacyExternalStorage: Android 10 keeps classic file access to the Freedom folder. -->
