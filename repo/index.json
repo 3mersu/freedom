@@ -106,6 +106,21 @@
       "category": "utilities",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-files.apk"
+    },
+    {
+      "id": "webapp",
+      "package": "com.arend.freedom.tools.webapp",
+      "name": {
+        "en": "WebApp",
+        "pt": "WebApp"
+      },
+      "description": {
+        "en": "Saved sites that open inside Freedom, with a built-in browser.",
+        "pt": "Sites salvos que abrem dentro do Freedom, com navegador interno."
+      },
+      "category": "web",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webapp.apk"
     }
   ]
 }
