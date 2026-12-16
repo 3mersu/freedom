@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hash</string>
+    <string name="subtitle">Checksums de texto e arquivos</string>
+    <string name="text">Texto</string>
+    <string name="file">Arquivo</string>
+    <string name="pick_file">Escolher arquivo…</string>
+    <string name="compare">Comparar com (opcional)</string>
+    <string name="match">✓ confere</string>
+    <string name="no_match">✗ não confere</string>
+    <string name="calc">Calcular</string>
+    <string name="copy_hint">Toque no resultado para copiar</string>
+</resources>

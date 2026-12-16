@@ -61,6 +61,21 @@
       "category": "system",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"
+    },
+    {
+      "id": "hash",
+      "package": "com.arend.freedom.tools.hash",
+      "name": {
+        "en": "Hash",
+        "pt": "Hash"
+      },
+      "description": {
+        "en": "MD5, SHA-1, SHA-256 and SHA-512 of text and files; compare checksums.",
+        "pt": "MD5, SHA-1, SHA-256 e SHA-512 de textos e arquivos; compara checksums."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-hash.apk"
     }
   ]
 }

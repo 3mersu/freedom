@@ -35,6 +35,9 @@ jobs:
           for m in launcher terminal settings installer; do
             cp "$m/build/outputs/apk/release/$m-release.apk" "dist/freedom-$m.apk"
           done
+          for t in tools/*/; do t=$(basename "$t")
+            cp "tools/$t/build/outputs/apk/release/$t-release.apk" "dist/freedom-$t.apk"
+          done
           ls -la dist
 
       - uses: actions/upload-artifact@v4
