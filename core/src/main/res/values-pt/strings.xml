@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freedom_storage_title">Acesso ao armazenamento</string>
+    <string name="freedom_storage_message">O Freedom guarda temas, papéis de parede e a pasta home do terminal na pasta Freedom. Permita o acesso a todos os arquivos para usá-los.</string>
+    <string name="freedom_allow">Permitir</string>
+    <string name="cat_info_gathering">Coleta de Informações</string>
+    <string name="cat_web">Aplicações Web</string>
+    <string name="cat_passwords">Ataques de Senha</string>
+    <string name="cat_wireless">Redes Sem Fio</string>
+    <string name="cat_network">Rede</string>
+    <string name="cat_utilities">Utilitários</string>
+    <string name="cat_system">Sistema</string>
+    <string name="cat_other">Outros</string>
+    <string name="cat_android">Apps Android</string>
+</resources>

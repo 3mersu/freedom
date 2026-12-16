@@ -1,0 +1,384 @@
+package com.arend.freedom.launcher
+
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Drawable
+import android.os.BatteryManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import androidx.core.graphics.drawable.toBitmap
+import com.arend.freedom.core.FreedomApp
+import com.arend.freedom.core.FreedomCategory
+import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.labelRes
+import com.arend.freedom.core.theme.LocalFreedomColors
+import com.arend.freedom.core.theme.TerminalFont
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun HomeScreen(
+    apps: List<FreedomApp>,
+    menuOpen: Boolean,
+    onMenuOpenChange: (Boolean) -> Unit,
+    hasStorage: Boolean,
+    isDefaultHome: Boolean,
+    themeName: String,
+    onLaunch: (FreedomApp) -> Unit,
+    onRequestStorage: () -> Unit,
+    onRequestDefault: () -> Unit,
+    onNextTheme: () -> Unit,
+    onAndroidSettings: () -> Unit,
+    onExit: () -> Unit,
+    onAddApps: () -> Unit,
+) {
+    val c = LocalFreedomColors.current
+    Box(Modifier.fillMaxSize().background(c.background)) {
+        Wallpaper(hasStorage)
+
+        Column(Modifier.fillMaxSize()) {
+            TopPanel(
+                pinned = apps.filter { it.isOfficial }.take(4),
+                onMenu = { onMenuOpenChange(!menuOpen) },
+                onLaunch = onLaunch,
+            )
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!isDefaultHome) {
+                    Notice(
+                        title = stringResource(R.string.set_default_title),
+                        message = stringResource(R.string.set_default_message),
+                        action = stringResource(R.string.set_default_action),
+                        onAction = onRequestDefault,
+                    )
+                }
+                if (!hasStorage) {
+                    Notice(
+                        title = stringResource(com.arend.freedom.core.R.string.freedom_storage_title),
+                        message = stringResource(com.arend.freedom.core.R.string.freedom_storage_message),
+                        action = stringResource(com.arend.freedom.core.R.string.freedom_allow),
+                        onAction = onRequestStorage,
+                    )
+                }
+            }
+            DesktopIcons(apps, onLaunch)
+        }
+
+        AnimatedVisibility(
+            visible = menuOpen,
+            enter = fadeIn() + slideInVertically { -it / 8 },
+            exit = fadeOut() + slideOutVertically { -it / 8 },
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f))
+                    .clickable { onMenuOpenChange(false) },
+            ) {
+                AppMenu(
+                    apps = apps,
+                    themeName = themeName,
+                    onLaunch = onLaunch,
+                    onNextTheme = onNextTheme,
+                    onAndroidSettings = onAndroidSettings,
+                    onExit = onExit,
+                    onAddApps = onAddApps,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Wallpaper(hasStorage: Boolean) {
+    val c = LocalFreedomColors.current
+    val file = remember(hasStorage) { FreedomStorage.currentWallpaper() }
+    val bitmap = remember(file?.path, file?.lastModified()) {
+        file?.let { f ->
+            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+            runCatching { BitmapFactory.decodeFile(f.path, opts)?.asImageBitmap() }.getOrNull()
+        }
+    }
+    if (bitmap != null) {
+        Image(bitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    } else {
+        // Default wallpaper: dark gradient with the Freedom eagle.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.radialGradient(listOf(c.surface, c.background), radius = 1400f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painterResource(com.arend.freedom.core.R.drawable.ic_freedom_eagle),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(c.accent),
+                    modifier = Modifier.size(220.dp).alpha(0.85f),
+                )
+                Text(
+                    "FREEDOM",
+                    color = c.text.copy(alpha = 0.85f),
+                    fontFamily = TerminalFont,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 28.sp,
+                    letterSpacing = 10.sp,
+                )
+                Text(
+                    "your device, your rules",
+                    color = c.textDim,
+                    fontFamily = TerminalFont,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Top panel, desktop-Linux style: menu button, pinned apps, clock and battery. */
+@Composable
+private fun TopPanel(pinned: List<FreedomApp>, onMenu: () -> Unit, onLaunch: (FreedomApp) -> Unit) {
+    val c = LocalFreedomColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .background(c.panel)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .clickable(onClick = onMenu),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painterResource(com.arend.freedom.core.R.drawable.ic_freedom_eagle),
+                contentDescription = "Menu",
+                colorFilter = ColorFilter.tint(c.accent),
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        pinned.forEach { app ->
+            AppIcon(app.icon, Modifier.size(34.dp).padding(5.dp).clickable { onLaunch(app) })
+        }
+        Spacer(Modifier.weight(1f))
+        PanelStatus()
+    }
+}
+
+@Composable
+private fun PanelStatus() {
+    val c = LocalFreedomColors.current
+    val context = LocalContext.current
+    var now by remember { mutableStateOf(Date()) }
+    var battery by remember { mutableStateOf(-1) }
+    LaunchedEffect(Unit) {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        while (true) {
+            now = Date()
+            battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+            delay(15_000)
+        }
+    }
+    val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
+    val style = TextStyle(color = c.text, fontFamily = TerminalFont, fontSize = 13.sp)
+    if (battery >= 0) Text("⚡$battery%", style = style.copy(color = c.textDim))
+    Spacer(Modifier.width(10.dp))
+    Text(time, style = style.copy(fontWeight = FontWeight.Bold))
+    Spacer(Modifier.width(6.dp))
+}
+
+@Composable
+private fun DesktopIcons(apps: List<FreedomApp>, onLaunch: (FreedomApp) -> Unit) {
+    val c = LocalFreedomColors.current
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        apps.filter { it.isOfficial }.forEach { app ->
+            Column(
+                Modifier.width(76.dp).clickable { onLaunch(app) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AppIcon(app.icon, Modifier.size(44.dp))
+                Text(
+                    app.label,
+                    color = c.text,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppMenu(
+    apps: List<FreedomApp>,
+    themeName: String,
+    onLaunch: (FreedomApp) -> Unit,
+    onNextTheme: () -> Unit,
+    onAndroidSettings: () -> Unit,
+    onExit: () -> Unit,
+    onAddApps: () -> Unit,
+) {
+    val c = LocalFreedomColors.current
+    var query by remember { mutableStateOf("") }
+    val filtered = apps.filter { query.isBlank() || it.label.contains(query, ignoreCase = true) }
+    val grouped = FreedomCategory.entries
+        .map { cat -> cat to filtered.filter { it.category == cat } }
+        .filter { it.second.isNotEmpty() }
+
+    Column(
+        Modifier
+            .padding(top = 44.dp, start = 6.dp, end = 6.dp, bottom = 6.dp)
+            .widthIn(max = 420.dp)
+            .fillMaxWidth()
+            .background(c.surface.copy(alpha = 0.97f), RoundedCornerShape(6.dp))
+            .border(1.dp, c.accent.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
+            .clickable(enabled = false) {}
+            .padding(10.dp),
+    ) {
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = TextStyle(color = c.text, fontFamily = TerminalFont, fontSize = 14.sp),
+            cursorBrush = SolidColor(c.accent),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(c.background, RoundedCornerShape(4.dp))
+                .padding(10.dp),
+            decorationBox = { inner ->
+                if (query.isEmpty()) Text(stringResource(R.string.menu_search), color = c.textDim, fontSize = 14.sp)
+                inner()
+            },
+        )
+        Spacer(Modifier.height(8.dp))
+        if (grouped.isEmpty()) {
+            Text(stringResource(R.string.menu_empty), color = c.textDim, modifier = Modifier.padding(12.dp))
+        }
+        LazyColumn(Modifier.weight(1f, fill = false)) {
+            grouped.forEach { (cat, list) ->
+                item(key = "h_${cat.id}") {
+                    Text(
+                        stringResource(cat.labelRes()),
+                        color = c.accent,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 4.dp),
+                    )
+                }
+                items(list, key = { "${it.packageName}/${it.activityName}" }) { app ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onLaunch(app) }
+                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AppIcon(app.icon, Modifier.size(28.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(app.label, color = c.text, fontSize = 15.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.textDim.copy(alpha = 0.3f)))
+        MenuAction(stringResource(R.string.menu_add_apps), onAddApps)
+        MenuAction(stringResource(R.string.menu_theme, themeName), onNextTheme)
+        MenuAction(stringResource(R.string.menu_android_settings), onAndroidSettings)
+        MenuAction(stringResource(R.string.menu_exit), onExit)
+    }
+}
+
+@Composable
+private fun MenuAction(label: String, onClick: () -> Unit) {
+    val c = LocalFreedomColors.current
+    Text(
+        label,
+        color = c.text,
+        fontSize = 14.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+    )
+}
+
+@Composable
+private fun Notice(title: String, message: String, action: String, onAction: () -> Unit) {
+    val c = LocalFreedomColors.current
+    Column(
+        Modifier
+            .widthIn(max = 420.dp)
+            .background(c.surface.copy(alpha = 0.95f), RoundedCornerShape(6.dp))
+            .border(1.dp, c.accent.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+            .padding(12.dp),
+    ) {
+        Text(title, color = c.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(message, color = c.textDim, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+        Text(
+            action.uppercase(),
+            color = c.accent,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            modifier = Modifier.clickable(onClick = onAction).padding(vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+internal fun AppIcon(drawable: Drawable, modifier: Modifier) {
+    val bitmap = remember(drawable) { drawable.toBitmap(96, 96).asImageBitmap() }
+    Image(bitmap, contentDescription = null, modifier = modifier)
+}

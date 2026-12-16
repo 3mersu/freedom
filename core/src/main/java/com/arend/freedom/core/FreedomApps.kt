@@ -1,0 +1,143 @@
+package com.arend.freedom.core
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
+import android.graphics.drawable.Drawable
+import android.os.Build
+
+data class FreedomApp(
+    val label: String,
+    val packageName: String,
+    val activityName: String,
+    val category: FreedomCategory,
+    val icon: Drawable,
+    /** True for regular Android apps the user added to the menu. */
+    val isExtra: Boolean = false,
+    private val action: String = FreedomContract.ACTION_APP,
+) {
+    val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
+
+    fun launchIntent(): Intent = Intent(action)
+        .apply { if (action == Intent.ACTION_MAIN) addCategory(Intent.CATEGORY_LAUNCHER) }
+        .setComponent(ComponentName(packageName, activityName))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+}
+
+/**
+ * Builds the Freedom menu. It contains, without duplicates:
+ *  1. apps that implement [FreedomContract] (official or third-party);
+ *  2. every launchable app whose package starts with `com.arend.`;
+ *  3. regular Android apps the user chose to add (e.g. Termux).
+ */
+object FreedomApps {
+
+    private const val EXTRA_KEY = "extra_apps"
+
+    fun query(context: Context): List<FreedomApp> {
+        val pm = context.packageManager
+        val extras = extraPackages(context)
+
+        val contract = resolve(pm, Intent(FreedomContract.ACTION_APP)).map { ri ->
+            val ai = ri.activityInfo
+            val category = ai.metaData?.getString(FreedomContract.META_CATEGORY)
+                ?: ai.applicationInfo.metaData?.getString(FreedomContract.META_CATEGORY)
+            ri.toApp(pm, FreedomCategory.fromId(category), FreedomContract.ACTION_APP)
+        }
+        val seen = contract.map { it.packageName }.toMutableSet()
+
+        val others = launchable(pm)
+            .filter { it.activityInfo.packageName != context.packageName }
+            .filter { it.activityInfo.packageName !in seen }
+            .mapNotNull { ri ->
+                val pkg = ri.activityInfo.packageName
+                when {
+                    pkg.startsWith(FreedomContract.AUTO_PREFIX) ->
+                        ri.toApp(pm, FreedomCategory.OTHER, Intent.ACTION_MAIN)
+                    pkg in extras ->
+                        ri.toApp(pm, FreedomCategory.ANDROID, Intent.ACTION_MAIN, isExtra = true)
+                    else -> null
+                }
+            }
+            .distinctBy { it.packageName }
+
+        return (contract + others).sortedBy { it.label.lowercase() }
+    }
+
+    /** Every app with an icon in Android's normal launcher, for the "Add apps" picker. */
+    fun allInstalled(context: Context): List<FreedomApp> {
+        val pm = context.packageManager
+        val extras = extraPackages(context)
+        return launchable(pm)
+            .filter { it.activityInfo.packageName != context.packageName }
+            .map { ri ->
+                ri.toApp(pm, FreedomCategory.ANDROID, Intent.ACTION_MAIN, ri.activityInfo.packageName in extras)
+            }
+            .distinctBy { it.packageName }
+            .sortedBy { it.label.lowercase() }
+    }
+
+    /** Opens an app by (partial, case-insensitive) name or package. Returns the app opened, or null. */
+    fun open(context: Context, query: String): FreedomApp? {
+        val q = query.trim().lowercase()
+        val apps = query(context)
+        val app = apps.firstOrNull {
+            it.label.lowercase() == q || it.packageName == q || it.packageName.endsWith(".$q")
+        } ?: apps.firstOrNull { it.label.lowercase().startsWith(q) }
+        app?.let { context.startActivity(it.launchIntent()) }
+        return app
+    }
+
+    // ---- user-added apps ----
+    // Stored in Freedom/config/extra_apps (one package per line) so every Freedom app
+    // shares the same list; falls back to private preferences without storage access.
+
+    fun extraPackages(context: Context): Set<String> {
+        val raw = FreedomStorage.readConfig(EXTRA_KEY)
+            ?: prefs(context).getString(EXTRA_KEY, null)
+            ?: return emptySet()
+        return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    fun setExtra(context: Context, packageName: String, added: Boolean) {
+        val current = extraPackages(context).toMutableSet()
+        if (added) current += packageName else current -= packageName
+        val text = current.sorted().joinToString("\n")
+        prefs(context).edit().putString(EXTRA_KEY, text).apply()
+        FreedomStorage.writeConfig(EXTRA_KEY, text)
+    }
+
+    private fun prefs(context: Context) = context.getSharedPreferences("freedom", Context.MODE_PRIVATE)
+
+    // ---- helpers ----
+
+    private fun launchable(pm: PackageManager): List<ResolveInfo> =
+        resolve(pm, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER))
+
+    private fun resolve(pm: PackageManager, intent: Intent): List<ResolveInfo> {
+        val flags = PackageManager.GET_META_DATA
+        return if (Build.VERSION.SDK_INT >= 33) {
+            pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(flags.toLong()))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, flags)
+        }
+    }
+
+    private fun ResolveInfo.toApp(
+        pm: PackageManager,
+        category: FreedomCategory,
+        action: String,
+        isExtra: Boolean = false,
+    ) = FreedomApp(
+        label = loadLabel(pm).toString(),
+        packageName = activityInfo.packageName,
+        activityName = activityInfo.name,
+        category = category,
+        icon = loadIcon(pm),
+        isExtra = isExtra,
+        action = action,
+    )
+}

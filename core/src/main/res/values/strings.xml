@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freedom_storage_title">Storage access</string>
+    <string name="freedom_storage_message">Freedom keeps themes, wallpapers and your terminal home in the Freedom folder. Allow access to all files to use them.</string>
+    <string name="freedom_allow">Allow</string>
+    <string name="cat_info_gathering">Information Gathering</string>
+    <string name="cat_web">Web Applications</string>
+    <string name="cat_passwords">Password Attacks</string>
+    <string name="cat_wireless">Wireless</string>
+    <string name="cat_network">Network</string>
+    <string name="cat_utilities">Utilities</string>
+    <string name="cat_system">System</string>
+    <string name="cat_other">Other</string>
+    <string name="cat_android">Android apps</string>
+</resources>

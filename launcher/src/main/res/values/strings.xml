@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freedom</string>
+    <string name="menu_search">Search apps…</string>
+    <string name="menu_empty">No Freedom apps installed yet.</string>
+    <string name="menu_android_settings">Android settings</string>
+    <string name="menu_exit">Exit Freedom</string>
+    <string name="menu_theme">Theme: %1$s</string>
+    <string name="set_default_title">Make Freedom your home screen</string>
+    <string name="set_default_message">Freedom works best as the default home screen. You can switch back to Android at any time with \"Exit Freedom\" in the menu.</string>
+    <string name="set_default_action">Set as default</string>
+    <string name="later">Later</string>
+    <string name="menu_add_apps">Add apps…</string>
+    <string name="add_apps_title">Add apps to the Freedom menu</string>
+    <string name="add_apps_search">Search installed apps…</string>
+    <string name="done">OK</string>
+</resources>

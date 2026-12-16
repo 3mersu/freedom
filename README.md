@@ -1,0 +1,63 @@
+# Freedom
+
+**Freedom** transforma o Android num sistema próprio, inspirado nas distros Linux de pentest, **sem root**.
+Ele é dividido em apps separados que se encaixam: launcher, terminal, instalador, temas e ferramentas.
+
+*Freedom turns Android into its own pentest-distro-inspired system, **no root needed**, built from separate apps that fit together.*
+
+> O símbolo do Freedom é uma águia: liberdade.
+
+## Apps
+
+| App | Pacote | Estado |
+|---|---|---|
+| Launcher | `com.arend.freedom.launcher` | MVP: tela inicial, painel superior, menu por categorias, temas, modo imersivo, "Sair do Freedom" |
+| Terminal | `com.arend.freedom.terminal` | MVP: `cd ls l la ll pwd mkdir rm rmdir touch cat echo cp mv clear history whoami uname date exit apps open theme sh` |
+| Instalador | `com.arend.freedom.installer` | planejado |
+| Settings | `com.arend.freedom.settings` | planejado |
+
+## Instalar
+
+Baixe os APKs na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly), instale o Launcher e o Terminal
+e escolha **Freedom** como tela inicial. Pra voltar ao Android, abra o menu (águia no canto) > **Sair do Freedom**.
+
+## Compilar
+
+Não precisa de PC: cada push na `main` compila tudo no GitHub Actions e atualiza a release Nightly.
+
+Localmente: JDK 21 + Android SDK, depois `./gradlew assembleDebug`.
+
+## Estrutura
+
+```
+core/       tema, contrato de apps, pasta Freedom compartilhada
+launcher/   tela inicial
+terminal/   terminal
+repo/       index.json: catálogo de apps oficiais (usado pelo instalador)
+docs/       como criar um app compatível com o Freedom
+keystore/   chave de desenvolvimento (pública de propósito; releases oficiais usarão outra)
+```
+
+## Menu de aplicativos
+
+O menu mostra automaticamente:
+1. apps que seguem o contrato Freedom (veja abaixo);
+2. qualquer app instalado com pacote `com.arend.*`;
+3. apps Android que o usuário adicionar em **menu > Adicionar apps…** (ex.: Termux, navegador), pra usar sem sair do Freedom.
+
+A lista de apps adicionados fica em `Freedom/config/extra_apps`.
+
+## Criar um app Freedom
+
+Qualquer app pode aparecer no menu do Freedom. Veja [docs/CREATING_APPS.md](docs/CREATING_APPS.md).
+
+## Limites do Android sem root
+
+- As barras do sistema ficam escondidas, mas voltam por um instante se o usuário deslizar da borda.
+- A tela de bloqueio e as Configurações do Android não podem ser substituídas.
+- O Android pede confirmação pra instalar cada app.
+- Pentest sem root: scan TCP, DNS, HTTP, wordlists e hashes, sim. Modo monitor de Wi-Fi e pacotes raw, não.
+
+## Licença
+
+[GPL-3.0](LICENSE). O visual é inspirado em distros de pentest, mas toda a arte é própria.

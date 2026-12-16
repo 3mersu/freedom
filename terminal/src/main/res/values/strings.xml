@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Terminal</string>
+    <string name="welcome">Welcome to Freedom. Type \'help\' to see the available commands.</string>
+    <string name="no_storage">No access to the Freedom folder: using the app\'s private home. Allow \"All files access\" to use Freedom/home.</string>
+</resources>

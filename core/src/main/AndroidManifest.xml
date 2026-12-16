@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Every Freedom app may read/write the shared Freedom/ folder (themes, wallpapers, home). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+
+    <!-- Lets any Freedom app see the other Freedom apps (Android 11+ package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="com.arend.freedom.action.APP" />
+        </intent>
+        <!-- Lets Freedom list the other installed apps, so users can add e.g. Termux to the menu. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+</manifest>

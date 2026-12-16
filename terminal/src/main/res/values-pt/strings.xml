@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Terminal</string>
+    <string name="welcome">Bem-vindo ao Freedom. Digite \'help\' para ver os comandos disponíveis.</string>
+    <string name="no_storage">Sem acesso à pasta Freedom: usando a home privada do app. Permita \"Acesso a todos os arquivos\" para usar Freedom/home.</string>
+</resources>

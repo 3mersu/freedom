@@ -1,0 +1,157 @@
+package com.arend.freedom.launcher
+
+import android.app.role.RoleManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.arend.freedom.core.FreedomApp
+import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.enterImmersive
+import com.arend.freedom.core.theme.FreedomColors
+import com.arend.freedom.core.theme.FreedomTheme
+import com.arend.freedom.core.theme.FreedomThemes
+
+class HomeActivity : ComponentActivity() {
+
+    private var apps by mutableStateOf<List<FreedomApp>>(emptyList())
+    private var colors by mutableStateOf<FreedomColors>(FreedomThemes.Eagle)
+    private var hasStorage by mutableStateOf(false)
+    private var isDefaultHome by mutableStateOf(true)
+    private var menuOpen by mutableStateOf(false)
+    private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
+
+    private val roleRequest =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
+
+    /** Refresh the app list whenever apps are installed, updated or removed. */
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = refresh()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterImmersive()
+
+        // On the home screen "back" only closes the menu; it never leaves Freedom.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (pickerApps != null) pickerApps = null else menuOpen = false
+            }
+        })
+
+        registerReceiver(packageReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addDataScheme("package")
+        })
+
+        setContent {
+            FreedomTheme(colors) {
+                HomeScreen(
+                    apps = apps,
+                    menuOpen = menuOpen,
+                    onMenuOpenChange = { menuOpen = it },
+                    hasStorage = hasStorage,
+                    isDefaultHome = isDefaultHome,
+                    themeName = colors.name,
+                    onLaunch = { app ->
+                        menuOpen = false
+                        runCatching { startActivity(app.launchIntent()) }
+                    },
+                    onRequestStorage = { startActivity(FreedomStorage.requestAccessIntent(this)) },
+                    onRequestDefault = ::requestDefaultHome,
+                    onNextTheme = ::nextTheme,
+                    onAndroidSettings = { startActivity(Intent(Settings.ACTION_SETTINGS)) },
+                    onExit = ::exitFreedom,
+                    onAddApps = {
+                        menuOpen = false
+                        pickerApps = FreedomApps.allInstalled(this)
+                    },
+                )
+                pickerApps?.let { list ->
+                    AddAppsScreen(
+                        apps = list,
+                        onToggle = { app, added ->
+                            FreedomApps.setExtra(this, app.packageName, added)
+                            pickerApps = FreedomApps.allInstalled(this)
+                            apps = FreedomApps.query(this)
+                        },
+                        onClose = { pickerApps = null },
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        enterImmersive()
+        refresh()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Pressing the Home button while already home closes the menu.
+        menuOpen = false
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(packageReceiver)
+        super.onDestroy()
+    }
+
+    private fun refresh() {
+        hasStorage = FreedomStorage.hasAccess()
+        FreedomStorage.ensureLayout()
+        colors = FreedomThemes.active()
+        apps = FreedomApps.query(this)
+        isDefaultHome = checkDefaultHome()
+    }
+
+    private fun checkDefaultHome(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val rm = getSystemService(RoleManager::class.java)
+            return rm?.isRoleHeld(RoleManager.ROLE_HOME) == true
+        }
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return packageManager.resolveActivity(home, 0)?.activityInfo?.packageName == packageName
+    }
+
+    private fun requestDefaultHome() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val rm = getSystemService(RoleManager::class.java)
+            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                roleRequest.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                return
+            }
+        }
+        startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+    }
+
+    private fun nextTheme() {
+        val all = FreedomThemes.available()
+        val next = all[(all.indexOf(colors.name) + 1) % all.size]
+        FreedomThemes.setActive(next)
+        colors = FreedomThemes.load(next)
+    }
+
+    /** Always-available way back to Android: opens the system "Default home app" screen. */
+    private fun exitFreedom() {
+        menuOpen = false
+        runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            .onFailure { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+    }
+}

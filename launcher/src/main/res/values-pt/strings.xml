@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freedom</string>
+    <string name="menu_search">Buscar apps…</string>
+    <string name="menu_empty">Nenhum app Freedom instalado ainda.</string>
+    <string name="menu_android_settings">Configurações do Android</string>
+    <string name="menu_exit">Sair do Freedom</string>
+    <string name="menu_theme">Tema: %1$s</string>
+    <string name="set_default_title">Use o Freedom como tela inicial</string>
+    <string name="set_default_message">O Freedom funciona melhor como tela inicial padrão. Você pode voltar ao Android quando quiser em \"Sair do Freedom\" no menu.</string>
+    <string name="set_default_action">Definir como padrão</string>
+    <string name="later">Depois</string>
+    <string name="menu_add_apps">Adicionar apps…</string>
+    <string name="add_apps_title">Adicionar apps ao menu do Freedom</string>
+    <string name="add_apps_search">Buscar apps instalados…</string>
+    <string name="done">OK</string>
+</resources>

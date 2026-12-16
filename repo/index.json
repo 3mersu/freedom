@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "name": "Freedom official apps",
+  "apps": [
+    {
+      "id": "launcher",
+      "package": "com.arend.freedom.launcher",
+      "name": { "en": "Freedom Launcher", "pt": "Freedom Launcher" },
+      "description": {
+        "en": "Home screen, top panel and app menu.",
+        "pt": "Tela inicial, painel superior e menu de aplicativos."
+      },
+      "category": "system",
+      "required": true,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-launcher.apk"
+    },
+    {
+      "id": "terminal",
+      "package": "com.arend.freedom.terminal",
+      "name": { "en": "Terminal", "pt": "Terminal" },
+      "description": {
+        "en": "Built-in shell: cd, ls, la, pwd, mkdir, rm, cat, open…",
+        "pt": "Shell integrado: cd, ls, la, pwd, mkdir, rm, cat, open…"
+      },
+      "category": "system",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-terminal.apk"
+    }
+  ]
+}
