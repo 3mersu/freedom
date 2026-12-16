@@ -62,8 +62,9 @@ object FreedomThemes {
 
     /** Names of all available themes (built-in + folders in Freedom/themes). */
     fun available(): List<String> {
-        val custom = FreedomStorage.themes.listFiles { f -> File(f, "theme.json").isFile }
-            ?.map { it.name }.orEmpty()
+        val custom = if (!FreedomStorage.hasAccess()) emptyList() else runCatching {
+            FreedomStorage.themes.listFiles { f -> File(f, "theme.json").isFile }?.map { it.name }.orEmpty()
+        }.getOrDefault(emptyList())
         return (builtIns.map { it.name } + custom).distinct()
     }
 

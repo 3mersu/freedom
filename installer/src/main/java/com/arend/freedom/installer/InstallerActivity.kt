@@ -82,6 +82,7 @@ class InstallerActivity : ComponentActivity() {
     private var canInstall by mutableStateOf(false)
     private var catalog by mutableStateOf<List<CatalogApp>?>(null)
     private var catalogError by mutableStateOf(false)
+    private var catalogErrorDetail by mutableStateOf("")
     private val sizes = mutableStateMapOf<String, Long>()
     private val selected = mutableStateMapOf<String, Boolean>()
     private val status = mutableStateMapOf<String, Status>()
@@ -332,7 +333,10 @@ class InstallerActivity : ComponentActivity() {
         val apps = catalog
         when {
             catalogError -> {
-                Body(stringResource(R.string.catalog_error))
+                Body(
+                    if (catalogErrorDetail.contains("HTTP 404")) stringResource(R.string.catalog_not_found)
+                    else stringResource(R.string.catalog_error) + "\n" + catalogErrorDetail,
+                )
                 NavButton(stringResource(R.string.retry), enabled = true, primary = true) {
                     scope.launch { loadCatalog() }
                 }
@@ -371,8 +375,13 @@ class InstallerActivity : ComponentActivity() {
 
     private suspend fun loadCatalog() {
         catalogError = false
-        val apps = withContext(Dispatchers.IO) { runCatching { Catalog.fetch() }.getOrNull() }
-        if (apps == null) { catalogError = true; return }
+        val fetched = withContext(Dispatchers.IO) { runCatching { Catalog.fetch() } }
+        val apps = fetched.getOrNull()
+        if (apps == null) {
+            catalogErrorDetail = fetched.exceptionOrNull()?.message.orEmpty()
+            catalogError = true
+            return
+        }
         apps.forEach { selected.putIfAbsent(it.id, true) }
         catalog = apps
         apps.forEach { app ->

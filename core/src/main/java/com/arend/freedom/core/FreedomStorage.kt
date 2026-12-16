@@ -72,21 +72,29 @@ object FreedomStorage {
     /** Creates the folder layout if we have access. Safe to call often. */
     fun ensureLayout(): Boolean {
         if (!hasAccess()) return false
-        return listOf(root, home, themes, wallpapers, config).all { it.isDirectory || it.mkdirs() }
+        return runCatching { listOf(root, home, themes, wallpapers, config).all { it.isDirectory || it.mkdirs() } }
+            .getOrDefault(false)
     }
 
-    fun readConfig(key: String): String? =
-        File(config, key).takeIf { it.isFile }?.readText()?.trim()
-
-    fun writeConfig(key: String, value: String) {
-        if (ensureLayout()) File(config, key).writeText(value)
+    /**
+     * Reads a shared setting. Never throws: without storage access (each Freedom app needs its
+     * own permission) it returns null and the caller uses its default.
+     */
+    fun readConfig(key: String): String? {
+        if (!hasAccess()) return null
+        return runCatching { File(config, key).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
     }
+
+    /** Writes a shared setting. Returns false (and never throws) when it could not be saved. */
+    fun writeConfig(key: String, value: String): Boolean =
+        ensureLayout() && runCatching { File(config, key).writeText(value) }.isSuccess
 
     /** Current wallpaper file chosen by the user, if any. */
     fun currentWallpaper(): File? {
         if (!hasAccess()) return null
-        val name = readConfig("wallpaper")
-        if (name != null) File(wallpapers, name).takeIf { it.isFile }?.let { return it }
-        return wallpapers.listFiles { f -> f.name.startsWith("current.") }?.firstOrNull()
+        return runCatching {
+            readConfig("wallpaper")?.let { name -> File(wallpapers, name).takeIf { it.isFile } }
+                ?: wallpapers.listFiles { f -> f.name.startsWith("current.") }?.firstOrNull()
+        }.getOrNull()
     }
 }

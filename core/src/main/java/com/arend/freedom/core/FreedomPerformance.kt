@@ -18,7 +18,7 @@ object FreedomPerformance {
     }
 
     fun setLite(mode: String?) {
-        if (mode == null) java.io.File(FreedomStorage.config, "lite").delete()
+        if (mode == null) runCatching { java.io.File(FreedomStorage.config, "lite").delete() }
         else FreedomStorage.writeConfig("lite", mode)
     }
 

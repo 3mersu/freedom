@@ -78,7 +78,10 @@ class TerminalActivity : ComponentActivity(), ShellHost {
         shell = Shell(home, this)
 
         lines += Line(getString(R.string.welcome))
-        if (!sharedHome) lines += Line(getString(R.string.no_storage), Line.Kind.ERR)
+        if (!sharedHome) {
+            lines += Line(getString(R.string.no_storage), Line.Kind.ERR)
+            if (savedInstanceState == null) FreedomStorage.requestAccess(this)
+        }
 
         setContent {
             FreedomTheme(colors) { TerminalScreen(shell, lines) }

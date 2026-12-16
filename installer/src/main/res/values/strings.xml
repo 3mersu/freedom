@@ -43,4 +43,5 @@
     <string name="open_freedom">Open Freedom</string>
     <string name="set_home">Set as home screen</string>
     <string name="some_failed">Some apps were not installed. You can try again.</string>
+    <string name="catalog_not_found">The app catalog was not found on GitHub. The Freedom repository must be public for the installer to download the apps.</string>
 </resources>

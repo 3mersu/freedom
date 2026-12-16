@@ -240,7 +240,7 @@ class SettingsActivity : ComponentActivity() {
             }
             item {
                 WallpaperRow(null, stringResource(R.string.wallpaper_default), current == null) {
-                    File(FreedomStorage.config, "wallpaper").delete()
+                    runCatching { File(FreedomStorage.config, "wallpaper").delete() }
                     current = null
                 }
             }
