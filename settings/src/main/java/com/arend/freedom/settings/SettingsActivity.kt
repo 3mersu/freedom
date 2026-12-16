@@ -80,6 +80,7 @@ class SettingsActivity : ComponentActivity() {
     private var hasStorage by mutableStateOf(false)
     private var screen by mutableStateOf(Screen.MAIN)
     private var liteMode by mutableStateOf("auto")
+    private var lockOn by mutableStateOf(false)
     private var appliedLanguage = FreedomLocale.SYSTEM
 
     override fun attachBaseContext(newBase: Context) {
@@ -121,6 +122,7 @@ class SettingsActivity : ComponentActivity() {
         FreedomStorage.ensureLayout()
         colors = FreedomThemes.active()
         liteMode = FreedomPerformance.mode()
+        lockOn = FreedomStorage.readConfig("lockscreen") == "on"
     }
 
     private fun open(intent: Intent) {
@@ -160,6 +162,11 @@ class SettingsActivity : ComponentActivity() {
                     val nextMode = when (mode) { "auto" -> "on"; "on" -> "off"; else -> null }
                     FreedomPerformance.setLite(nextMode)
                     liteMode = FreedomPerformance.mode()
+                }
+            }
+            item {
+                Entry(stringResource(R.string.lock_screen), stringResource(if (lockOn) R.string.lock_on else R.string.off)) {
+                    if (FreedomStorage.writeConfig("lockscreen", if (lockOn) "off" else "on")) lockOn = !lockOn
                 }
             }
             section(R.string.system)

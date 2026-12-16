@@ -7,7 +7,7 @@
 5. **Installer** ✓ (`com.arend.freedom.installer`): language → license → app selection from `repo/index.json` →
    theme/wallpaper → shows required vs. free storage → download + install → set Freedom as home.
 6. **Tools**: wordlist generator, web-app wrapper, network tools (TCP scan, DNS, whois, HTTP), hashes.
-7. **Extras**: lock-screen look, boot animation, Termux integration for real Linux tools.
+7. **Extras**: optional lock screen ✓, Termux integration for real Linux tools, bootable USB writer (on hold).
 
 ## Easter eggs
 

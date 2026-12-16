@@ -34,6 +34,21 @@ class HomeActivity : ComponentActivity() {
     private var menuOpen by mutableStateOf(false)
     private var refreshKey by mutableStateOf(0)
     private var lite by mutableStateOf(false)
+    private var locked by mutableStateOf(false)
+
+    /** Turning the screen off locks Freedom (when the lock screen is enabled). */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!FreedomExtras.lockEnabled()) return
+            locked = true
+            menuOpen = false
+            // Come back to the front so the lock is what the user sees. Android may refuse this
+            // while another app is open; then the lock shows the next time Freedom is opened.
+            runCatching {
+                startActivity(Intent(context, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+    }
 
     /**
      * Apps opened from Freedom, shown in the taskbar. Android does not let a normal app see
@@ -64,6 +79,7 @@ class HomeActivity : ComponentActivity() {
         // On the home screen "back" only closes the menu; it never leaves Freedom.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (locked) return
                 if (pickerApps != null) pickerApps = null else menuOpen = false
             }
         })
@@ -74,6 +90,8 @@ class HomeActivity : ComponentActivity() {
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addDataScheme("package")
         })
+
+        registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
 
         setContent {
             FreedomTheme(colors) {
@@ -112,13 +130,11 @@ class HomeActivity : ComponentActivity() {
                             FreedomApps.setExtra(this, app.packageName, added)
                             pickerApps = FreedomApps.allInstalled(this)
                             apps = FreedomApps.query(this)
-        // Drop apps that were uninstalled or removed from the menu.
-        val present = apps.map { it.packageName }.toSet()
-        running = running.filter { it.packageName in present }
                         },
                         onClose = { pickerApps = null },
                     )
                 }
+                if (locked) LockScreen(onUnlock = { locked = false })
             }
         }
     }
@@ -139,6 +155,7 @@ class HomeActivity : ComponentActivity() {
 
     override fun onDestroy() {
         unregisterReceiver(packageReceiver)
+        unregisterReceiver(screenReceiver)
         super.onDestroy()
     }
 
@@ -147,6 +164,9 @@ class HomeActivity : ComponentActivity() {
         FreedomStorage.ensureLayout()
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
+        // Drop apps that were uninstalled or removed from the menu.
+        val present = apps.map { it.packageName }.toSet()
+        running = running.filter { it.packageName in present }
         isDefaultHome = checkDefaultHome()
         refreshKey++
         lite = FreedomPerformance.isLite(this)

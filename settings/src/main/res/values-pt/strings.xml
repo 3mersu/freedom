@@ -39,4 +39,8 @@
     <string name="lite_auto">Automático (liga em celulares mais antigos)</string>
     <string name="lite_on">Ligado: sem animações</string>
     <string name="lite_off">Desligado</string>
+    <string name="lock_screen">Tela de bloqueio do Freedom</string>
+    <string name="on">Ligado</string>
+    <string name="off">Desligado</string>
+    <string name="lock_on">Ligado (só visual: o PIN ou a digital do Android continua protegendo o celular)</string>
 </resources>

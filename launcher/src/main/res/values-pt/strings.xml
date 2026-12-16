@@ -14,4 +14,5 @@
     <string name="add_apps_title">Adicionar apps ao menu do Freedom</string>
     <string name="add_apps_search">Buscar apps instalados…</string>
     <string name="done">OK</string>
+    <string name="swipe_unlock">Deslize para cima para desbloquear</string>
 </resources>

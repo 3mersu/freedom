@@ -39,4 +39,8 @@
     <string name="lite_auto">Automatic (on for older phones)</string>
     <string name="lite_on">On: no animations</string>
     <string name="lite_off">Off</string>
+    <string name="lock_screen">Freedom lock screen</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="lock_on">On (a look only: Android\'s PIN or fingerprint still protects the phone)</string>
 </resources>
