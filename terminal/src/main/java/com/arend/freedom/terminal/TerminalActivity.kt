@@ -1,6 +1,8 @@
 package com.arend.freedom.terminal
 
+import android.content.Context
 import android.os.Bundle
+import com.arend.freedom.core.FreedomLocale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -59,6 +61,13 @@ class TerminalActivity : ComponentActivity(), ShellHost {
     private var colors by mutableStateOf<FreedomColors>(FreedomThemes.Eagle)
     private lateinit var shell: Shell
 
+    private var appliedLanguage = FreedomLocale.SYSTEM
+
+    override fun attachBaseContext(newBase: Context) {
+        appliedLanguage = FreedomLocale.current()
+        super.attachBaseContext(FreedomLocale.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterImmersive()
@@ -78,6 +87,8 @@ class TerminalActivity : ComponentActivity(), ShellHost {
 
     override fun onResume() {
         super.onResume()
+        // Language changed in Settings while we were in the background: reload texts.
+        if (FreedomLocale.current() != appliedLanguage) { recreate(); return }
         enterImmersive()
     }
 

@@ -18,3 +18,4 @@ rootProject.name = "freedom"
 include(":core")
 include(":launcher")
 include(":terminal")
+include(":settings")

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import com.arend.freedom.core.FreedomLocale
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -30,6 +31,7 @@ class HomeActivity : ComponentActivity() {
     private var hasStorage by mutableStateOf(false)
     private var isDefaultHome by mutableStateOf(true)
     private var menuOpen by mutableStateOf(false)
+    private var refreshKey by mutableStateOf(0)
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
 
     private val roleRequest =
@@ -38,6 +40,13 @@ class HomeActivity : ComponentActivity() {
     /** Refresh the app list whenever apps are installed, updated or removed. */
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refresh()
+    }
+
+    private var appliedLanguage = FreedomLocale.SYSTEM
+
+    override fun attachBaseContext(newBase: Context) {
+        appliedLanguage = FreedomLocale.current()
+        super.attachBaseContext(FreedomLocale.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +74,7 @@ class HomeActivity : ComponentActivity() {
                     menuOpen = menuOpen,
                     onMenuOpenChange = { menuOpen = it },
                     hasStorage = hasStorage,
+                    refreshKey = refreshKey,
                     isDefaultHome = isDefaultHome,
                     themeName = colors.name,
                     onLaunch = { app ->
@@ -98,6 +108,8 @@ class HomeActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Language changed in Settings while we were in the background: reload texts.
+        if (FreedomLocale.current() != appliedLanguage) { recreate(); return }
         enterImmersive()
         refresh()
     }
@@ -119,6 +131,7 @@ class HomeActivity : ComponentActivity() {
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         isDefaultHome = checkDefaultHome()
+        refreshKey++
     }
 
     private fun checkDefaultHome(): Boolean {

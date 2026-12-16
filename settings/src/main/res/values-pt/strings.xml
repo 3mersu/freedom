@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Configurações</string>
+    <string name="appearance">Aparência</string>
+    <string name="theme">Tema</string>
+    <string name="wallpaper">Papel de parede</string>
+    <string name="wallpaper_default">Padrão (águia do Freedom)</string>
+    <string name="wallpaper_import">Importar imagem…</string>
+    <string name="wallpaper_hint">Imagens em Freedom/wallpapers aparecem aqui.</string>
+    <string name="language">Idioma</string>
+    <string name="lang_system">Igual ao Android</string>
+    <string name="lang_en">English</string>
+    <string name="lang_pt">Português</string>
+    <string name="menu_apps">Apps do menu</string>
+    <string name="menu_apps_summary">Escolha apps Android para mostrar no menu do Freedom</string>
+    <string name="system">Sistema</string>
+    <string name="storage_access">Acesso ao armazenamento</string>
+    <string name="granted">Permitido</string>
+    <string name="not_granted">Não permitido – toque para permitir</string>
+    <string name="default_home">Tela inicial padrão</string>
+    <string name="default_home_summary">Escolha qual app é a sua tela inicial</string>
+    <string name="android_settings">Configurações do Android</string>
+    <string name="exit">Sair do Freedom</string>
+    <string name="exit_summary">Voltar para a tela inicial do Android</string>
+    <string name="about">Informações do sistema</string>
+    <string name="freedom_version">Número da versão</string>
+    <string name="android_version">Versão do Android</string>
+    <string name="device">Aparelho</string>
+    <string name="storage_free">Armazenamento livre</string>
+    <string name="freedom_apps">Apps Freedom instalados</string>
+    <string name="license">Licença</string>
+    <string name="source">Código-fonte</string>
+    <string name="back">Voltar</string>
+    <string name="easter_title">Freedom</string>
+    <string name="easter_quote">If I don\'t even listen to my imaginary friend, why should I listen to yours?</string>
+    <string name="ok">OK</string>
+    <string name="no_storage_feature">Permita o acesso ao armazenamento primeiro.</string>
+</resources>

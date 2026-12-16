@@ -1,0 +1,453 @@
+package com.arend.freedom.settings
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.os.StatFs
+import android.provider.Settings
+import android.text.format.Formatter
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+import com.arend.freedom.core.FreedomApp
+import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomContract
+import com.arend.freedom.core.FreedomLocale
+import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.enterImmersive
+import com.arend.freedom.core.theme.FreedomColors
+import com.arend.freedom.core.theme.FreedomTheme
+import com.arend.freedom.core.theme.FreedomThemes
+import com.arend.freedom.core.theme.LocalFreedomColors
+import com.arend.freedom.core.theme.TerminalFont
+import java.io.File
+
+private enum class Screen { MAIN, THEME, WALLPAPER, LANGUAGE, APPS, ABOUT }
+
+class SettingsActivity : ComponentActivity() {
+
+    private var colors by mutableStateOf<FreedomColors>(FreedomThemes.Eagle)
+    private var hasStorage by mutableStateOf(false)
+    private var screen by mutableStateOf(Screen.MAIN)
+    private var appliedLanguage = FreedomLocale.SYSTEM
+
+    override fun attachBaseContext(newBase: Context) {
+        appliedLanguage = FreedomLocale.current()
+        super.attachBaseContext(FreedomLocale.wrap(newBase))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterImmersive()
+        savedInstanceState?.getString("screen")?.let { screen = Screen.valueOf(it) }
+        setContent {
+            FreedomTheme(colors) {
+                BackHandler(enabled = screen != Screen.MAIN) { screen = Screen.MAIN }
+                Column(Modifier.fillMaxSize().background(colors.background)) {
+                    when (screen) {
+                        Screen.MAIN -> MainScreen()
+                        Screen.THEME -> ThemeScreen()
+                        Screen.WALLPAPER -> WallpaperScreen()
+                        Screen.LANGUAGE -> LanguageScreen()
+                        Screen.APPS -> AppsScreen()
+                        Screen.ABOUT -> AboutScreen()
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("screen", screen.name)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (FreedomLocale.current() != appliedLanguage) { recreate(); return }
+        enterImmersive()
+        hasStorage = FreedomStorage.hasAccess()
+        FreedomStorage.ensureLayout()
+        colors = FreedomThemes.active()
+    }
+
+    private fun open(intent: Intent) {
+        runCatching { startActivity(intent) }
+    }
+
+    // ---------------- screens ----------------
+
+    @Composable
+    private fun MainScreen() {
+        Header(stringResource(R.string.app_name), onBack = null)
+        LazyColumn {
+            section(R.string.appearance)
+            item { Entry(stringResource(R.string.theme), colors.name) { screen = Screen.THEME } }
+            item {
+                Entry(stringResource(R.string.wallpaper), FreedomStorage.readConfig("wallpaper")
+                    ?: stringResource(R.string.wallpaper_default)) { screen = Screen.WALLPAPER }
+            }
+            item {
+                Entry(stringResource(R.string.language), languageLabel(FreedomLocale.current())) {
+                    screen = Screen.LANGUAGE
+                }
+            }
+            item {
+                Entry(stringResource(R.string.menu_apps), stringResource(R.string.menu_apps_summary)) {
+                    screen = Screen.APPS
+                }
+            }
+            section(R.string.system)
+            item {
+                Entry(
+                    stringResource(R.string.storage_access),
+                    stringResource(if (hasStorage) R.string.granted else R.string.not_granted),
+                ) { open(FreedomStorage.requestAccessIntent(this@SettingsActivity)) }
+            }
+            item {
+                Entry(stringResource(R.string.default_home), stringResource(R.string.default_home_summary)) {
+                    open(Intent(Settings.ACTION_HOME_SETTINGS))
+                }
+            }
+            item { Entry(stringResource(R.string.android_settings), null) { open(Intent(Settings.ACTION_SETTINGS)) } }
+            item { Entry(stringResource(R.string.about), null) { screen = Screen.ABOUT } }
+            item {
+                Entry(stringResource(R.string.exit), stringResource(R.string.exit_summary)) {
+                    open(Intent(Settings.ACTION_HOME_SETTINGS))
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun ThemeScreen() {
+        Header(stringResource(R.string.theme)) { screen = Screen.MAIN }
+        LazyColumn {
+            items(FreedomThemes.available()) { name ->
+                val t = remember(name) { FreedomThemes.load(name) }
+                Row(
+                    Modifier.fillMaxWidth().clickable { select(name) }.padding(16.dp, 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(Modifier.border(1.dp, t.textDim, RoundedCornerShape(4.dp)).padding(4.dp)) {
+                        listOf(t.background, t.surface, t.accent, t.text).forEach {
+                            Box(Modifier.size(18.dp).background(it))
+                        }
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Text(name, color = colors.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    RadioButton(
+                        selected = name == colors.name,
+                        onClick = { select(name) },
+                        colors = RadioButtonDefaults.colors(selectedColor = colors.accent),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun select(theme: String) {
+        FreedomThemes.setActive(theme)
+        colors = FreedomThemes.load(theme)
+    }
+
+    @Composable
+    private fun WallpaperScreen() {
+        val context = LocalContext.current
+        var current by remember { mutableStateOf(FreedomStorage.readConfig("wallpaper")) }
+        var files by remember { mutableStateOf(wallpaperFiles()) }
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) importWallpaper(context, uri)?.let {
+                current = it
+                files = wallpaperFiles()
+            }
+        }
+        Header(stringResource(R.string.wallpaper)) { screen = Screen.MAIN }
+        if (!hasStorage) {
+            Text(stringResource(R.string.no_storage_feature), color = colors.textDim, modifier = Modifier.padding(16.dp))
+            return
+        }
+        LazyColumn {
+            item {
+                Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            }
+            item {
+                WallpaperRow(null, stringResource(R.string.wallpaper_default), current == null) {
+                    File(FreedomStorage.config, "wallpaper").delete()
+                    current = null
+                }
+            }
+            items(files, key = { it.name }) { f ->
+                WallpaperRow(f, f.name, current == f.name) {
+                    FreedomStorage.writeConfig("wallpaper", f.name)
+                    current = f.name
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun WallpaperRow(file: File?, label: String, selected: Boolean, onClick: () -> Unit) {
+        val thumb: ImageBitmap? = remember(file?.path) {
+            file?.let {
+                runCatching {
+                    BitmapFactory.decodeFile(it.path, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap()
+                }.getOrNull()
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp, 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(56.dp, 84.dp).background(colors.surface, RoundedCornerShape(4.dp))) {
+                if (thumb != null) Image(thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+            Spacer(Modifier.width(16.dp))
+            Text(label, color = colors.text, modifier = Modifier.weight(1f))
+            RadioButton(selected, onClick, colors = RadioButtonDefaults.colors(selectedColor = colors.accent))
+        }
+    }
+
+    private fun wallpaperFiles(): List<File> =
+        FreedomStorage.wallpapers.listFiles { f ->
+            f.isFile && f.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp")
+        }?.sortedBy { it.name.lowercase() }.orEmpty()
+
+    /** Copies a picked image into Freedom/wallpapers and makes it the current wallpaper. */
+    private fun importWallpaper(context: Context, uri: Uri): String? = runCatching {
+        FreedomStorage.ensureLayout()
+        val ext = when (context.contentResolver.getType(uri)) {
+            "image/png" -> "png"
+            "image/webp" -> "webp"
+            else -> "jpg"
+        }
+        val name = "wallpaper_${System.currentTimeMillis()}.$ext"
+        context.contentResolver.openInputStream(uri)!!.use { input ->
+            File(FreedomStorage.wallpapers, name).outputStream().use { input.copyTo(it) }
+        }
+        FreedomStorage.writeConfig("wallpaper", name)
+        name
+    }.getOrNull()
+
+    @Composable
+    private fun LanguageScreen() {
+        Header(stringResource(R.string.language)) { screen = Screen.MAIN }
+        val current = FreedomLocale.current()
+        FreedomLocale.supported.forEach { lang ->
+            Row(
+                Modifier.fillMaxWidth().clickable { setLanguage(lang) }.padding(16.dp, 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(languageLabel(lang), color = colors.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                RadioButton(
+                    selected = lang == current,
+                    onClick = { setLanguage(lang) },
+                    colors = RadioButtonDefaults.colors(selectedColor = colors.accent),
+                )
+            }
+        }
+        if (!hasStorage) {
+            Text(stringResource(R.string.no_storage_feature), color = colors.textDim, modifier = Modifier.padding(16.dp))
+        }
+    }
+
+    private fun setLanguage(lang: String) {
+        if (!hasStorage) return
+        FreedomLocale.set(lang)
+        recreate()
+    }
+
+    @Composable
+    private fun languageLabel(lang: String): String = stringResource(
+        when (lang) {
+            "en" -> R.string.lang_en
+            "pt" -> R.string.lang_pt
+            else -> R.string.lang_system
+        },
+    )
+
+    @Composable
+    private fun AppsScreen() {
+        val context = LocalContext.current
+        var apps by remember { mutableStateOf(installable(context)) }
+        Header(stringResource(R.string.menu_apps)) { screen = Screen.MAIN }
+        LazyColumn {
+            items(apps, key = { it.packageName }) { app ->
+                val toggle = { added: Boolean ->
+                    FreedomApps.setExtra(context, app.packageName, added)
+                    apps = installable(context)
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable { toggle(!app.isExtra) }.padding(16.dp, 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val icon = remember(app.packageName) { app.icon.toBitmap(96, 96).asImageBitmap() }
+                    Image(icon, null, Modifier.size(32.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(app.label, color = colors.text, fontSize = 15.sp)
+                        Text(app.packageName, color = colors.textDim, fontSize = 11.sp, fontFamily = TerminalFont)
+                    }
+                    Checkbox(
+                        checked = app.isExtra,
+                        onCheckedChange = { toggle(it) },
+                        colors = CheckboxDefaults.colors(checkedColor = colors.accent, uncheckedColor = colors.textDim),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun installable(context: Context): List<FreedomApp> =
+        FreedomApps.allInstalled(context).filter { !it.packageName.startsWith(FreedomContract.AUTO_PREFIX) }
+
+    @Composable
+    private fun AboutScreen() {
+        val context = LocalContext.current
+        var taps by remember { mutableIntStateOf(0) }
+        var showEgg by remember { mutableStateOf(false) }
+        val version = remember {
+            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+        }
+        val storage = remember {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            "${Formatter.formatFileSize(context, stat.availableBytes)} / ${Formatter.formatFileSize(context, stat.totalBytes)}"
+        }
+        val freedomApps = remember { FreedomApps.query(context).count { it.isOfficial } }
+
+        Header(stringResource(R.string.about)) { screen = Screen.MAIN }
+        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = androidx.compose.ui.res.painterResource(com.arend.freedom.core.R.drawable.ic_freedom_eagle),
+                contentDescription = null,
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(colors.accent),
+                modifier = Modifier.size(96.dp),
+            )
+            Text("FREEDOM", color = colors.text, fontFamily = TerminalFont, fontWeight = FontWeight.Bold,
+                fontSize = 22.sp, letterSpacing = 8.sp)
+        }
+        LazyColumn {
+            item {
+                // Easter egg: tap the version number five times.
+                Entry(stringResource(R.string.freedom_version), version) {
+                    taps++
+                    if (taps >= 5) { taps = 0; showEgg = true }
+                }
+            }
+            item { Entry(stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", null) }
+            item { Entry(stringResource(R.string.device), "${Build.MANUFACTURER} ${Build.MODEL}", null) }
+            item { Entry(stringResource(R.string.storage_free), storage, null) }
+            item { Entry(stringResource(R.string.freedom_apps), freedomApps.toString(), null) }
+            item { Entry(stringResource(R.string.license), "GPL-3.0", null) }
+            item {
+                Entry(stringResource(R.string.source), SOURCE_URL) {
+                    open(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL)))
+                }
+            }
+        }
+        if (showEgg) {
+            AlertDialog(
+                onDismissRequest = { showEgg = false },
+                confirmButton = {
+                    TextButton(onClick = { showEgg = false }) { Text(stringResource(R.string.ok), color = colors.accent) }
+                },
+                title = { Text(stringResource(R.string.easter_title), fontFamily = TerminalFont) },
+                text = { Text(stringResource(R.string.easter_quote), fontFamily = TerminalFont) },
+                containerColor = colors.surface,
+                titleContentColor = colors.accent,
+                textContentColor = colors.text,
+            )
+        }
+    }
+
+    // ---------------- building blocks ----------------
+
+    @Composable
+    private fun Header(title: String, onBack: (() -> Unit)?) {
+        Row(
+            Modifier.fillMaxWidth().background(colors.panel).padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                Text("‹", color = colors.accent, fontSize = 26.sp,
+                    modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 10.dp))
+            } else Spacer(Modifier.width(10.dp))
+            Text(title, color = colors.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+
+    private fun LazyListScope.section(titleRes: Int) = item {
+        Text(stringResource(titleRes), color = colors.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp))
+    }
+
+    @Composable
+    private fun Entry(title: String, summary: String?, onClick: (() -> Unit)?) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(title, color = colors.text, fontSize = 16.sp)
+            if (summary != null) Text(summary, color = colors.textDim, fontSize = 13.sp)
+        }
+    }
+
+    private companion object {
+        const val SOURCE_URL = "https://github.com/3mersu/freedom"
+    }
+}

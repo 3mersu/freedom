@@ -14,11 +14,11 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 | Launcher | `com.arend.freedom.launcher` | MVP: tela inicial, painel superior, menu por categorias, temas, modo imersivo, "Sair do Freedom" |
 | Terminal | `com.arend.freedom.terminal` | MVP: `cd ls l la ll pwd mkdir rm rmdir touch cat echo cp mv clear history whoami uname date exit apps open theme sh` |
 | Instalador | `com.arend.freedom.installer` | planejado |
-| Settings | `com.arend.freedom.settings` | planejado |
+| Settings | `com.arend.freedom.settings` | Temas, papéis de parede (importar imagem), idioma EN/PT para todos os apps, apps do menu, informações do sistema, sair do Freedom |
 
 ## Instalar
 
-Baixe os APKs na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly), instale o Launcher e o Terminal
+Baixe os APKs na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly), instale o Launcher, o Terminal e o Settings
 e escolha **Freedom** como tela inicial. Pra voltar ao Android, abra o menu (águia no canto) > **Sair do Freedom**.
 
 ## Compilar

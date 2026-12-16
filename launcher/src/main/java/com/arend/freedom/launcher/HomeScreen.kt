@@ -69,6 +69,7 @@ fun HomeScreen(
     menuOpen: Boolean,
     onMenuOpenChange: (Boolean) -> Unit,
     hasStorage: Boolean,
+    refreshKey: Int,
     isDefaultHome: Boolean,
     themeName: String,
     onLaunch: (FreedomApp) -> Unit,
@@ -81,7 +82,7 @@ fun HomeScreen(
 ) {
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Wallpaper(hasStorage)
+        Wallpaper(hasStorage, refreshKey)
 
         Column(Modifier.fillMaxSize()) {
             TopPanel(
@@ -136,9 +137,9 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Wallpaper(hasStorage: Boolean) {
+private fun Wallpaper(hasStorage: Boolean, refreshKey: Int) {
     val c = LocalFreedomColors.current
-    val file = remember(hasStorage) { FreedomStorage.currentWallpaper() }
+    val file = remember(hasStorage, refreshKey) { FreedomStorage.currentWallpaper() }
     val bitmap = remember(file?.path, file?.lastModified()) {
         file?.let { f ->
             val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
