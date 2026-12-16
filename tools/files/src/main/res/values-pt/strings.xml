@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Arquivos</string>
+    <string name="home">Home do Freedom</string>
+    <string name="storage">Armazenamento</string>
+    <string name="downloads">Downloads</string>
+    <string name="up">Acima</string>
+    <string name="new_folder">Nova pasta</string>
+    <string name="new_file">Novo arquivo</string>
+    <string name="rename">Renomear</string>
+    <string name="copy">Copiar</string>
+    <string name="cut">Recortar</string>
+    <string name="paste">Colar aqui</string>
+    <string name="delete">Apagar</string>
+    <string name="share">Compartilhar</string>
+    <string name="edit">Abrir no Editor</string>
+    <string name="open_with">Abrir com…</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
+    <string name="name_hint">nome</string>
+    <string name="empty">Pasta vazia</string>
+    <string name="no_access">O Freedom precisa de acesso a todos os arquivos para navegar no armazenamento.</string>
+    <string name="allow">Permitir</string>
+    <string name="delete_title">Apagar %1$s?</string>
+    <string name="delete_text">Isso não pode ser desfeito.</string>
+    <string name="clipboard">%1$d item(ns) para colar</string>
+    <string name="failed">A operação falhou</string>
+    <string name="no_app">Nenhum app consegue abrir este arquivo</string>
+    <string name="invalid_name">Nome inválido</string>
+    <string name="exists">Já existe um arquivo com esse nome</string>
+    <string name="hidden">Mostrar arquivos ocultos</string>
+</resources>

@@ -91,6 +91,21 @@
       "category": "utilities",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-editor.apk"
+    },
+    {
+      "id": "files",
+      "package": "com.arend.freedom.tools.files",
+      "name": {
+        "en": "Files",
+        "pt": "Arquivos"
+      },
+      "description": {
+        "en": "File manager: browse, copy, move, rename, delete, share; text files open in the Editor.",
+        "pt": "Gerenciador de arquivos: navegar, copiar, mover, renomear, apagar, compartilhar; textos abrem no Editor."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-files.apk"
     }
   ]
 }

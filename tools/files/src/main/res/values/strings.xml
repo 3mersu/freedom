@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Files</string>
+    <string name="home">Freedom home</string>
+    <string name="storage">Storage</string>
+    <string name="downloads">Downloads</string>
+    <string name="up">Up</string>
+    <string name="new_folder">New folder</string>
+    <string name="new_file">New file</string>
+    <string name="rename">Rename</string>
+    <string name="copy">Copy</string>
+    <string name="cut">Cut</string>
+    <string name="paste">Paste here</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="edit">Open in Editor</string>
+    <string name="open_with">Open with…</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="name_hint">name</string>
+    <string name="empty">Empty folder</string>
+    <string name="no_access">Freedom needs access to all files to browse storage.</string>
+    <string name="allow">Allow</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_text">This cannot be undone.</string>
+    <string name="clipboard">%1$d item(s) to paste</string>
+    <string name="failed">Operation failed</string>
+    <string name="no_app">No app can open this file</string>
+    <string name="invalid_name">Invalid name</string>
+    <string name="exists">A file with this name already exists</string>
+    <string name="hidden">Show hidden files</string>
+</resources>
