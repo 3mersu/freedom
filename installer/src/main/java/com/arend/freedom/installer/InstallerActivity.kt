@@ -109,6 +109,11 @@ class InstallerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterImmersive()
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_UPDATES, false)) {
+            // Opened from Settings > Check for updates: the license was accepted at install time.
+            licenseAccepted = true
+            step = Step.PERMISSIONS
+        }
         savedInstanceState?.let {
             step = Step.valueOf(it.getString("step", Step.WELCOME.name))
             licenseAccepted = it.getBoolean("license")
@@ -136,7 +141,14 @@ class InstallerActivity : ComponentActivity() {
         canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
     }
 
-    private fun isInstalled(pkg: String) = runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
+    /** Installed versionCode, or -1 when the app is not installed. */
+    private fun installedVersion(pkg: String): Long = runCatching {
+        val info = packageManager.getPackageInfo(pkg, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+    }.getOrDefault(-1L)
+
+    private fun stateOf(app: CatalogApp) = Catalog.state(app, installedVersion(app.packageName))
 
     private fun open(intent: Intent) = runCatching { startActivity(intent) }
 
@@ -345,10 +357,14 @@ class InstallerActivity : ComponentActivity() {
             else -> {
                 apps.forEach { app ->
                     val size = sizes[app.id]
-                    val installed = isInstalled(app.packageName)
+                    val state = stateOf(app)
                     val tags = listOfNotNull(
                         if (app.required) stringResource(R.string.required) else null,
-                        if (installed) stringResource(R.string.installed) else null,
+                        when (state) {
+                            Catalog.State.UPDATE -> stringResource(R.string.update_available)
+                            Catalog.State.CURRENT -> stringResource(R.string.installed)
+                            Catalog.State.NOT_INSTALLED -> null
+                        },
                         when {
                             size == null -> "…"
                             size < 0 -> stringResource(R.string.size_unknown)
@@ -358,10 +374,12 @@ class InstallerActivity : ComponentActivity() {
                     CheckRow(
                         label = app.name(language),
                         checked = selected[app.id] == true,
-                        enabled = !app.required,
+                        // A required app can only be left out when it is already installed.
+                        enabled = !app.required || state != Catalog.State.NOT_INSTALLED,
                         detail = app.description(language) + "\n" + tags,
                     ) { selected[app.id] = it }
                 }
+                if (apps.all { stateOf(it) == Catalog.State.CURRENT }) Body(stringResource(R.string.all_current))
                 Spacer(Modifier.height(8.dp))
                 val needed = neededBytes()
                 Text(stringResource(R.string.space_needed, Formatter.formatShortFileSize(this@InstallerActivity, needed)),
@@ -382,7 +400,8 @@ class InstallerActivity : ComponentActivity() {
             catalogError = true
             return
         }
-        apps.forEach { selected.putIfAbsent(it.id, true) }
+        // Pre-select what is missing or outdated; apps already up to date are left alone.
+        apps.forEach { selected.putIfAbsent(it.id, stateOf(it) != Catalog.State.CURRENT) }
         catalog = apps
         apps.forEach { app ->
             sizes[app.id] = withContext(Dispatchers.IO) { Catalog.sizeOf(app.apkUrl) }
@@ -548,5 +567,10 @@ class InstallerActivity : ComponentActivity() {
                 if (detail != null) Text(detail, color = theme.textDim, fontSize = 12.sp)
             }
         }
+    }
+
+    companion object {
+        /** Start at the app list to install updates (used by Settings). */
+        const val EXTRA_UPDATES = "com.arend.freedom.installer.UPDATES"
     }
 }

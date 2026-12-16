@@ -43,4 +43,6 @@
     <string name="on">Ligado</string>
     <string name="off">Desligado</string>
     <string name="lock_on">Ligado (só visual: o PIN ou a digital do Android continua protegendo o celular)</string>
+    <string name="updates">Verificar atualizações</string>
+    <string name="updates_summary">Abre o instalador com os apps que mudaram</string>
 </resources>

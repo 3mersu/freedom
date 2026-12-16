@@ -185,6 +185,14 @@ class SettingsActivity : ComponentActivity() {
                 }
             }
             item { Entry(stringResource(R.string.android_settings), null) { open(Intent(Settings.ACTION_SETTINGS)) } }
+            item {
+                Entry(stringResource(R.string.updates), stringResource(R.string.updates_summary)) {
+                    val intent = Intent().setClassName(INSTALLER_PKG, "$INSTALLER_PKG.InstallerActivity")
+                        .putExtra("com.arend.freedom.installer.UPDATES", true)
+                    runCatching { startActivity(intent) }
+                        .onFailure { open(Intent(Intent.ACTION_VIEW, Uri.parse("$SOURCE_URL/releases/tag/nightly"))) }
+                }
+            }
             item { Entry(stringResource(R.string.about), null) { screen = Screen.ABOUT } }
             item {
                 Entry(stringResource(R.string.exit), stringResource(R.string.exit_summary)) {
@@ -474,5 +482,6 @@ class SettingsActivity : ComponentActivity() {
 
     private companion object {
         const val SOURCE_URL = "https://github.com/3mersu/freedom"
+        const val INSTALLER_PKG = "com.arend.freedom.installer"
     }
 }

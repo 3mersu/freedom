@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+/** Version of this app from build/versions.properties (written by CI), 1 for local builds. */
+fun freedomVersion(module: String): Int {
+    val f = rootProject.file("build/versions.properties")
+    if (!f.isFile) return 1
+    val p = Properties().apply { f.inputStream().use { load(it) } }
+    return p.getProperty(module)?.toIntOrNull() ?: 1
 }
 
 android {
@@ -13,8 +23,11 @@ android {
         applicationId = "com.arend.freedom.launcher"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Set by CI (number of commits that changed this app or core), so the installer
+        // only updates apps that really changed. Local builds use 1.
+        val build = freedomVersion("launcher")
+        versionCode = build
+        versionName = "0.1.$build"
     }
 
     signingConfigs {

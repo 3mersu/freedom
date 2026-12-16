@@ -44,4 +44,6 @@
     <string name="set_home">Set as home screen</string>
     <string name="some_failed">Some apps were not installed. You can try again.</string>
     <string name="catalog_not_found">The app catalog was not found on GitHub. The Freedom repository must be public for the installer to download the apps.</string>
+    <string name="update_available">update available</string>
+    <string name="all_current">Everything is up to date.</string>
 </resources>

@@ -44,4 +44,6 @@
     <string name="set_home">Definir como tela inicial</string>
     <string name="some_failed">Alguns apps não foram instalados. Você pode tentar de novo.</string>
     <string name="catalog_not_found">O catálogo de apps não foi encontrado no GitHub. O repositório do Freedom precisa ser público para o instalador baixar os apps.</string>
+    <string name="update_available">atualização disponível</string>
+    <string name="all_current">Tudo atualizado.</string>
 </resources>

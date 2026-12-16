@@ -13,14 +13,28 @@ data class CatalogApp(
     val category: String,
     val required: Boolean,
     val apkUrl: String,
+    /** versionCode of the published APK; 0 when the catalog has no version (never "update"). */
+    val version: Long = 0,
 ) {
     fun name(lang: String) = names[lang] ?: names["en"] ?: id
     fun description(lang: String) = descriptions[lang] ?: descriptions["en"] ?: ""
 }
 
 object Catalog {
-    /** Official catalog, served straight from the repository. */
-    const val INDEX_URL = "https://raw.githubusercontent.com/3mersu/freedom/main/repo/index.json"
+    /** Catalog published by CI next to the APKs, with version numbers. */
+    const val INDEX_URL = "https://github.com/3mersu/freedom/releases/download/nightly/index.json"
+
+    /** Fallback: the catalog in the repository (no version numbers). */
+    const val REPO_INDEX_URL = "https://raw.githubusercontent.com/3mersu/freedom/main/repo/index.json"
+
+    /** Installed versionCode, or -1 when not installed. */
+    enum class State { NOT_INSTALLED, UPDATE, CURRENT }
+
+    fun state(app: CatalogApp, installedVersion: Long): State = when {
+        installedVersion < 0 -> State.NOT_INSTALLED
+        app.version > installedVersion -> State.UPDATE
+        else -> State.CURRENT
+    }
 
     fun parse(json: String): List<CatalogApp> {
         val root = JSONObject(json)
@@ -35,6 +49,7 @@ object Catalog {
                 category = a.optString("category", "other"),
                 required = a.optBoolean("required", false),
                 apkUrl = a.getString("apk"),
+                version = a.optLong("version", 0),
             )
         }
     }
@@ -43,7 +58,9 @@ object Catalog {
         this?.keys()?.asSequence()?.associateWith { getString(it) }.orEmpty()
 
     /** Downloads and parses the catalog. Call from a background thread. */
-    fun fetch(url: String = INDEX_URL): List<CatalogApp> = parse(get(url).use { it.inputStream.bufferedReader().readText() })
+    fun fetch(): List<CatalogApp> = runCatching { fetch(INDEX_URL) }.getOrElse { fetch(REPO_INDEX_URL) }
+
+    fun fetch(url: String): List<CatalogApp> = parse(get(url).use { it.inputStream.bufferedReader().readText() })
 
     /** APK size in bytes from a HEAD request, or -1 when unknown. Call from a background thread. */
     fun sizeOf(url: String): Long = runCatching {

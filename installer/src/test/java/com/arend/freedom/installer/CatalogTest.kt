@@ -27,4 +27,17 @@ class CatalogTest {
         assertEquals(false, app.required)
         assertEquals("", app.description("pt"))
     }
+
+    @Test
+    fun versionsDecideUpdates() {
+        val app = Catalog.parse(
+            """{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk","version":12}]}""",
+        ).single()
+        assertEquals(12L, app.version)
+        assertEquals(Catalog.State.NOT_INSTALLED, Catalog.state(app, -1))
+        assertEquals(Catalog.State.UPDATE, Catalog.state(app, 10))
+        assertEquals(Catalog.State.CURRENT, Catalog.state(app, 12))
+        val noVersion = Catalog.parse("""{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk"}]}""").single()
+        assertEquals(Catalog.State.CURRENT, Catalog.state(noVersion, 1))
+    }
 }
