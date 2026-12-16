@@ -46,6 +46,21 @@
       "category": "system",
       "required": true,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-settings.apk"
+    },
+    {
+      "id": "installer",
+      "package": "com.arend.freedom.installer",
+      "name": {
+        "en": "Freedom Installer",
+        "pt": "Instalador Freedom"
+      },
+      "description": {
+        "en": "Installs and updates the Freedom apps.",
+        "pt": "Instala e atualiza os apps do Freedom."
+      },
+      "category": "system",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"
     }
   ]
 }

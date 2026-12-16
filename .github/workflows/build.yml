@@ -32,7 +32,7 @@ jobs:
       - name: Collect APKs
         run: |
           mkdir -p dist
-          for m in launcher terminal settings; do
+          for m in launcher terminal settings installer; do
             cp "$m/build/outputs/apk/release/$m-release.apk" "dist/freedom-$m.apk"
           done
           ls -la dist

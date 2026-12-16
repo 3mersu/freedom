@@ -13,7 +13,7 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 |---|---|---|
 | Launcher | `com.arend.freedom.launcher` | MVP: tela inicial, painel superior, menu por categorias, temas, modo imersivo, "Sair do Freedom" |
 | Terminal | `com.arend.freedom.terminal` | MVP: `cd ls l la ll pwd mkdir rm rmdir touch cat echo cp mv clear history whoami uname date exit apps open theme sh` |
-| Instalador | `com.arend.freedom.installer` | planejado |
+| Instalador | `com.arend.freedom.installer` | Assistente: idioma, licença, permissões, escolha dos apps do `repo/index.json` com espaço necessário x livre, tema, download e instalação, tela inicial |
 | Settings | `com.arend.freedom.settings` | Temas, papéis de parede (importar imagem), idioma EN/PT para todos os apps, apps do menu, informações do sistema, sair do Freedom |
 
 ## Instalar

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Instalador Freedom</string>
+    <string name="next">Próximo</string>
+    <string name="back">Voltar</string>
+    <string name="install">Instalar</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="skip">Pular</string>
+    <string name="step_welcome">Boas-vindas</string>
+    <string name="welcome_title">Instalar o Freedom</string>
+    <string name="welcome_text">Este assistente instala o sistema Freedom no seu aparelho: escolha o idioma, os apps e o visual. Nada é apagado.</string>
+    <string name="choose_language">Idioma</string>
+    <string name="step_license">Licença</string>
+    <string name="license_text">O Freedom é software livre sob a GNU General Public License v3.0. Você pode usar, estudar, compartilhar e modificar. Quem distribuir uma versão modificada também precisa publicar o código-fonte sob a mesma licença. O Freedom vem SEM GARANTIA.\n\nAs ferramentas de pentest são para aprendizado e para testar sistemas que são seus ou que você tem permissão para testar.</string>
+    <string name="license_accept">Eu aceito a licença</string>
+    <string name="step_permissions">Permissões</string>
+    <string name="perm_storage">Acesso a todos os arquivos</string>
+    <string name="perm_storage_text">Cria a pasta Freedom (temas, papéis de parede, home do terminal).</string>
+    <string name="perm_install">Instalar apps</string>
+    <string name="perm_install_text">Permite que o instalador instale os apps do Freedom. O Android vai pedir confirmação para cada um.</string>
+    <string name="perm_grant">Permitir</string>
+    <string name="perm_ok">Permitido</string>
+    <string name="step_apps">Apps</string>
+    <string name="loading_catalog">Carregando o catálogo de apps…</string>
+    <string name="catalog_error">Não foi possível carregar o catálogo. Verifique sua conexão com a internet.</string>
+    <string name="required">obrigatório</string>
+    <string name="installed">instalado</string>
+    <string name="space_needed">Espaço necessário: %1$s</string>
+    <string name="space_free">Espaço livre: %1$s</string>
+    <string name="space_not_enough">Espaço livre insuficiente para os apps selecionados.</string>
+    <string name="size_unknown">tamanho desconhecido</string>
+    <string name="step_theme">Tema</string>
+    <string name="step_install">Instalando</string>
+    <string name="status_waiting">aguardando</string>
+    <string name="status_downloading">baixando…</string>
+    <string name="status_confirm">confirme na tela…</string>
+    <string name="status_done">instalado</string>
+    <string name="status_failed">falhou</string>
+    <string name="install_confirm_hint">O Android pede confirmação para cada app. Toque em \"Instalar\" em cada aviso.</string>
+    <string name="step_done">Pronto</string>
+    <string name="done_title">Freedom instalado</string>
+    <string name="done_text">Último passo: escolha o Freedom como tela inicial. Você pode voltar ao Android quando quiser em \"Sair do Freedom\".</string>
+    <string name="open_freedom">Abrir o Freedom</string>
+    <string name="set_home">Definir como tela inicial</string>
+    <string name="some_failed">Alguns apps não foram instalados. Você pode tentar de novo.</string>
+</resources>

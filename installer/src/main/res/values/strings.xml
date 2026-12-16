@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freedom Installer</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="install">Install</string>
+    <string name="retry">Try again</string>
+    <string name="skip">Skip</string>
+    <string name="step_welcome">Welcome</string>
+    <string name="welcome_title">Install Freedom</string>
+    <string name="welcome_text">This wizard installs the Freedom system on your device: choose the language, the apps and the look. Nothing is erased.</string>
+    <string name="choose_language">Language</string>
+    <string name="step_license">License</string>
+    <string name="license_text">Freedom is free software under the GNU General Public License v3.0. You may use, study, share and modify it. Anyone who distributes a modified version must also share its source code under the same license. Freedom comes with NO WARRANTY.\n\nThe pentest tools are for learning and for testing systems you own or are allowed to test.</string>
+    <string name="license_accept">I accept the license</string>
+    <string name="step_permissions">Permissions</string>
+    <string name="perm_storage">Access to all files</string>
+    <string name="perm_storage_text">Creates the Freedom folder (themes, wallpapers, terminal home).</string>
+    <string name="perm_install">Install apps</string>
+    <string name="perm_install_text">Lets the installer install the Freedom apps. Android will ask you to confirm each one.</string>
+    <string name="perm_grant">Allow</string>
+    <string name="perm_ok">Allowed</string>
+    <string name="step_apps">Apps</string>
+    <string name="loading_catalog">Loading the app catalog…</string>
+    <string name="catalog_error">Could not load the catalog. Check your internet connection.</string>
+    <string name="required">required</string>
+    <string name="installed">installed</string>
+    <string name="space_needed">Space needed: %1$s</string>
+    <string name="space_free">Free space: %1$s</string>
+    <string name="space_not_enough">Not enough free space for the selected apps.</string>
+    <string name="size_unknown">size unknown</string>
+    <string name="step_theme">Theme</string>
+    <string name="step_install">Installing</string>
+    <string name="status_waiting">waiting</string>
+    <string name="status_downloading">downloading…</string>
+    <string name="status_confirm">confirm on screen…</string>
+    <string name="status_done">installed</string>
+    <string name="status_failed">failed</string>
+    <string name="install_confirm_hint">Android asks you to confirm each app. Tap \"Install\" on each prompt.</string>
+    <string name="step_done">Done</string>
+    <string name="done_title">Freedom is installed</string>
+    <string name="done_text">Last step: choose Freedom as your home screen. You can go back to Android any time with \"Exit Freedom\".</string>
+    <string name="open_freedom">Open Freedom</string>
+    <string name="set_home">Set as home screen</string>
+    <string name="some_failed">Some apps were not installed. You can try again.</string>
+</resources>
