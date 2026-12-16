@@ -1,0 +1,52 @@
+package com.arend.freedom.launcher
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DesktopTest {
+    private val base = Desktop().add("a", 8).add("b", 8).add("c", 8)
+
+    @Test fun addFillsFirstFreeCellOnce() {
+        assertEquals(listOf(0, 1, 2), base.items.map { it.cell })
+        assertEquals(base, base.add("a", 8))
+        assertEquals(base, base.add("z", 3)) // full
+    }
+
+    @Test fun moveToEmptyCell() {
+        val d = base.drop(0, 5, "F")
+        assertNull(d.at(0))
+        assertEquals(DesktopItem.App("a", 5), d.at(5))
+    }
+
+    @Test fun appOnAppMakesFolderAndAppOnFolderJoinsIt() {
+        val d = base.drop(1, 0, "Folder").drop(2, 0, "Folder")
+        val folder = d.at(0) as DesktopItem.Folder
+        assertEquals(listOf("a", "b", "c"), folder.pkgs)
+        assertEquals(1, d.items.size)
+    }
+
+    @Test fun folderShrinksBackToApp() {
+        val d = base.drop(1, 0, "F").removeFromFolder(0, "a")
+        assertEquals(DesktopItem.App("b", 0), d.at(0))
+    }
+
+    @Test fun folderOnAppSwaps() {
+        val d = base.drop(1, 0, "F").drop(0, 2, "F")
+        assertTrue(d.at(2) is DesktopItem.Folder)
+        assertEquals(DesktopItem.App("c", 0), d.at(0))
+    }
+
+    @Test fun pruneAndPins() {
+        val d = base.drop(1, 0, "F").pin("c").pin("x").prune(setOf("a", "c"))
+        assertEquals(DesktopItem.App("a", 0), d.at(0))
+        assertEquals(listOf("c"), d.pinned)
+    }
+
+    @Test fun jsonRoundTrip() {
+        val d = base.drop(1, 0, "Tools").pin("c")
+        assertEquals(d, Desktop.parse(d.toJson()))
+        assertNull(Desktop.parse("{broken"))
+    }
+}

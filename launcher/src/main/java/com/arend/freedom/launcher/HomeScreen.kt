@@ -85,7 +85,13 @@ fun HomeScreen(
     lite: Boolean = false,
     running: List<FreedomApp> = emptyList(),
     onCloseRunning: (FreedomApp) -> Unit = {},
+    desktop: Desktop = Desktop(),
+    onDesktopChange: (Desktop) -> Unit = {},
+    onCapacity: (Int) -> Unit = {},
+    capacity: Int = 16,
 ) {
+    val byPkg = remember(apps) { apps.associateBy { it.packageName } }
+    var optionsFor by remember { mutableStateOf<FreedomApp?>(null) }
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
         Wallpaper(hasStorage, refreshKey)
@@ -110,7 +116,15 @@ fun HomeScreen(
                     )
                 }
             }
-            DesktopIcons(apps, onLaunch)
+            DesktopGrid(
+                desktop = desktop,
+                apps = byPkg,
+                onChange = onDesktopChange,
+                onLaunch = onLaunch,
+                onCapacity = onCapacity,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.height(TaskbarHeight))
         }
 
         AnimatedVisibility(
@@ -135,11 +149,13 @@ fun HomeScreen(
                     onAndroidSettings = onAndroidSettings,
                     onExit = onExit,
                     onAddApps = onAddApps,
+                    onAppOptions = { optionsFor = it },
                 )
             }
         }
 
         Taskbar(
+            pinned = desktop.pinned.mapNotNull { byPkg[it] },
             running = running,
             menuOpen = menuOpen,
             onMenu = { onMenuOpenChange(!menuOpen) },
@@ -147,6 +163,9 @@ fun HomeScreen(
             onClose = onCloseRunning,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+        optionsFor?.let { app ->
+            AppOptionsDialog(app, desktop, capacity, onDesktopChange, onDismiss = { optionsFor = null })
+        }
     }
 }
 
@@ -255,6 +274,7 @@ private fun networkLabel(context: android.content.Context): String = runCatching
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Taskbar(
+    pinned: List<FreedomApp>,
     running: List<FreedomApp>,
     menuOpen: Boolean,
     onMenu: () -> Unit,
@@ -290,45 +310,34 @@ private fun Taskbar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(running, key = { it.packageName }) { app ->
+            val runningPkgs = running.map { it.packageName }.toSet()
+            // Pinned apps first (always there), then other open apps.
+            val shown = pinned + running.filter { r -> pinned.none { it.packageName == r.packageName } }
+            items(shown, key = { it.packageName }) { app ->
+                val isPinned = pinned.any { it.packageName == app.packageName }
                 Column(
                     Modifier
                         .size(40.dp)
-                        .combinedClickable(onClick = { onLaunch(app) }, onLongClick = { onClose(app) }),
+                        .combinedClickable(
+                            onClick = { onLaunch(app) },
+                            onLongClick = { if (!isPinned) onClose(app) },
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     AppIcon(app.icon, Modifier.size(28.dp))
-                    // Small line under the icon, like desktop taskbars mark open windows.
-                    Box(Modifier.padding(top = 3.dp).width(14.dp).height(2.dp).background(c.accent))
+                    // Small line under the icon marks open apps, like desktop taskbars mark open windows.
+                    Box(
+                        Modifier.padding(top = 3.dp).width(14.dp).height(2.dp)
+                            .background(if (app.packageName in runningPkgs) c.accent else Color.Transparent),
+                    )
                 }
             }
         }
     }
 }
 
-@Composable
-private fun DesktopIcons(apps: List<FreedomApp>, onLaunch: (FreedomApp) -> Unit) {
-    val c = LocalFreedomColors.current
-    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        apps.filter { it.isOfficial }.forEach { app ->
-            Column(
-                Modifier.width(76.dp).clickable { onLaunch(app) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                AppIcon(app.icon, Modifier.size(44.dp))
-                Text(
-                    app.label,
-                    color = c.text,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
-    }
-}
-
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun AppMenu(
     apps: List<FreedomApp>,
@@ -338,6 +347,7 @@ private fun AppMenu(
     onAndroidSettings: () -> Unit,
     onExit: () -> Unit,
     onAddApps: () -> Unit,
+    onAppOptions: (FreedomApp) -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     var query by remember { mutableStateOf("") }
@@ -390,7 +400,7 @@ private fun AppMenu(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onLaunch(app) }
+                            .combinedClickable(onClick = { onLaunch(app) }, onLongClick = { onAppOptions(app) })
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

@@ -42,6 +42,13 @@ docs/       como criar um app compatível com o Freedom
 keystore/   chave de desenvolvimento (pública de propósito; releases oficiais usarão outra)
 ```
 
+## Área de trabalho
+
+- Segure e arraste um ícone pra mudar de lugar. Solte um app sobre outro pra criar uma pasta, ou sobre uma pasta pra colocar dentro.
+- Segure sem arrastar: fixar na barra de tarefas, tirar da área de trabalho, renomear ou remover pasta.
+- No menu de apps, segure um app pra adicionar à área de trabalho ou fixar na barra.
+- O layout fica em `Freedom/config/desktop.json`.
+
 ## Menu de aplicativos
 
 O menu mostra automaticamente:

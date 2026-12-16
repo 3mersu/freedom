@@ -15,4 +15,12 @@
     <string name="add_apps_search">Buscar apps instalados…</string>
     <string name="done">OK</string>
     <string name="swipe_unlock">Deslize para cima para desbloquear</string>
+    <string name="folder_new">Pasta</string>
+    <string name="folder_rename">Renomear pasta</string>
+    <string name="folder_remove">Tirar pasta da área de trabalho</string>
+    <string name="remove_from_folder">Tirar da pasta</string>
+    <string name="desktop_remove">Tirar da área de trabalho</string>
+    <string name="add_desktop">Adicionar à área de trabalho</string>
+    <string name="pin_taskbar">Fixar na barra de tarefas</string>
+    <string name="unpin_taskbar">Desafixar da barra de tarefas</string>
 </resources>

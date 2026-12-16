@@ -15,4 +15,12 @@
     <string name="add_apps_search">Search installed apps…</string>
     <string name="done">OK</string>
     <string name="swipe_unlock">Swipe up to unlock</string>
+    <string name="folder_new">Folder</string>
+    <string name="folder_rename">Rename folder</string>
+    <string name="folder_remove">Remove folder from desktop</string>
+    <string name="remove_from_folder">Remove from folder</string>
+    <string name="desktop_remove">Remove from desktop</string>
+    <string name="add_desktop">Add to desktop</string>
+    <string name="pin_taskbar">Pin to taskbar</string>
+    <string name="unpin_taskbar">Unpin from taskbar</string>
 </resources>

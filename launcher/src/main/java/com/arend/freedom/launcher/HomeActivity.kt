@@ -55,6 +55,9 @@ class HomeActivity : ComponentActivity() {
      * what other apps are running, so Freedom keeps its own list (long-press removes one).
      */
     private var running by mutableStateOf<List<FreedomApp>>(emptyList())
+    private var desktop by mutableStateOf(Desktop())
+    private var capacity by mutableStateOf(16)
+    private var desktopLoaded = false
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
 
     private val roleRequest =
@@ -112,6 +115,10 @@ class HomeActivity : ComponentActivity() {
                         }
                     },
                     running = running,
+                    desktop = desktop,
+                    onDesktopChange = ::saveDesktop,
+                    onCapacity = { capacity = it },
+                    capacity = capacity,
                     onCloseRunning = { app -> running = running.filter { it.packageName != app.packageName } },
                     onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
@@ -167,9 +174,26 @@ class HomeActivity : ComponentActivity() {
         // Drop apps that were uninstalled or removed from the menu.
         val present = apps.map { it.packageName }.toSet()
         running = running.filter { it.packageName in present }
+        loadDesktop(present)
         isDefaultHome = checkDefaultHome()
         refreshKey++
         lite = FreedomPerformance.isLite(this)
+    }
+
+    /** Loads Freedom/config/desktop.json; the first time, the official apps go on the desktop. */
+    private fun loadDesktop(installed: Set<String>) {
+        val saved = Desktop.parse(FreedomStorage.readConfig(Desktop.CONFIG_KEY))
+        val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial }
+            .fold(Desktop()) { acc, app -> acc.add(app.packageName, capacity) }
+        desktopLoaded = true
+        val pruned = d.prune(installed)
+        desktop = pruned
+        if (saved == null || pruned != saved) FreedomStorage.writeConfig(Desktop.CONFIG_KEY, pruned.toJson())
+    }
+
+    private fun saveDesktop(d: Desktop) {
+        desktop = d
+        FreedomStorage.writeConfig(Desktop.CONFIG_KEY, d.toJson())
     }
 
     private fun checkDefaultHome(): Boolean {
