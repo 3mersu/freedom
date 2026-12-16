@@ -13,6 +13,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,17 +83,15 @@ fun HomeScreen(
     onExit: () -> Unit,
     onAddApps: () -> Unit,
     lite: Boolean = false,
+    running: List<FreedomApp> = emptyList(),
+    onCloseRunning: (FreedomApp) -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
         Wallpaper(hasStorage, refreshKey)
 
         Column(Modifier.fillMaxSize()) {
-            TopPanel(
-                pinned = apps.filter { it.isOfficial }.take(4),
-                onMenu = { onMenuOpenChange(!menuOpen) },
-                onLaunch = onLaunch,
-            )
+            StatusBar()
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!isDefaultHome) {
                     Notice(
@@ -117,14 +116,16 @@ fun HomeScreen(
         AnimatedVisibility(
             visible = menuOpen,
             // Lite mode (older phones): the menu just appears, no animation.
-            enter = if (lite) EnterTransition.None else fadeIn() + slideInVertically { -it / 8 },
-            exit = if (lite) ExitTransition.None else fadeOut() + slideOutVertically { -it / 8 },
+            enter = if (lite) EnterTransition.None else fadeIn() + slideInVertically { it / 8 },
+            exit = if (lite) ExitTransition.None else fadeOut() + slideOutVertically { it / 8 },
         ) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    .padding(bottom = TaskbarHeight)
                     .background(Color.Black.copy(alpha = 0.4f))
                     .clickable { onMenuOpenChange(false) },
+                contentAlignment = Alignment.BottomStart,
             ) {
                 AppMenu(
                     apps = apps,
@@ -137,6 +138,15 @@ fun HomeScreen(
                 )
             }
         }
+
+        Taskbar(
+            running = running,
+            menuOpen = menuOpen,
+            onMenu = { onMenuOpenChange(!menuOpen) },
+            onLaunch = onLaunch,
+            onClose = onCloseRunning,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -189,21 +199,82 @@ private fun Wallpaper(hasStorage: Boolean, refreshKey: Int) {
     }
 }
 
-/** Top panel, desktop-Linux style: menu button, pinned apps, clock and battery. */
+private val TaskbarHeight = 48.dp
+
+/** Top status bar: Freedom's own clock, network and battery (Android's bar stays hidden). */
 @Composable
-private fun TopPanel(pinned: List<FreedomApp>, onMenu: () -> Unit, onLaunch: (FreedomApp) -> Unit) {
+private fun StatusBar() {
+    val c = LocalFreedomColors.current
+    val context = LocalContext.current
+    var now by remember { mutableStateOf(Date()) }
+    var battery by remember { mutableStateOf(-1) }
+    var charging by remember { mutableStateOf(false) }
+    var network by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        while (true) {
+            now = Date()
+            battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+            charging = bm?.isCharging == true
+            network = networkLabel(context)
+            delay(15_000)
+        }
+    }
+    val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
+    val date = remember(now) { SimpleDateFormat("EEE dd MMM", Locale.getDefault()).format(now) }
+    val style = TextStyle(color = c.text, fontFamily = TerminalFont, fontSize = 12.sp)
+    Row(
+        Modifier.fillMaxWidth().height(26.dp).background(c.panel).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(time, style = style.copy(fontWeight = FontWeight.Bold))
+        Spacer(Modifier.width(8.dp))
+        Text(date, style = style.copy(color = c.textDim))
+        Spacer(Modifier.weight(1f))
+        if (network.isNotEmpty()) Text(network, style = style.copy(color = c.textDim))
+        Spacer(Modifier.width(10.dp))
+        if (battery >= 0) Text((if (charging) "⚡" else "") + "$battery%", style = style)
+    }
+}
+
+private fun networkLabel(context: android.content.Context): String = runCatching {
+    val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return ""
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "offline"
+    when {
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "eth"
+        else -> "net"
+    }
+}.getOrDefault("")
+
+/**
+ * Bottom taskbar: the apps button (eagle) and the apps opened from Freedom.
+ * Tap an app to bring it back; long-press to remove it from the bar.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Taskbar(
+    running: List<FreedomApp>,
+    menuOpen: Boolean,
+    onMenu: () -> Unit,
+    onLaunch: (FreedomApp) -> Unit,
+    onClose: (FreedomApp) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = LocalFreedomColors.current
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(TaskbarHeight)
             .background(c.panel)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                .size(34.dp)
+                .size(40.dp)
+                .background(if (menuOpen) c.accent.copy(alpha = 0.25f) else Color.Transparent, RoundedCornerShape(6.dp))
                 .clickable(onClick = onMenu),
             contentAlignment = Alignment.Center,
         ) {
@@ -211,38 +282,29 @@ private fun TopPanel(pinned: List<FreedomApp>, onMenu: () -> Unit, onLaunch: (Fr
                 painterResource(com.arend.freedom.core.R.drawable.ic_freedom_eagle),
                 contentDescription = "Menu",
                 colorFilter = ColorFilter.tint(c.accent),
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier.size(28.dp),
             )
         }
-        Spacer(Modifier.width(4.dp))
-        pinned.forEach { app ->
-            AppIcon(app.icon, Modifier.size(34.dp).padding(5.dp).clickable { onLaunch(app) })
-        }
-        Spacer(Modifier.weight(1f))
-        PanelStatus()
-    }
-}
-
-@Composable
-private fun PanelStatus() {
-    val c = LocalFreedomColors.current
-    val context = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    var battery by remember { mutableStateOf(-1) }
-    LaunchedEffect(Unit) {
-        val bm = context.getSystemService(BatteryManager::class.java)
-        while (true) {
-            now = Date()
-            battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
-            delay(15_000)
+        Box(Modifier.padding(horizontal = 6.dp).width(1.dp).height(26.dp).background(c.textDim.copy(alpha = 0.4f)))
+        androidx.compose.foundation.lazy.LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(running, key = { it.packageName }) { app ->
+                Column(
+                    Modifier
+                        .size(40.dp)
+                        .combinedClickable(onClick = { onLaunch(app) }, onLongClick = { onClose(app) }),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    AppIcon(app.icon, Modifier.size(28.dp))
+                    // Small line under the icon, like desktop taskbars mark open windows.
+                    Box(Modifier.padding(top = 3.dp).width(14.dp).height(2.dp).background(c.accent))
+                }
+            }
         }
     }
-    val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
-    val style = TextStyle(color = c.text, fontFamily = TerminalFont, fontSize = 13.sp)
-    if (battery >= 0) Text("⚡$battery%", style = style.copy(color = c.textDim))
-    Spacer(Modifier.width(10.dp))
-    Text(time, style = style.copy(fontWeight = FontWeight.Bold))
-    Spacer(Modifier.width(6.dp))
 }
 
 @Composable
@@ -286,7 +348,7 @@ private fun AppMenu(
 
     Column(
         Modifier
-            .padding(top = 44.dp, start = 6.dp, end = 6.dp, bottom = 6.dp)
+            .padding(top = 30.dp, start = 6.dp, end = 6.dp, bottom = 6.dp)
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .background(c.surface.copy(alpha = 0.97f), RoundedCornerShape(6.dp))

@@ -34,6 +34,12 @@ class HomeActivity : ComponentActivity() {
     private var menuOpen by mutableStateOf(false)
     private var refreshKey by mutableStateOf(0)
     private var lite by mutableStateOf(false)
+
+    /**
+     * Apps opened from Freedom, shown in the taskbar. Android does not let a normal app see
+     * what other apps are running, so Freedom keeps its own list (long-press removes one).
+     */
+    private var running by mutableStateOf<List<FreedomApp>>(emptyList())
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
 
     private val roleRequest =
@@ -82,8 +88,13 @@ class HomeActivity : ComponentActivity() {
                     themeName = colors.name,
                     onLaunch = { app ->
                         menuOpen = false
-                        runCatching { startActivity(app.launchIntent()) }
+                        if (runCatching { startActivity(app.launchIntent()) }.isSuccess) {
+                            // Newest first, at most 8 so the bar stays short.
+                            running = (listOf(app) + running.filter { it.packageName != app.packageName }).take(8)
+                        }
                     },
+                    running = running,
+                    onCloseRunning = { app -> running = running.filter { it.packageName != app.packageName } },
                     onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
                     onNextTheme = ::nextTheme,
@@ -101,6 +112,9 @@ class HomeActivity : ComponentActivity() {
                             FreedomApps.setExtra(this, app.packageName, added)
                             pickerApps = FreedomApps.allInstalled(this)
                             apps = FreedomApps.query(this)
+        // Drop apps that were uninstalled or removed from the menu.
+        val present = apps.map { it.packageName }.toSet()
+        running = running.filter { it.packageName in present }
                         },
                         onClose = { pickerApps = null },
                     )
