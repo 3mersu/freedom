@@ -76,6 +76,21 @@
       "category": "utilities",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-hash.apk"
+    },
+    {
+      "id": "editor",
+      "package": "com.arend.freedom.tools.editor",
+      "name": {
+        "en": "Editor",
+        "pt": "Editor"
+      },
+      "description": {
+        "en": "Text editor: open, edit, save, find. Use 'edit file' in the terminal.",
+        "pt": "Editor de textos: abrir, editar, salvar, buscar. Use 'edit arquivo' no terminal."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-editor.apk"
     }
   ]
 }

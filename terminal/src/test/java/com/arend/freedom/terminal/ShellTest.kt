@@ -12,6 +12,7 @@ class ShellTest {
     private lateinit var home: File
     private lateinit var shell: Shell
     private var exited = false
+    private var edited: String? = null
 
     @Before
     fun setUp() {
@@ -24,6 +25,7 @@ class ShellTest {
             override fun setTheme(name: String) = name in themes()
             override fun exit() { exited = true }
             override fun clear() {}
+            override fun edit(path: String): Boolean { edited = path; return true }
         })
     }
 
@@ -84,5 +86,12 @@ class ShellTest {
         assertEquals(listOf("opening Terminal…"), out("open terminal"))
         assertEquals(listOf("* eagle", "  ember"), out("theme"))
         assertTrue(out("theme nope").first().contains("unknown"))
+    }
+
+    @Test fun editOpensResolvedPath() {
+        out("mkdir notes")
+        assertTrue(out("nano notes/todo.txt").isEmpty())
+        assertEquals(File(home, "notes/todo.txt").path, edited)
+        assertTrue(out("edit notes").first().contains("Is a directory"))
     }
 }

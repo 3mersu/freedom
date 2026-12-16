@@ -55,6 +55,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
+private const val EDITOR_PKG = "com.arend.freedom.tools.editor"
+
 class TerminalActivity : ComponentActivity(), ShellHost {
 
     private val lines = mutableStateListOf<Line>()
@@ -109,6 +111,14 @@ class TerminalActivity : ComponentActivity(), ShellHost {
         colors = FreedomThemes.load(name)
         return true
     }
+
+    override fun edit(path: String): Boolean = runCatching {
+        startActivity(
+            android.content.Intent()
+                .setClassName(EDITOR_PKG, "$EDITOR_PKG.MainActivity")
+                .putExtra("com.arend.freedom.editor.PATH", path),
+        )
+    }.isSuccess
 
     override fun exit() = finish()
     override fun clear() = lines.clear()

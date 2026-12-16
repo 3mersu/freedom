@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Editor</string>
+    <string name="new_file">New</string>
+    <string name="open">Open</string>
+    <string name="save">Save</string>
+    <string name="save_as">Save as</string>
+    <string name="find">Find</string>
+    <string name="untitled">untitled.txt</string>
+    <string name="saved">Saved</string>
+    <string name="unsaved">not saved</string>
+    <string name="too_large">File too large (max 2 MB).</string>
+    <string name="open_failed">Could not open the file.</string>
+    <string name="save_failed">Could not save the file.</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_text">The file has changes that were not saved.</string>
+    <string name="discard">Discard</string>
+    <string name="cancel">Cancel</string>
+    <string name="find_hint">text to find</string>
+    <string name="next">Next</string>
+    <string name="not_found">Not found</string>
+    <string name="stats">%1$d lines · %2$d chars</string>
+</resources>

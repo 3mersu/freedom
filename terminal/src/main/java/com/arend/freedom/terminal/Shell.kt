@@ -20,6 +20,8 @@ interface ShellHost {
     fun setTheme(name: String): Boolean
     fun exit()
     fun clear()
+    /** Opens [path] in the Freedom editor; returns false when the editor is not installed. */
+    fun edit(path: String): Boolean = false
 }
 
 /**
@@ -64,6 +66,8 @@ class Shell(
         "open" to ::open,
         "theme" to ::theme,
         "sh" to ::sh,
+        "edit" to ::edit,
+        "nano" to ::edit,
     )
 
     val commandNames: Set<String> get() = commands.keys
@@ -180,6 +184,7 @@ class Shell(
         "  apps                list Freedom apps",
         "  open <app>          open a Freedom app",
         "  theme [name]        show or change the Freedom theme",
+        "  edit <file>         open a file in the Freedom editor (also: nano)",
         "  sh <command>        run a command in Android's shell",
         "  exit                close the terminal",
     ).map { Line(it) }
@@ -345,6 +350,14 @@ class Shell(
         }
         return if (host.setTheme(args[0])) listOf(Line("theme set to ${args[0]}"))
         else listOf(err("theme: ${args[0]}: unknown theme"))
+    }
+
+    private fun edit(args: List<String>): List<Line> {
+        if (args.isEmpty()) return listOf(err("edit: usage: edit <file>"))
+        val f = resolve(args[0])
+        if (f.isDirectory) return listOf(err("edit: ${args[0]}: Is a directory"))
+        return if (host.edit(f.path)) emptyList()
+        else listOf(err("edit: Freedom Editor is not installed"))
     }
 
     /** Runs a real command through Android's /system/bin/sh (toybox: ls, ps, ping, ip, getprop…). */
