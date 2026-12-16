@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.arend.freedom.launcher"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
@@ -33,7 +33,10 @@ android {
             signingConfig = signingConfigs.getByName("freedomDev")
         }
         release {
-            isMinifyEnabled = false
+            // R8: smaller, faster APKs (matters on older phones).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("freedomDev")
         }
     }

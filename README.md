@@ -51,6 +51,14 @@ A lista de apps adicionados fica em `Freedom/config/extra_apps`.
 
 Qualquer app pode aparecer no menu do Freedom. Veja [docs/CREATING_APPS.md](docs/CREATING_APPS.md).
 
+## Celulares mais antigos
+
+O Freedom foi pensado pra rodar bem num celular secundário:
+- funciona a partir do **Android 7.0** (o mínimo das bibliotecas de interface usadas);
+- APKs de ~1 MB cada (R8 ativado);
+- papéis de parede carregados no tamanho da tela, com metade da memória;
+- **Modo leve** (Configurações): desliga animações. Liga sozinho em aparelhos com menos de 3 GB de RAM.
+
 ## Limites do Android sem root
 
 - As barras do sistema ficam escondidas, mas voltam por um instante se o usuário deslizar da borda.

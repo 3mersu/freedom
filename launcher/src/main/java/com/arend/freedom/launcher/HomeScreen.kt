@@ -1,9 +1,10 @@
 package com.arend.freedom.launcher
 
-import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import android.os.BatteryManager
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -54,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.core.graphics.drawable.toBitmap
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomCategory
+import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.labelRes
 import com.arend.freedom.core.theme.LocalFreedomColors
@@ -79,6 +81,7 @@ fun HomeScreen(
     onAndroidSettings: () -> Unit,
     onExit: () -> Unit,
     onAddApps: () -> Unit,
+    lite: Boolean = false,
 ) {
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
@@ -113,8 +116,9 @@ fun HomeScreen(
 
         AnimatedVisibility(
             visible = menuOpen,
-            enter = fadeIn() + slideInVertically { -it / 8 },
-            exit = fadeOut() + slideOutVertically { -it / 8 },
+            // Lite mode (older phones): the menu just appears, no animation.
+            enter = if (lite) EnterTransition.None else fadeIn() + slideInVertically { -it / 8 },
+            exit = if (lite) ExitTransition.None else fadeOut() + slideOutVertically { -it / 8 },
         ) {
             Box(
                 Modifier
@@ -140,10 +144,12 @@ fun HomeScreen(
 private fun Wallpaper(hasStorage: Boolean, refreshKey: Int) {
     val c = LocalFreedomColors.current
     val file = remember(hasStorage, refreshKey) { FreedomStorage.currentWallpaper() }
+    val metrics = LocalContext.current.resources.displayMetrics
     val bitmap = remember(file?.path, file?.lastModified()) {
         file?.let { f ->
-            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-            runCatching { BitmapFactory.decodeFile(f.path, opts)?.asImageBitmap() }.getOrNull()
+            runCatching {
+                FreedomPerformance.decodeSampled(f.path, metrics.widthPixels, metrics.heightPixels)?.asImageBitmap()
+            }.getOrNull()
         }
     }
     if (bitmap != null) {

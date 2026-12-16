@@ -297,7 +297,7 @@ class InstallerActivity : ComponentActivity() {
             stringResource(R.string.perm_storage),
             stringResource(R.string.perm_storage_text),
             hasStorage,
-        ) { open(FreedomStorage.requestAccessIntent(this@InstallerActivity)) }
+        ) { FreedomStorage.requestAccess(this@InstallerActivity) }
         PermissionRow(
             stringResource(R.string.perm_install),
             stringResource(R.string.perm_install_text),

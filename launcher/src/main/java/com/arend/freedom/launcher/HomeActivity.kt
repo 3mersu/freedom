@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
@@ -32,6 +33,7 @@ class HomeActivity : ComponentActivity() {
     private var isDefaultHome by mutableStateOf(true)
     private var menuOpen by mutableStateOf(false)
     private var refreshKey by mutableStateOf(0)
+    private var lite by mutableStateOf(false)
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
 
     private val roleRequest =
@@ -75,13 +77,14 @@ class HomeActivity : ComponentActivity() {
                     onMenuOpenChange = { menuOpen = it },
                     hasStorage = hasStorage,
                     refreshKey = refreshKey,
+                    lite = lite,
                     isDefaultHome = isDefaultHome,
                     themeName = colors.name,
                     onLaunch = { app ->
                         menuOpen = false
                         runCatching { startActivity(app.launchIntent()) }
                     },
-                    onRequestStorage = { startActivity(FreedomStorage.requestAccessIntent(this)) },
+                    onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
                     onNextTheme = ::nextTheme,
                     onAndroidSettings = { startActivity(Intent(Settings.ACTION_SETTINGS)) },
@@ -132,6 +135,7 @@ class HomeActivity : ComponentActivity() {
         apps = FreedomApps.query(this)
         isDefaultHome = checkDefaultHome()
         refreshKey++
+        lite = FreedomPerformance.isLite(this)
     }
 
     private fun checkDefaultHome(): Boolean {

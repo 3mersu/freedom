@@ -2,7 +2,6 @@ package com.arend.freedom.settings
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -63,6 +62,7 @@ import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
 import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomLocale
+import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
@@ -79,6 +79,7 @@ class SettingsActivity : ComponentActivity() {
     private var colors by mutableStateOf<FreedomColors>(FreedomThemes.Eagle)
     private var hasStorage by mutableStateOf(false)
     private var screen by mutableStateOf(Screen.MAIN)
+    private var liteMode by mutableStateOf("auto")
     private var appliedLanguage = FreedomLocale.SYSTEM
 
     override fun attachBaseContext(newBase: Context) {
@@ -119,6 +120,7 @@ class SettingsActivity : ComponentActivity() {
         hasStorage = FreedomStorage.hasAccess()
         FreedomStorage.ensureLayout()
         colors = FreedomThemes.active()
+        liteMode = FreedomPerformance.mode()
     }
 
     private fun open(intent: Intent) {
@@ -147,12 +149,25 @@ class SettingsActivity : ComponentActivity() {
                     screen = Screen.APPS
                 }
             }
+            item {
+                val mode = liteMode
+                Entry(stringResource(R.string.lite_mode), stringResource(when (mode) {
+                    "on" -> R.string.lite_on
+                    "off" -> R.string.lite_off
+                    else -> R.string.lite_auto
+                })) {
+                    if (!hasStorage) return@Entry
+                    val nextMode = when (mode) { "auto" -> "on"; "on" -> "off"; else -> null }
+                    FreedomPerformance.setLite(nextMode)
+                    liteMode = FreedomPerformance.mode()
+                }
+            }
             section(R.string.system)
             item {
                 Entry(
                     stringResource(R.string.storage_access),
                     stringResource(if (hasStorage) R.string.granted else R.string.not_granted),
-                ) { open(FreedomStorage.requestAccessIntent(this@SettingsActivity)) }
+                ) { FreedomStorage.requestAccess(this@SettingsActivity) }
             }
             item {
                 Entry(stringResource(R.string.default_home), stringResource(R.string.default_home_summary)) {
@@ -243,7 +258,7 @@ class SettingsActivity : ComponentActivity() {
         val thumb: ImageBitmap? = remember(file?.path) {
             file?.let {
                 runCatching {
-                    BitmapFactory.decodeFile(it.path, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap()
+                    FreedomPerformance.decodeSampled(it.path, 160, 240)?.asImageBitmap()
                 }.getOrNull()
             }
         }

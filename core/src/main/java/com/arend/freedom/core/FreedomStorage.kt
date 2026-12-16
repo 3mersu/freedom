@@ -1,7 +1,10 @@
 package com.arend.freedom.core
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -29,9 +32,31 @@ object FreedomStorage {
     val wallpapers: File get() = File(root, "wallpapers")
     val config: File get() = File(root, "config")
 
+    /** Set once per process by [FreedomInit]. */
+    internal var appContext: Context? = null
+
     fun hasAccess(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
-        else true // Android 8-10: covered by the legacy storage permission
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            // Android 7-10: the classic runtime storage permission.
+            val ctx = appContext ?: return false
+            ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        }
+
+    /** Asks for storage access: "All files access" screen on Android 11+, the classic dialog before. */
+    fun requestAccess(activity: Activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { activity.startActivity(requestAccessIntent(activity)) }
+        } else {
+            activity.requestPermissions(
+                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                REQUEST_CODE,
+            )
+        }
+    }
+
+    const val REQUEST_CODE = 0xF4EE
 
     /** Intent that opens the "All files access" screen for this app. */
     fun requestAccessIntent(context: Context): Intent =

@@ -35,4 +35,8 @@
     <string name="easter_quote">If I don\'t even listen to my imaginary friend, why should I listen to yours?</string>
     <string name="ok">OK</string>
     <string name="no_storage_feature">Permita o acesso ao armazenamento primeiro.</string>
+    <string name="lite_mode">Modo leve</string>
+    <string name="lite_auto">Automático (liga em celulares mais antigos)</string>
+    <string name="lite_on">Ligado: sem animações</string>
+    <string name="lite_off">Desligado</string>
 </resources>

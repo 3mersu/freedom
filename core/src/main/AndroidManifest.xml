@@ -21,4 +21,13 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
+
+    <!-- requestLegacyExternalStorage: Android 10 keeps classic file access to the Freedom folder. -->
+    <application android:requestLegacyExternalStorage="true">
+        <provider
+            android:name="com.arend.freedom.core.FreedomInit"
+            android:authorities="${applicationId}.freedom-init"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
 </manifest>
