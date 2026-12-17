@@ -136,6 +136,21 @@
       "category": "utilities",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-usbwriter.apk"
+    },
+    {
+      "id": "scanner",
+      "package": "com.arend.freedom.tools.scanner",
+      "name": {
+        "en": "Freedom Scan",
+        "pt": "Antivírus"
+      },
+      "description": {
+        "en": "Scans internal storage or USB drives for known malware and suspicious files.",
+        "pt": "Examina o armazenamento interno ou pendrives em busca de malware conhecido e arquivos suspeitos."
+      },
+      "category": "system",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-scanner.apk"
     }
   ]
 }

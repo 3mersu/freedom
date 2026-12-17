@@ -8,6 +8,14 @@
 - Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
 - Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
 
+### Antivírus (novo app)
+- Examina o armazenamento interno, pendrives e cartões SD (ou qualquer pasta escolhida) em busca de malware.
+- Malware conhecido: compara o SHA-256 de cada arquivo com a base do MalwareBazaar (chave grátis),
+  listas próprias e o arquivo de teste EICAR. A base fica compacta (8 bytes por assinatura).
+- Arquivos suspeitos: programa disfarçado de foto/PDF, extensão dupla, autorun.inf e vírus de atalho de
+  pendrive, macros do Office, APK disfarçado e apps com permissões de trojan bancário/espião.
+- Quarentena (com restaurar), apagar, ignorar e relatório em `Freedom/scanner/reports`.
+
 ### Gravador USB (novo app)
 - Cria pendrive bootável a partir de uma ISO Linux, via OTG e sem root: fala direto com o pendrive
   (USB Mass Storage / SCSI) e grava bloco a bloco, como o `dd`.
