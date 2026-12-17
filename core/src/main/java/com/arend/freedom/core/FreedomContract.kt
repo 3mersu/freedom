@@ -29,6 +29,15 @@ object FreedomContract {
 
     const val PKG_LAUNCHER = "com.arend.freedom.launcher"
     const val PKG_TERMINAL = "com.arend.freedom.terminal"
+    const val PKG_SETTINGS = "com.arend.freedom.settings"
+    const val PKG_FILES = "com.arend.freedom.tools.files"
+    const val PKG_EDITOR = "com.arend.freedom.tools.editor"
+
+    /** Deep links used by the launcher's universal search. */
+    const val EXTRA_SETTINGS_SCREEN = "com.arend.freedom.settings.SCREEN"
+    const val EXTRA_TERMINAL_COMMAND = "com.arend.freedom.terminal.COMMAND"
+    const val EXTRA_FILES_PATH = "com.arend.freedom.files.PATH"
+    const val EXTRA_EDITOR_PATH = "com.arend.freedom.editor.PATH"
 }
 
 /** Menu categories, inspired by the classic pentest-distro menu layout. */

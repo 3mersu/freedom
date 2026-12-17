@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 (em desenvolvimento)
+
+### Busca universal
+- A busca do menu agora encontra apps, configurações (tema, papel de parede, idioma…), arquivos
+  (na pasta Freedom e em Downloads) e oferece rodar o texto como comando no terminal.
+- Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
+- Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
+
 ## 0.2.0
 
 ### Área de trabalho

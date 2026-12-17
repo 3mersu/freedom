@@ -97,6 +97,12 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enterImmersive()
         savedInstanceState?.getString("screen")?.let { screen = Screen.valueOf(it) }
+        // Opened from the launcher's search straight on a section (theme, wallpaper…).
+        if (savedInstanceState == null) {
+            intent?.getStringExtra(com.arend.freedom.core.FreedomContract.EXTRA_SETTINGS_SCREEN)?.let { name ->
+                Screen.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { screen = it }
+            }
+        }
         setContent {
             FreedomTheme(colors) {
                 BackHandler(enabled = screen != Screen.MAIN) { screen = Screen.MAIN }

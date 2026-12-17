@@ -58,6 +58,9 @@ O menu mostra automaticamente:
 
 A lista de apps adicionados fica em `Freedom/config/extra_apps`.
 
+A busca no topo do menu é universal: além dos apps, encontra configurações, arquivos (pasta Freedom e
+Downloads) e roda o texto digitado como comando no terminal.
+
 ## Terminal + Termux
 
 O terminal do Freedom tem comandos próprios (`help` lista todos) e pode mandar comandos para o

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
@@ -87,6 +88,16 @@ class TerminalActivity : ComponentActivity(), ShellHost {
 
         setContent {
             FreedomTheme(colors) { TerminalScreen(shell, lines) }
+        }
+
+        // Command typed in the launcher's search ("Run in terminal").
+        val command = if (savedInstanceState == null) intent?.getStringExtra(FreedomContract.EXTRA_TERMINAL_COMMAND) else null
+        if (!command.isNullOrBlank()) {
+            lines += Line("${shell.user}@${shell.hostname}:${shell.promptPath()}\$ $command", Line.Kind.CMD)
+            Thread {
+                val out = shell.run(command)
+                runOnUiThread { lines += out }
+            }.start()
         }
     }
 

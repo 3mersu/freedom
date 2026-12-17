@@ -73,6 +73,7 @@ class MainActivity : FreedomActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         dir = savedInstanceState?.getString("dir")?.let(::File)
+            ?: intent?.getStringExtra(com.arend.freedom.core.FreedomContract.EXTRA_FILES_PATH)?.let(::File)?.takeIf { it.isDirectory }
             ?: FreedomStorage.home.takeIf { it.isDirectory } ?: storageRoot
         setFreedomContent { Screen() }
     }

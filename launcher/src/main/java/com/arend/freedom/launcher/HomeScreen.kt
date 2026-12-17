@@ -91,6 +91,7 @@ fun HomeScreen(
     onDesktopChange: (Desktop) -> Unit = {},
     onCapacity: (Int) -> Unit = {},
     capacity: Int = 16,
+    onOpenIntent: (android.content.Intent) -> Unit = {},
 ) {
     val byPkg = remember(apps) { apps.associateBy { it.packageName } }
     var optionsFor by remember { mutableStateOf<FreedomApp?>(null) }
@@ -155,6 +156,15 @@ fun HomeScreen(
                     onAddApps = onAddApps,
                     onAppOptions = { optionsFor = it },
                     onWidgets = { onMenuOpenChange(false); widgetsOpen = true },
+                    onTarget = { target ->
+                        onMenuOpenChange(false)
+                        when (target) {
+                            is SearchTarget.Open -> onOpenIntent(target.intent)
+                            SearchTarget.Widgets -> widgetsOpen = true
+                            SearchTarget.AddApps -> onAddApps()
+                            SearchTarget.AndroidSettings -> onAndroidSettings()
+                        }
+                    },
                 )
             }
         }
@@ -330,13 +340,20 @@ private fun AppMenu(
     onAddApps: () -> Unit,
     onAppOptions: (FreedomApp) -> Unit = {},
     onWidgets: () -> Unit = {},
+    onTarget: (SearchTarget) -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     var query by remember { mutableStateOf("") }
-    val filtered = apps.filter { query.isBlank() || it.label.contains(query, ignoreCase = true) }
-    val grouped = FreedomCategory.entries
-        .map { cat -> cat to filtered.filter { it.category == cat } }
-        .filter { it.second.isNotEmpty() }
+    val searching = query.isNotBlank()
+    // Browsing: apps by category. Searching: best matches first, then settings, files, terminal.
+    val grouped = if (searching) {
+        val ranked = apps.mapNotNull { app -> Search.score(query, app.label)?.let { it to app } }
+            .sortedByDescending { it.first }.map { it.second }
+        if (ranked.isEmpty()) emptyList() else listOf(null to ranked)
+    } else {
+        FreedomCategory.entries.map { cat -> cat to apps.filter { it.category == cat } }.filter { it.second.isNotEmpty() }
+    }
+    val results = rememberSearch(if (searching) query else "")
 
     Column(
         Modifier
@@ -364,14 +381,14 @@ private fun AppMenu(
             },
         )
         Spacer(Modifier.height(8.dp))
-        if (grouped.isEmpty()) {
+        if (grouped.isEmpty() && !searching) {
             Text(stringResource(R.string.menu_empty), color = c.textDim, modifier = Modifier.padding(12.dp))
         }
         LazyColumn(Modifier.weight(1f, fill = false)) {
             grouped.forEach { (cat, list) ->
-                item(key = "h_${cat.id}") {
+                item(key = "h_${cat?.id}") {
                     Text(
-                        stringResource(cat.labelRes()),
+                        stringResource(cat?.labelRes() ?: R.string.search_section_apps),
                         color = c.accent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
@@ -392,6 +409,7 @@ private fun AppMenu(
                     }
                 }
             }
+            if (searching) searchSections(query, results, onTarget)
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.textDim.copy(alpha = 0.3f)))

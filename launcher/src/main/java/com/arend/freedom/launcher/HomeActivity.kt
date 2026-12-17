@@ -124,6 +124,14 @@ class HomeActivity : ComponentActivity() {
                     onRequestDefault = ::requestDefaultHome,
                     onNextTheme = ::nextTheme,
                     onAndroidSettings = { startActivity(Intent(Settings.ACTION_SETTINGS)) },
+                    onOpenIntent = { intent ->
+                        // Fresh task so a deep link (file, setting, command) is not swallowed
+                        // by an already-open copy of that app.
+                        val ok = runCatching {
+                            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+                        }.isSuccess
+                        if (!ok) android.widget.Toast.makeText(this, R.string.search_missing_app, android.widget.Toast.LENGTH_SHORT).show()
+                    },
                     onExit = ::exitFreedom,
                     onAddApps = {
                         menuOpen = false

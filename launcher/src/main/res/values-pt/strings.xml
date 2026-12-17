@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Freedom</string>
-    <string name="menu_search">Buscar apps…</string>
+    <string name="menu_search">Buscar apps, arquivos, configurações…</string>
     <string name="menu_empty">Nenhum app Freedom instalado ainda.</string>
     <string name="menu_android_settings">Configurações do Android</string>
     <string name="menu_exit">Sair do Freedom</string>
@@ -35,4 +35,16 @@
     <string name="sys_battery">Bateria</string>
     <string name="sys_storage">Armazenamento</string>
     <string name="sys_uptime">Ligado há</string>
+    <string name="search_section_apps">Apps</string>
+    <string name="search_section_settings">Configurações</string>
+    <string name="search_section_files">Arquivos</string>
+    <string name="search_section_terminal">Terminal</string>
+    <string name="search_run">Rodar no terminal: %1$s</string>
+    <string name="search_theme">Tema</string>
+    <string name="search_wallpaper">Papel de parede</string>
+    <string name="search_language">Idioma</string>
+    <string name="search_menu_apps">Apps do menu</string>
+    <string name="search_about">Informações do sistema</string>
+    <string name="search_settings">Configurações do Freedom</string>
+    <string name="search_missing_app">Esse app do Freedom não está instalado.</string>
 </resources>
