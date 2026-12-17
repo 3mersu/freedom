@@ -7,6 +7,7 @@
     <string name="up">Acima</string>
     <string name="new_folder">Nova pasta</string>
     <string name="new_file">Novo arquivo</string>
+    <string name="find_here">Localizar aqui</string>
     <string name="rename">Renomear</string>
     <string name="copy">Copiar</string>
     <string name="cut">Recortar</string>

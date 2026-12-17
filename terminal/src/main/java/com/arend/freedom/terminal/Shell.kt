@@ -1,5 +1,6 @@
 package com.arend.freedom.terminal
 
+import com.arend.freedom.core.Search
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -78,6 +79,7 @@ class Shell(
         "sh" to ::sh,
         "edit" to ::edit,
         "nano" to ::edit,
+        "find" to ::find,
         "termux" to ::termux,
         "tx" to ::termux,
     )
@@ -199,6 +201,7 @@ class Shell(
         "  open <app>          open a Freedom app",
         "  theme [name]        show or change the Freedom theme",
         "  edit <file>         open a file in the Freedom editor (also: nano)",
+        "  find [-n|-c|-r] txt search text in files here (-n name, -c content, -r regex)",
         "  sh <command>        run a command in Android's shell",
         "",
         "  tx <command>        run a command in Termux (also: termux)",
@@ -376,6 +379,44 @@ class Shell(
         if (f.isDirectory) return listOf(err("edit: ${args[0]}: Is a directory"))
         return if (host.edit(f.path)) emptyList()
         else listOf(err("edit: Freedom Editor is not installed"))
+    }
+
+    private val textExts = setOf(
+        "txt", "md", "log", "csv", "json", "xml", "html", "htm", "css", "js", "kt", "java", "py", "sh",
+        "c", "h", "cpp", "yml", "yaml", "ini", "conf", "cfg", "properties", "toml", "sql", "lst", "env",
+        "gradle", "kts", "rb", "go", "rs", "php", "ts", "tsx", "jsx", "bat", "ps1",
+    )
+
+    private fun isTextFile(f: File) =
+        f.extension.lowercase() in textExts || (f.extension.isEmpty() && f.length() < 256 * 1024)
+
+    /** Searches the current folder for text inside files (and file names), like the Localizar app. */
+    private fun find(args: List<String>): List<Line> {
+        var mode = Search.Mode.BOTH
+        var ignoreCase = true
+        var regex = false
+        val rest = mutableListOf<String>()
+        for (a in args) when (a) {
+            "-n" -> mode = Search.Mode.NAME
+            "-c" -> mode = Search.Mode.CONTENT
+            "-r" -> regex = true
+            "-s" -> ignoreCase = false
+            else -> rest += a
+        }
+        val query = rest.joinToString(" ")
+        if (query.isEmpty()) return listOf(err("find: usage: find [-n|-c] [-r] [-s] <text>"))
+        val out = mutableListOf<Line>()
+        val options = Search.Options(query, mode, ignoreCase, regex, maxResults = 500)
+        try {
+            Search.run(cwd, options, ::isTextFile) { hit ->
+                val rel = hit.path.removePrefix(cwd.path).removePrefix("/").ifEmpty { hit.name }
+                out += if (hit.matches > 0) Line("$rel:${hit.line}: ${hit.snippet}")
+                else Line(rel, Line.Kind.DIR)
+            }
+        } catch (e: Search.BadQuery) {
+            return listOf(err("find: invalid search: ${e.message}"))
+        }
+        return out.ifEmpty { listOf(Line("find: no match", Line.Kind.DIR)) }
     }
 
     /** Runs a real command through Android's /system/bin/sh (toybox: ls, ps, ping, ip, getprop…). */

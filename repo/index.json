@@ -96,6 +96,21 @@
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-hash.apk"
     },
     {
+      "id": "find",
+      "package": "com.arend.freedom.tools.find",
+      "name": {
+        "en": "Find",
+        "pt": "Localizar"
+      },
+      "description": {
+        "en": "Search for text inside files, or files by name, across internal storage or USB drives.",
+        "pt": "Procura texto dentro de arquivos, ou arquivos pelo nome, no armazenamento interno ou pendrives."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-find.apk"
+    },
+    {
       "id": "editor",
       "package": "com.arend.freedom.tools.editor",
       "name": {

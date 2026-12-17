@@ -49,6 +49,7 @@ import java.util.Date
 import java.util.Locale
 
 private const val EDITOR_PKG = "com.arend.freedom.tools.editor"
+private const val FIND_PKG = "com.arend.freedom.tools.find"
 private const val AUTHORITY = "com.arend.freedom.tools.files.provider"
 
 /** Dialogs the screen can show. */
@@ -122,6 +123,12 @@ class MainActivity : FreedomActivity() {
             .onFailure { message = getString(R.string.no_app) }
     }
 
+    private fun findHere() {
+        val intent = Intent().setClassName(FIND_PKG, "$FIND_PKG.MainActivity")
+            .putExtra(com.arend.freedom.core.FreedomContract.EXTRA_FIND_PATH, dir.path)
+        runCatching { startActivity(intent) }.onFailure { message = getString(R.string.no_app) }
+    }
+
     private fun openInEditor(f: File): Boolean = runCatching {
         startActivity(
             Intent().setClassName(EDITOR_PKG, "$EDITOR_PKG.MainActivity")
@@ -169,6 +176,7 @@ class MainActivity : FreedomActivity() {
                             op { require(FileOps.isValidName(name)); check(File(dir, name).createNewFile()) }
                         }
                     }
+                    Link("⌕ " + stringResource(R.string.find_here)) { findHere() }
                 }
             }
             clipboard?.let { (files, _) ->

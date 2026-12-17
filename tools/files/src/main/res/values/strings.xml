@@ -7,6 +7,7 @@
     <string name="up">Up</string>
     <string name="new_folder">New folder</string>
     <string name="new_file">New file</string>
+    <string name="find_here">Find here</string>
     <string name="rename">Rename</string>
     <string name="copy">Copy</string>
     <string name="cut">Cut</string>

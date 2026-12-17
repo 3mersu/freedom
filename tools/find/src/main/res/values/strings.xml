@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Find</string>
+    <string name="subtitle">Search for text inside files, or files by name</string>
+    <string name="no_access">Find needs access to all files to read the folders you search.</string>
+    <string name="allow">Allow</string>
+    <string name="query_hint">text to search, e.g. login=</string>
+    <string name="match">Match</string>
+    <string name="mode_both">Both</string>
+    <string name="mode_content">Content</string>
+    <string name="mode_name">Name</string>
+    <string name="folder">Folder</string>
+    <string name="home">Home</string>
+    <string name="storage">Storage</string>
+    <string name="downloads">Downloads</string>
+    <string name="ignore_case">Ignore case</string>
+    <string name="regex">Regular expression</string>
+    <string name="exts_hint">extensions (optional), e.g. txt conf env</string>
+    <string name="search">Search</string>
+    <string name="searching">Searching…</string>
+    <string name="stop">Stop</string>
+    <string name="results">Results (%1$d)</string>
+    <string name="none">No match.</string>
+    <string name="line_count">line %1$d · %2$d match(es)</string>
+    <string name="bad_query">Invalid search (check the regular expression).</string>
+    <string name="error">Error: %1$s</string>
+    <string name="capped">Showing the first %1$d of %2$d matches.</string>
+    <string name="no_app">Could not open it.</string>
+</resources>

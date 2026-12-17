@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Localizar</string>
+    <string name="subtitle">Procura texto dentro de arquivos, ou arquivos pelo nome</string>
+    <string name="no_access">O Localizar precisa de acesso a todos os arquivos para ler as pastas que você pesquisar.</string>
+    <string name="allow">Permitir</string>
+    <string name="query_hint">texto a procurar, ex.: login=</string>
+    <string name="match">Procurar em</string>
+    <string name="mode_both">Ambos</string>
+    <string name="mode_content">Conteúdo</string>
+    <string name="mode_name">Nome</string>
+    <string name="folder">Pasta</string>
+    <string name="home">Home</string>
+    <string name="storage">Armazenamento</string>
+    <string name="downloads">Downloads</string>
+    <string name="ignore_case">Ignorar maiúsculas</string>
+    <string name="regex">Expressão regular</string>
+    <string name="exts_hint">extensões (opcional), ex.: txt conf env</string>
+    <string name="search">Procurar</string>
+    <string name="searching">Procurando…</string>
+    <string name="stop">Parar</string>
+    <string name="results">Resultados (%1$d)</string>
+    <string name="none">Nenhum resultado.</string>
+    <string name="line_count">linha %1$d · %2$d ocorrência(s)</string>
+    <string name="bad_query">Busca inválida (confira a expressão regular).</string>
+    <string name="error">Erro: %1$s</string>
+    <string name="capped">Mostrando os primeiros %1$d de %2$d resultados.</string>
+    <string name="no_app">Não foi possível abrir.</string>
+</resources>

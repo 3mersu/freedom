@@ -2,6 +2,16 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Localizar (novo app)
+- Busca strings dentro de arquivos e arquivos pelo nome (ex.: `login=`), com um filtro único:
+  Ambos, só Conteúdo ou só Nome.
+- Ignora maiúsculas (opcional), aceita expressão regular e filtro por extensão; percorre subpastas.
+- Resultados mostram o trecho que casou e a linha; abrem no Editor (texto) ou na pasta (Arquivos).
+- O motor de busca mora no `core` e é reaproveitado em três lugares:
+  - o app **Localizar**;
+  - o botão **"Localizar aqui"** no Gerenciador de arquivos (abre o app já na pasta atual);
+  - o comando **`find`** no Terminal (`find [-n|-c|-r|-s] <texto>`), estilo grep.
+
 ### Atualizador (novo app)
 - A parte de atualizar virou um app próprio, pequeno e sempre presente: confere os catálogos,
   atualiza os apps do Freedom e instala apps oficiais e da comunidade.
