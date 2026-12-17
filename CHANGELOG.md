@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (em desenvolvimento)
+## 0.3.0
 
 ### Busca universal
 - A busca do menu agora encontra apps, configurações (tema, papel de parede, idioma…), arquivos
