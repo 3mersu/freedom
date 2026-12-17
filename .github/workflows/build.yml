@@ -63,9 +63,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete nightly --yes --cleanup-tag || true
-          gh release create nightly dist/*.apk dist/index.json --prerelease \
-            --title "Nightly" --notes "Latest build of main (${GITHUB_SHA::7})."
+          # Keep the existing nightly release and just refresh its files. Deleting and
+          # recreating it used to fail whenever GitHub hiccuped on the delete (HTTP 5xx).
+          gh release view nightly >/dev/null 2>&1 || \
+            gh release create nightly --prerelease --title "Nightly" --notes "Latest build of main."
+          gh release upload nightly dist/*.apk dist/index.json --clobber
+          gh release edit nightly --notes "Latest build of main (${GITHUB_SHA::7})."
 
       # A tag push creates the release, or fills it in when it was already made in the
       # GitHub UI (publishing a release there creates the tag first). Running the workflow
