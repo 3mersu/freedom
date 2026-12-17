@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.2.0
+
+### Área de trabalho
+- Ícones na área de trabalho: arrastar para mover, soltar um app sobre outro cria uma pasta.
+- Fixar apps na barra de tarefas.
+- Widgets: relógio, monitor do sistema no estilo conky (bateria, armazenamento, RAM e tempo ligado) e nota rápida.
+
+### Visual
+- 8 temas: Águia, Brasa, Matrix, Carmim, Violeta, Oceano, Âmbar e Mono.
+- 6 papéis de parede desenhados pelo app nas cores do tema (Águia, Grade, Circuito, Horizonte, Radar e Minimalista), com prévia nas Configurações.
+
+### Terminal
+- Integração com o Termux: `tx <comando>`, `tx -t <comando>`, `termux` e `termux setup`.
+- Comando desconhecido sugere rodar no Termux.
+- `sh` encerra sozinho comandos que não terminam (30 s) e não trava mais no Android 7.
+
+### Correções
+- Data e hora seguem o idioma escolhido no Freedom sem precisar reabrir o app.
+- As versões dos apps passam a ser 0.2.x.
+
+## 0.1.0
+
+- Primeira versão: launcher com barra de status e barra de tarefas, menu de apps, terminal, Configurações,
+  Instalador, Hash, Editor, Arquivos, WebApp e tela de bloqueio opcional.

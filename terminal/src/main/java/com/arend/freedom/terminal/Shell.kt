@@ -4,7 +4,6 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /** One line printed by the shell. */
 data class Line(val text: String, val kind: Kind = Kind.OUT) {
@@ -386,8 +385,14 @@ class Shell(
             .directory(cwd)
             .redirectErrorStream(true)
             .start()
+        // Watchdog instead of waitFor(timeout), which needs API 26 (Freedom supports Android 7).
+        // It also stops commands that never end (e.g. ping without -c) after 30 s.
+        val watchdog = Thread {
+            try { Thread.sleep(30_000); proc.destroy() } catch (_: InterruptedException) {}
+        }.apply { isDaemon = true; start() }
         val output = proc.inputStream.bufferedReader().readLines()
-        if (!proc.waitFor(30, TimeUnit.SECONDS)) proc.destroy()
+        proc.waitFor()
+        watchdog.interrupt()
         return output.map { Line(it) }
     }
 

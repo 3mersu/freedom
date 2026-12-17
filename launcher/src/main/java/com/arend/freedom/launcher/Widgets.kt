@@ -127,8 +127,9 @@ private fun ClockWidget(onLongClick: () -> Unit) {
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50)
         }
     }
-    val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
-    val date = remember(now) { SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(now) }
+    val locale = currentLocale()
+    val time = remember(now, locale) { SimpleDateFormat("HH:mm", locale).format(now) }
+    val date = remember(now, locale) { SimpleDateFormat("EEEE, d MMMM yyyy", locale).format(now) }
     WidgetCard(onLongClick = onLongClick) {
         Column {
             Text(time, color = c.text, fontFamily = TerminalFont, fontWeight = FontWeight.Bold, fontSize = 44.sp)

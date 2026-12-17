@@ -219,8 +219,9 @@ private fun StatusBar() {
             delay(15_000)
         }
     }
-    val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
-    val date = remember(now) { SimpleDateFormat("EEE dd MMM", Locale.getDefault()).format(now) }
+    val locale = currentLocale()
+    val time = remember(now, locale) { SimpleDateFormat("HH:mm", locale).format(now) }
+    val date = remember(now, locale) { SimpleDateFormat("EEE dd MMM", locale).format(now) }
     val style = TextStyle(color = c.text, fontFamily = TerminalFont, fontSize = 12.sp)
     Row(
         Modifier.fillMaxWidth().height(26.dp).background(c.panel).padding(horizontal = 10.dp),
@@ -443,3 +444,7 @@ internal fun AppIcon(drawable: Drawable, modifier: Modifier) {
     val bitmap = remember(drawable) { drawable.toBitmap(96, 96).asImageBitmap() }
     Image(bitmap, contentDescription = null, modifier = modifier)
 }
+
+/** The app's locale, read so Compose recomposes when it changes. */
+@Composable
+internal fun currentLocale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]

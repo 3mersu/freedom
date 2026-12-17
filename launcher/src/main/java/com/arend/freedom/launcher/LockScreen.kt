@@ -80,9 +80,9 @@ fun LockScreen(onUnlock: () -> Unit) {
                 modifier = Modifier.size(72.dp),
             )
             Spacer(Modifier.height(16.dp))
-            Text(SimpleDateFormat("HH:mm", Locale.getDefault()).format(now), color = c.text,
+            Text(SimpleDateFormat("HH:mm", currentLocale()).format(now), color = c.text,
                 fontFamily = TerminalFont, fontSize = 64.sp, fontWeight = FontWeight.Bold)
-            Text(SimpleDateFormat("EEEE, dd MMMM", Locale.getDefault()).format(now), color = c.textDim, fontSize = 16.sp)
+            Text(SimpleDateFormat("EEEE, dd MMMM", currentLocale()).format(now), color = c.textDim, fontSize = 16.sp)
         }
         Text(
             "▲  " + stringResource(R.string.swipe_unlock),

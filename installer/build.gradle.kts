@@ -27,7 +27,7 @@ android {
         // only updates apps that really changed. Local builds use 1.
         val build = freedomVersion("installer")
         versionCode = build
-        versionName = "0.1.$build"
+        versionName = "${providers.gradleProperty("freedom.version").get()}.$build"
     }
 
     signingConfigs {
