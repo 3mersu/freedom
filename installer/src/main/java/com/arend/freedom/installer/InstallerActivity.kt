@@ -57,6 +57,10 @@ import androidx.compose.ui.unit.sp
 import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomLocale
 import com.arend.freedom.core.FreedomStorage
+import androidx.compose.runtime.remember
+import com.arend.freedom.core.ui.ToolField
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
 import com.arend.freedom.core.theme.FreedomTheme
@@ -83,6 +87,8 @@ class InstallerActivity : ComponentActivity() {
     private var catalog by mutableStateOf<List<CatalogApp>?>(null)
     private var catalogError by mutableStateOf(false)
     private var catalogErrorDetail by mutableStateOf("")
+    private var failedCatalogs by mutableStateOf(0)
+    private var catalogsOpen by mutableStateOf(false)
     private val sizes = mutableStateMapOf<String, Long>()
     private val selected = mutableStateMapOf<String, Boolean>()
     private val status = mutableStateMapOf<String, Status>()
@@ -355,30 +361,21 @@ class InstallerActivity : ComponentActivity() {
             }
             apps == null -> Body(stringResource(R.string.loading_catalog))
             else -> {
-                apps.forEach { app ->
-                    val size = sizes[app.id]
-                    val state = stateOf(app)
-                    val tags = listOfNotNull(
-                        if (app.required) stringResource(R.string.required) else null,
-                        when (state) {
-                            Catalog.State.UPDATE -> stringResource(R.string.update_available)
-                            Catalog.State.CURRENT -> stringResource(R.string.installed)
-                            Catalog.State.NOT_INSTALLED -> null
-                        },
-                        when {
-                            size == null -> "…"
-                            size < 0 -> stringResource(R.string.size_unknown)
-                            else -> Formatter.formatShortFileSize(this@InstallerActivity, size)
-                        },
-                    ).joinToString(" · ")
-                    CheckRow(
-                        label = app.name(language),
-                        checked = selected[app.id] == true,
-                        // A required app can only be left out when it is already installed.
-                        enabled = !app.required || state != Catalog.State.NOT_INSTALLED,
-                        detail = app.description(language) + "\n" + tags,
-                    ) { selected[app.id] = it }
+                apps.filter { !it.isCommunity }.forEach { AppRow(it) }
+                val community = apps.filter { it.isCommunity }
+                if (community.isNotEmpty()) {
+                    Text(stringResource(R.string.community_apps), color = c.accent, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 12.dp))
+                    Text(stringResource(R.string.community_warning), color = c.textDim, fontSize = 12.sp)
+                    community.forEach { AppRow(it) }
                 }
+                if (failedCatalogs > 0) Text(stringResource(R.string.catalogs_failed, failedCatalogs), color = c.textDim, fontSize = 12.sp)
+                Text(
+                    stringResource(R.string.manage_catalogs),
+                    color = c.accent,
+                    modifier = Modifier.padding(vertical = 8.dp).clickable { catalogsOpen = true },
+                )
+                if (catalogsOpen) CatalogsDialog { catalog = null; scope.launch { loadCatalog() } }
                 if (apps.all { stateOf(it) == Catalog.State.CURRENT }) Body(stringResource(R.string.all_current))
                 Spacer(Modifier.height(8.dp))
                 val needed = neededBytes()
@@ -391,17 +388,92 @@ class InstallerActivity : ComponentActivity() {
         }
     }
 
+    @Composable
+    private fun AppRow(app: CatalogApp) {
+        val size = sizes[app.id]
+        val state = stateOf(app)
+        val tags = listOfNotNull(
+            if (app.required) stringResource(R.string.required) else null,
+            app.source?.let { stringResource(R.string.from_source, it) },
+            when (state) {
+                Catalog.State.UPDATE -> stringResource(R.string.update_available)
+                Catalog.State.CURRENT -> stringResource(R.string.installed)
+                Catalog.State.NOT_INSTALLED -> null
+            },
+            when {
+                size == null -> "…"
+                size < 0 -> stringResource(R.string.size_unknown)
+                else -> Formatter.formatShortFileSize(this@InstallerActivity, size)
+            },
+        ).joinToString(" · ")
+        CheckRow(
+            label = app.name(language),
+            checked = selected[app.id] == true,
+            // A required app can only be left out when it is already installed.
+            enabled = !app.required || state != Catalog.State.NOT_INSTALLED,
+            detail = app.description(language) + "\n" + tags,
+        ) { selected[app.id] = it }
+    }
+
+    /** Add or remove community catalogs (saved in Freedom/config/catalogs). */
+    @Composable
+    private fun CatalogsDialog(onChanged: () -> Unit) {
+        val c = theme
+        var urls by remember { mutableStateOf(Catalog.parseUrls(FreedomStorage.readConfig(Catalog.CATALOGS_KEY))) }
+        var input by remember { mutableStateOf("") }
+        var changed by remember { mutableStateOf(false) }
+        fun save(list: List<String>) {
+            urls = list
+            changed = true
+            FreedomStorage.writeConfig(Catalog.CATALOGS_KEY, list.joinToString("\n"))
+        }
+        AlertDialog(
+            onDismissRequest = { catalogsOpen = false; if (changed) onChanged() },
+            title = { Text(stringResource(R.string.manage_catalogs)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.catalogs_explain), color = c.textDim, fontSize = 12.sp)
+                    urls.forEach { url ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(url, color = c.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text("✕", color = c.accent, modifier = Modifier.clickable { save(urls - url) }.padding(8.dp))
+                        }
+                    }
+                    ToolField(input, { input = it.trim() }, "https://…/index.json")
+                    val ok = Catalog.isValidUrl(input) && input !in urls && urls.size < Catalog.MAX_CATALOGS
+                    TextButton(onClick = { save(urls + input); input = "" }, enabled = ok) {
+                        Text(stringResource(R.string.add_catalog), color = if (ok) c.accent else c.textDim)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { catalogsOpen = false; if (changed) onChanged() }) {
+                    Text(stringResource(R.string.ok), color = c.accent)
+                }
+            },
+            containerColor = c.surface,
+            titleContentColor = c.accent,
+        )
+    }
+
     private suspend fun loadCatalog() {
         catalogError = false
-        val fetched = withContext(Dispatchers.IO) { runCatching { Catalog.fetch() } }
-        val apps = fetched.getOrNull()
+        val fetched = withContext(Dispatchers.IO) {
+            runCatching { Catalog.fetchAll(Catalog.parseUrls(FreedomStorage.readConfig(Catalog.CATALOGS_KEY))) }
+        }
+        failedCatalogs = fetched.getOrNull()?.failedCatalogs ?: 0
+        val apps = fetched.getOrNull()?.apps
         if (apps == null) {
             catalogErrorDetail = fetched.exceptionOrNull()?.message.orEmpty()
             catalogError = true
             return
         }
         // Pre-select what is missing or outdated; apps already up to date are left alone.
-        apps.forEach { selected.putIfAbsent(it.id, stateOf(it) != Catalog.State.CURRENT) }
+        // Community apps are never pre-selected for a first install: the user picks them.
+        apps.forEach { app ->
+            val state = stateOf(app)
+            selected.putIfAbsent(app.id, if (app.isCommunity) state == Catalog.State.UPDATE else state != Catalog.State.CURRENT)
+        }
         catalog = apps
         apps.forEach { app ->
             sizes[app.id] = withContext(Dispatchers.IO) { Catalog.sizeOf(app.apkUrl) }

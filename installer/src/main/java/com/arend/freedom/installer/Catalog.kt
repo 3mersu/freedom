@@ -15,7 +15,11 @@ data class CatalogApp(
     val apkUrl: String,
     /** versionCode of the published APK; 0 when the catalog has no version (never "update"). */
     val version: Long = 0,
+    /** Name of the community catalog it came from; null for official Freedom apps. */
+    val source: String? = null,
 ) {
+    val isCommunity: Boolean get() = source != null
+
     fun name(lang: String) = names[lang] ?: names["en"] ?: id
     fun description(lang: String) = descriptions[lang] ?: descriptions["en"] ?: ""
 }
@@ -26,6 +30,45 @@ object Catalog {
 
     /** Fallback: the catalog in the repository (no version numbers). */
     const val REPO_INDEX_URL = "https://raw.githubusercontent.com/3mersu/freedom/main/repo/index.json"
+
+    /** Config key (Freedom/config/catalogs): one community catalog URL per line. */
+    const val CATALOGS_KEY = "catalogs"
+    const val MAX_CATALOGS = 10
+
+    /** Valid catalog URLs from the saved text: https only, no duplicates, at most [MAX_CATALOGS]. */
+    fun parseUrls(text: String?): List<String> = text.orEmpty().lines().map { it.trim() }
+        .filter { it.startsWith("https://") && it.length < 500 && !it.any(Char::isWhitespace) }
+        .distinct().take(MAX_CATALOGS)
+
+    fun isValidUrl(url: String): Boolean = parseUrls(url.trim()).isNotEmpty()
+
+    /**
+     * Apps from a community catalog. Their ids get a prefix so they never collide with the
+     * official ones, and entries that use an official Freedom package name or a non-https APK
+     * are dropped: a community catalog can't pose as Freedom itself.
+     */
+    fun parseCommunity(json: String, url: String): List<CatalogApp> {
+        val name = runCatching { JSONObject(json).optString("name") }.getOrNull()?.takeIf { it.isNotBlank() }
+            ?: runCatching { URL(url).host }.getOrDefault(url)
+        return parse(json)
+            .filter { !it.packageName.startsWith("com.arend.freedom.") && it.apkUrl.startsWith("https://") }
+            .map { it.copy(id = "c:${url.hashCode().toUInt().toString(16)}:${it.id}", required = false, source = name.take(60)) }
+            .distinctBy { it.packageName }
+    }
+
+    /** Official catalog plus the community ones that load; failures are counted, not fatal. */
+    class Loaded(val apps: List<CatalogApp>, val failedCatalogs: Int)
+
+    fun fetchAll(communityUrls: List<String>): Loaded {
+        val official = fetch()
+        val taken = official.map { it.packageName }.toMutableSet()
+        var failed = 0
+        val community = communityUrls.flatMap { url ->
+            runCatching { parseCommunity(get(url).use { it.inputStream.bufferedReader().readText() }, url) }
+                .getOrElse { failed++; emptyList() }
+        }.filter { taken.add(it.packageName) }
+        return Loaded(official + community, failed)
+    }
 
     /** Installed versionCode, or -1 when not installed. */
     enum class State { NOT_INSTALLED, UPDATE, CURRENT }

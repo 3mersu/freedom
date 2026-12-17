@@ -51,3 +51,38 @@ Colors come from the active theme, so your app follows the user's choice automat
 
 Missing keys fall back to the default "eagle" theme.
 Then `theme <name>` in the terminal, or "Theme" in the launcher menu, switches to it.
+
+## Publishing your own catalog
+
+Anyone can share Freedom apps without asking us: publish a catalog and people add its link in
+**Installer > Community catalogs…**. A catalog is one JSON file served over HTTPS (a GitHub
+release, GitHub Pages, any static host):
+
+```json
+{
+  "format": 1,
+  "name": "Ana's tools",
+  "apps": [
+    {
+      "id": "notes",
+      "package": "io.ana.notes",
+      "name": { "en": "Notes", "pt": "Notas" },
+      "description": { "en": "Quick notes", "pt": "Notas rápidas" },
+      "category": "utilities",
+      "version": 3,
+      "apk": "https://github.com/ana/notes/releases/download/v3/notes.apk"
+    }
+  ]
+}
+```
+
+- `version` is your APK's `versionCode`; when it goes up, the installer offers the update.
+- `category` uses the menu ids: `info_gathering`, `web`, `passwords`, `wireless`, `network`,
+  `utilities`, `system`, `other`.
+- Rules the installer enforces: APK links must be `https://`; package names starting with
+  `com.arend.freedom.` are reserved for official apps and are skipped; community apps are never
+  "required" and are never pre-selected for a first install.
+- Users see your apps under **Community apps**, with your catalog's `name`, and a reminder that
+  Freedom does not review them.
+- To show up in the Freedom menu, follow the contract at the top of this guide (or use a
+  `com.arend.*` package name).

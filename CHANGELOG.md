@@ -14,6 +14,12 @@
 - Mostra velocidade e tempo restante, pode cancelar e confere o pendrive depois de gravar.
 - Avisa quando a ISO não tem registro de boot (ex.: ISOs do Windows, que não funcionam assim).
 
+### Catálogos da comunidade
+- Instalador > Catálogos da comunidade…: adicione o link do `index.json` de outra pessoa e os apps dela
+  aparecem em "Apps da comunidade", com o nome do catálogo e um aviso de que o Freedom não os revisa.
+- Segurança: só links https, nomes de pacote oficiais (`com.arend.freedom.*`) são bloqueados e apps da
+  comunidade nunca vêm marcados por padrão. Guia em `docs/CREATING_APPS.md`.
+
 ### Backup e restauração
 - Configurações > Backup e restauração: salva tema, papel de parede, área de trabalho, widgets, apps do menu,
   idioma e temas próprios num .zip em `Freedom/backups` (imagens de papel de parede são opcionais).

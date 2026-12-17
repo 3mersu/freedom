@@ -46,4 +46,12 @@
     <string name="catalog_not_found">O catálogo de apps não foi encontrado no GitHub. O repositório do Freedom precisa ser público para o instalador baixar os apps.</string>
     <string name="update_available">atualização disponível</string>
     <string name="all_current">Tudo atualizado.</string>
+    <string name="from_source">de %1$s</string>
+    <string name="community_apps">Apps da comunidade</string>
+    <string name="community_warning">Feitos por outras pessoas, não pelo Freedom. O Freedom não revisa esses apps: instale só de quem você confia.</string>
+    <string name="catalogs_failed">%1$d catálogo(s) da comunidade não carregaram.</string>
+    <string name="manage_catalogs">Catálogos da comunidade…</string>
+    <string name="catalogs_explain">Adicione o link do catálogo Freedom de alguém (um arquivo index.json) para ver os apps dessa pessoa aqui. Adicione só catálogos de quem você confia.</string>
+    <string name="add_catalog">Adicionar catálogo</string>
+    <string name="ok">OK</string>
 </resources>
