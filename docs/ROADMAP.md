@@ -8,7 +8,7 @@
    theme/wallpaper → shows required vs. free storage → download + install → set Freedom as home.
 6. **Tools** ✓: hashes, text editor, file manager, web-app wrapper.
 7. **Desktop** ✓: icons, folders, taskbar pins, widgets (clock, system monitor, quick note), 8 themes, 6 built-in wallpapers.
-8. **Extras**: optional lock screen ✓, Termux integration for real Linux tools, bootable USB writer (on hold).
+8. **Extras**: optional lock screen ✓, Termux integration ✓ (`tx` in the terminal), bootable USB writer (on hold).
 
 ## Easter eggs
 

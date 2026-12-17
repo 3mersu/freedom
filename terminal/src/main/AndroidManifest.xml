@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Lets the terminal send commands to Termux (granted by the user at first use). -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+
     <queries>
         <package android:name="com.arend.freedom.tools.editor" />
+        <package android:name="com.termux" />
     </queries>
 
     <application

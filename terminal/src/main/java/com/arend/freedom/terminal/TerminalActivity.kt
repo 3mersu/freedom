@@ -120,6 +120,20 @@ class TerminalActivity : ComponentActivity(), ShellHost {
         )
     }.isSuccess
 
+    override fun termuxInstalled(): Boolean = Termux.isInstalled(this)
+    override fun openTermux(): Boolean = Termux.open(this)
+    override fun termux(script: String, session: Boolean): List<Line> {
+        if (!Termux.hasPermission(this)) {
+            runOnUiThread { Termux.requestPermission(this) }
+            return listOf(
+                Line("termux: allow Freedom to run commands in Termux, then try again.", Line.Kind.ERR),
+                Line("Not working? Type 'termux setup'."),
+            )
+        }
+        if (!session) runOnUiThread { lines += Line("[termux] running…", Line.Kind.CMD) }
+        return Termux.run(this, script, session)
+    }
+
     override fun exit() = finish()
     override fun clear() = lines.clear()
 }

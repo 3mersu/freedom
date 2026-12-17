@@ -13,6 +13,7 @@ class ShellTest {
     private lateinit var shell: Shell
     private var exited = false
     private var edited: String? = null
+    private var termuxRan: Pair<String, Boolean>? = null
 
     @Before
     fun setUp() {
@@ -26,6 +27,11 @@ class ShellTest {
             override fun exit() { exited = true }
             override fun clear() {}
             override fun edit(path: String): Boolean { edited = path; return true }
+            override fun termuxInstalled() = true
+            override fun termux(script: String, session: Boolean): List<Line> {
+                termuxRan = script to session
+                return listOf(Line("ok"))
+            }
         })
     }
 
@@ -93,5 +99,16 @@ class ShellTest {
         assertTrue(out("nano notes/todo.txt").isEmpty())
         assertEquals(File(home, "notes/todo.txt").path, edited)
         assertTrue(out("edit notes").first().contains("Is a directory"))
+    }
+
+    @Test fun termuxRunsWordsInCurrentFolder() {
+        assertEquals(listOf("ok"), out("tx apt install -y python"))
+        assertEquals("cd '${home.path}' 2>/dev/null; apt install -y python" to false, termuxRan)
+        out("termux -t echo 'a b'")
+        assertEquals("cd '${home.path}' 2>/dev/null; echo 'a b'" to true, termuxRan)
+    }
+
+    @Test fun unknownCommandSuggestsTermux() {
+        assertEquals(listOf("python: command not found. Type 'help'.", "Run it in Termux with: tx python -V"), out("python -V"))
     }
 }

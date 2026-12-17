@@ -58,6 +58,21 @@ O menu mostra automaticamente:
 
 A lista de apps adicionados fica em `Freedom/config/extra_apps`.
 
+## Terminal + Termux
+
+O terminal do Freedom tem comandos próprios (`help` lista todos) e pode mandar comandos para o
+[Termux](https://github.com/termux/termux-app), que traz pacotes Linux de verdade sem root:
+
+- `tx <comando>` roda no Termux em segundo plano e mostra a saída no Freedom (ex.: `tx pkg install python`);
+- `tx -t <comando>` abre numa sessão do Termux, para programas interativos (nano, htop);
+- `termux` abre o Termux; `termux setup` mostra como conectar (uma vez só):
+
+```sh
+mkdir -p ~/.termux
+echo allow-external-apps=true >> ~/.termux/termux.properties
+termux-reload-settings
+```
+
 ## Criar um app Freedom
 
 Qualquer app pode aparecer no menu do Freedom. Veja [docs/CREATING_APPS.md](docs/CREATING_APPS.md).

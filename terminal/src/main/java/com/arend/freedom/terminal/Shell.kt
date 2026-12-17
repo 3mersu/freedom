@@ -22,6 +22,17 @@ interface ShellHost {
     fun clear()
     /** Opens [path] in the Freedom editor; returns false when the editor is not installed. */
     fun edit(path: String): Boolean = false
+
+    /** True when Termux (com.termux) is installed. */
+    fun termuxInstalled(): Boolean = false
+    /** Opens the Termux app; false when it could not be opened. */
+    fun openTermux(): Boolean = false
+    /**
+     * Runs [script] with Termux's bash. With [session] it opens in a new Termux session (for
+     * interactive programs) and returns at once; otherwise it runs in the background and the
+     * call blocks until Termux sends the output back.
+     */
+    fun termux(script: String, session: Boolean): List<Line> = listOf(Line("termux: not available", Line.Kind.ERR))
 }
 
 /**
@@ -68,6 +79,8 @@ class Shell(
         "sh" to ::sh,
         "edit" to ::edit,
         "nano" to ::edit,
+        "termux" to ::termux,
+        "tx" to ::termux,
     )
 
     val commandNames: Set<String> get() = commands.keys
@@ -97,7 +110,9 @@ class Shell(
         val args = tokenize(cmdLine)
         if (args.isEmpty()) return emptyList()
         val name = args[0]
-        val fn = commands[name] ?: return listOf(Line("$name: command not found. Type 'help'.", Line.Kind.ERR))
+        val fn = commands[name] ?: return listOf(
+            Line("$name: command not found. Type 'help'.", Line.Kind.ERR),
+        ) + if (host.termuxInstalled()) listOf(Line("Run it in Termux with: tx $cmdLine", Line.Kind.DIR)) else emptyList()
         val out = try {
             fn(args.drop(1))
         } catch (e: Exception) {
@@ -186,6 +201,10 @@ class Shell(
         "  theme [name]        show or change the Freedom theme",
         "  edit <file>         open a file in the Freedom editor (also: nano)",
         "  sh <command>        run a command in Android's shell",
+        "",
+        "  tx <command>        run a command in Termux (also: termux)",
+        "  tx -t <command>     run it in a Termux session (nano, htop, apt…)",
+        "  termux              open Termux     termux setup   how to connect it",
         "  exit                close the terminal",
     ).map { Line(it) }
 
@@ -370,5 +389,45 @@ class Shell(
         val output = proc.inputStream.bufferedReader().readLines()
         if (!proc.waitFor(30, TimeUnit.SECONDS)) proc.destroy()
         return output.map { Line(it) }
+    }
+
+    /** Termux integration: real Linux packages (apt, python, git…) without root. */
+    private fun termux(args: List<String>): List<Line> {
+        if (!host.termuxInstalled()) return listOf(
+            err("termux: Termux is not installed."),
+            Line("Get it from F-Droid or github.com/termux/termux-app (the Play Store version is outdated)."),
+        )
+        if (args.isEmpty()) {
+            return if (host.openTermux()) listOf(Line("opening Termux…")) else listOf(err("termux: could not open Termux"))
+        }
+        if (args == listOf("setup")) return TERMUX_SETUP.map { Line(it) }
+        val session = args[0] == "-t"
+        val words = if (session) args.drop(1) else args
+        if (words.isEmpty()) return listOf(err("termux: usage: tx [-t] <command>"))
+        return host.termux(termuxScript(words, cwd.path), session)
+    }
+
+    companion object {
+        /** Re-quotes the words for bash and starts in the same folder when Termux can reach it. */
+        fun termuxScript(words: List<String>, cwd: String): String =
+            "cd ${bashQuote(cwd)} 2>/dev/null; " + words.joinToString(" ") { w ->
+                if (w.isNotEmpty() && w.all { it.isLetterOrDigit() || it in "-_./=:,+@%~*?|<>&;$" }) w else bashQuote(w)
+            }
+
+        private fun bashQuote(s: String) = "'" + s.replace("'", "'\\''") + "'"
+
+        val TERMUX_SETUP = listOf(
+            "Connect Termux to Freedom (once):",
+            "",
+            "  1. Install Termux from F-Droid or GitHub and open it once.",
+            "  2. In Termux, run:",
+            "       mkdir -p ~/.termux",
+            "       echo allow-external-apps=true >> ~/.termux/termux.properties",
+            "       termux-reload-settings",
+            "  3. Optional, so Termux can see Freedom/home:  termux-setup-storage",
+            "  4. Back here, run 'tx echo ok' and allow the permission.",
+            "",
+            "For 'tx -t' on Android 10+, also allow Termux to 'Display over other apps'.",
+        )
     }
 }
