@@ -166,6 +166,21 @@
       "category": "passwords",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-vault.apk"
+    },
+    {
+      "id": "webaudit",
+      "package": "com.arend.freedom.tools.webaudit",
+      "name": {
+        "en": "Web Audit",
+        "pt": "Auditor web"
+      },
+      "description": {
+        "en": "Website security check: HTTPS, certificate, security headers, cookies, with grade and fixes.",
+        "pt": "Verificação de segurança de sites: HTTPS, certificado, cabeçalhos de segurança e cookies, com nota e correções."
+      },
+      "category": "web",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webaudit.apk"
     }
   ]
 }

@@ -20,6 +20,7 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 | Gravador USB | `com.arend.freedom.tools.usbwriter` | Pendrive bootável a partir de ISO Linux via OTG, sem root |
 | Antivírus | `com.arend.freedom.tools.scanner` | Examina armazenamento interno e pendrives: malware conhecido (SHA-256, MalwareBazaar) e arquivos suspeitos; quarentena e relatório |
 | Cofre | `com.arend.freedom.tools.vault` | Cofre de senhas offline (AES-256-GCM + senha mestra), gerador de senhas, backup criptografado |
+| Auditor web | `com.arend.freedom.tools.webaudit` | Verificação passiva de segurança de sites: HTTPS, certificado, cabeçalhos, cookies; nota e correções |
 | Instalador | `com.arend.freedom.installer` | Assistente: idioma, licença, permissões, escolha dos apps do `repo/index.json` com espaço necessário x livre, tema, download e instalação, tela inicial |
 | Settings | `com.arend.freedom.settings` | Temas, papéis de parede (importar imagem), idioma EN/PT para todos os apps, apps do menu, informações do sistema, sair do Freedom |
 

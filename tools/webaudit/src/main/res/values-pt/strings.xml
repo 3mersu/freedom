@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auditor web</string>
+    <string name="subtitle">Verificação de segurança de um site: HTTPS, certificado, cabeçalhos e cookies</string>
+    <string name="site">Site</string>
+    <string name="check">Analisar</string>
+    <string name="checking">Analisando…</string>
+    <string name="copy_report">Copiar relatório</string>
+    <string name="passive_note">Verificação passiva: carrega a página uma vez, como qualquer visitante, e lê o que o site envia. Ideal para os seus próprios sites, para ver o que corrigir.</string>
+    <string name="error">Não foi possível analisar o site: %1$s</string>
+    <string name="summary">%1$d problemas · %2$d avisos</string>
+    <string name="t_https">HTTPS</string>
+    <string name="t_http_redirect">http:// redireciona para https://</string>
+    <string name="t_tls_version">Versão do TLS</string>
+    <string name="t_cert_expiry">Certificado válido (dias restantes)</string>
+    <string name="t_cert_key">Chave e assinatura do certificado</string>
+    <string name="t_cipher">Cifra de criptografia</string>
+    <string name="t_cert_info">Certificado (site — emissor)</string>
+    <string name="t_hsts">Strict-Transport-Security (HSTS)</string>
+    <string name="t_csp">Content-Security-Policy</string>
+    <string name="t_csp_weak">Content-Security-Policy fraca</string>
+    <string name="t_clickjacking">Proteção contra clickjacking</string>
+    <string name="t_nosniff">X-Content-Type-Options</string>
+    <string name="t_referrer">Referrer-Policy</string>
+    <string name="t_permissions">Permissions-Policy</string>
+    <string name="t_cors">CORS aberto para qualquer site, com credenciais</string>
+    <string name="t_cors_open">CORS aberto para qualquer site</string>
+    <string name="t_server_version">Servidor mostra a versão</string>
+    <string name="t_powered_by">Versão de tecnologia exposta</string>
+    <string name="t_cookie">Proteções do cookie</string>
+    <string name="t_cookie_flags">Cookie sem proteções</string>
+    <string name="t_tech">Tecnologias identificadas</string>
+    <string name="t_redirects">Redirecionamentos</string>
+    <string name="f_https">Sirva o site por HTTPS. Certificados grátis: Let\'s Encrypt.</string>
+    <string name="f_http_redirect">Redirecione todo acesso http:// para https:// (301).</string>
+    <string name="f_tls_version">Desative TLS 1.0/1.1 e SSL; permita só TLS 1.2 e 1.3.</string>
+    <string name="f_cert_expiry">Renove o certificado e automatize a renovação (ex.: certbot).</string>
+    <string name="f_cert_key">Use chaves RSA 2048+ ou ECDSA com assinatura SHA-256.</string>
+    <string name="f_cipher">Desligue cifras antigas (RC4, 3DES, NULL, EXPORT).</string>
+    <string name="f_hsts">Adicione: Strict-Transport-Security: max-age=31536000; includeSubDomains</string>
+    <string name="f_csp">Adicione uma Content-Security-Policy, comece com default-src \'self\' e evite \'unsafe-inline\' e \'unsafe-eval\'.</string>
+    <string name="f_clickjacking">Adicione X-Frame-Options: DENY, ou frame-ancestors \'none\' na CSP.</string>
+    <string name="f_nosniff">Adicione: X-Content-Type-Options: nosniff</string>
+    <string name="f_referrer">Adicione: Referrer-Policy: strict-origin-when-cross-origin</string>
+    <string name="f_cors">Nunca combine Access-Control-Allow-Origin: * com credenciais; liste as origens permitidas.</string>
+    <string name="f_versions">Esconda os números de versão (ex.: ServerTokens Prod no Apache, server_tokens off no nginx, expose_php = Off).</string>
+    <string name="f_cookie_flags">Use Secure, HttpOnly e SameSite=Lax (ou Strict) nos cookies.</string>
+    <string name="t_http_status">O site respondeu com erro</string>
+    <string name="f_http_status">O resultado pode estar incompleto: tente o endereço exato de uma página que funciona.</string>
+</resources>

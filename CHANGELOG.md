@@ -8,6 +8,12 @@
 - Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
 - Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
 
+### Auditor web (novo app)
+- Analisa um site de forma passiva (uma visita, como qualquer navegador) e dá nota de A+ a F.
+- Verifica HTTPS e redirecionamento, versão do TLS, cifra, certificado (validade, chave, assinatura),
+  HSTS, CSP, proteção contra clickjacking, nosniff, Referrer-Policy, CORS, cookies e versões expostas.
+- Cada problema vem com a correção sugerida; o relatório pode ser copiado.
+
 ### Cofre (novo app)
 - Cofre de senhas offline com senha mestra: AES-256-GCM, chave PBKDF2-SHA256 (150.000 rodadas).
 - Gerador de senhas, busca, copiar com limpeza automática da área de transferência em 30 s.
