@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gravador USB</string>
+    <string name="subtitle">Crie um pendrive bootável a partir de uma ISO Linux</string>
+    <string name="step_iso">1. Imagem (.iso)</string>
+    <string name="choose_iso">Escolher ISO…</string>
+    <string name="warn_not_hybrid">Essa imagem não tem registro de boot no início. ISOs Linux (Ubuntu, Debian, Kali, Mint, Fedora…) têm; ISOs do Windows não têm e não vão dar boot gravadas assim.</string>
+    <string name="step_drive">2. Pendrive</string>
+    <string name="no_drive">Nenhum pendrive encontrado. Conecte com um adaptador ou cabo OTG e toque em Atualizar.</string>
+    <string name="waiting_permission">Permita o acesso ao pendrive na janela…</string>
+    <string name="refresh">Atualizar</string>
+    <string name="step_write">3. Gravar</string>
+    <string name="verify">Conferir o pendrive depois de gravar (mais lento, mais seguro)</string>
+    <string name="err_too_big">A imagem é maior que este pendrive.</string>
+    <string name="writing">Gravando…</string>
+    <string name="verifying">Conferindo…</string>
+    <string name="progress_detail">%1$s de %2$s · %3$s/s · faltam %4$s</string>
+    <string name="keep_open">Deixe esta tela aberta e o celular carregado. Não tire o pendrive.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="write">Gravar no pendrive</string>
+    <string name="confirm_title">Apagar o pendrive?</string>
+    <string name="confirm_message">Tudo em %1$s (%2$s) será apagado e substituído por %3$s. Não dá para desfazer.</string>
+    <string name="confirm_erase">Apagar e gravar</string>
+    <string name="done_message">Pronto! Pode tirar o pendrive e dar boot num computador com ele.</string>
+    <string name="cancelled">Cancelado. O pendrive ficou gravado pela metade: grave de novo ou formate antes de usar.</string>
+    <string name="err_open">Não foi possível abrir o pendrive: %1$s</string>
+    <string name="err_no_access">sem acesso ao pendrive</string>
+    <string name="err_claim">o pendrive está ocupado; desconecte e tente de novo</string>
+    <string name="err_verify">a conferência falhou no byte %1$d (pendrive ou cabo com defeito?)</string>
+    <string name="err_write">Falhou: %1$s</string>
+    <string name="help">Funciona sem root, usando o suporte USB host do Android. O pendrive é gravado bloco a bloco (como o dd), que é como as ISOs Linux foram feitas para dar boot.</string>
+</resources>

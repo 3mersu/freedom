@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">USB Writer</string>
+    <string name="subtitle">Make a bootable USB drive from a Linux ISO</string>
+    <string name="step_iso">1. Image (.iso)</string>
+    <string name="choose_iso">Choose ISO…</string>
+    <string name="warn_not_hybrid">This image has no boot record at the start. Linux ISOs (Ubuntu, Debian, Kali, Mint, Fedora…) do; Windows ISOs don\'t and won\'t boot when written this way.</string>
+    <string name="step_drive">2. USB drive</string>
+    <string name="no_drive">No USB drive found. Connect it with an OTG adapter or cable, then tap Refresh.</string>
+    <string name="waiting_permission">Allow access to the drive in the dialog…</string>
+    <string name="refresh">Refresh</string>
+    <string name="step_write">3. Write</string>
+    <string name="verify">Check the drive after writing (slower, safer)</string>
+    <string name="err_too_big">The image is larger than this drive.</string>
+    <string name="writing">Writing…</string>
+    <string name="verifying">Checking…</string>
+    <string name="progress_detail">%1$s of %2$s · %3$s/s · %4$s left</string>
+    <string name="keep_open">Keep this screen open and the phone charged. Don\'t remove the drive.</string>
+    <string name="cancel">Cancel</string>
+    <string name="write">Write to USB drive</string>
+    <string name="confirm_title">Erase the USB drive?</string>
+    <string name="confirm_message">Everything on %1$s (%2$s) will be erased and replaced by %3$s. This cannot be undone.</string>
+    <string name="confirm_erase">Erase and write</string>
+    <string name="done_message">Done! You can remove the USB drive and boot a computer from it.</string>
+    <string name="cancelled">Cancelled. The drive was partly written: write it again or format it before using it.</string>
+    <string name="err_open">Could not open the drive: %1$s</string>
+    <string name="err_no_access">no access to the drive</string>
+    <string name="err_claim">the drive is busy; unplug it and try again</string>
+    <string name="err_verify">the check failed at byte %1$d (bad drive or cable?)</string>
+    <string name="err_write">Failed: %1$s</string>
+    <string name="help">Works with no root, using Android\'s USB host support. The drive is written block by block (like dd), which is how Linux ISOs are made to boot.</string>
+</resources>

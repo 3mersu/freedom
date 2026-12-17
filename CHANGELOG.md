@@ -8,6 +8,12 @@
 - Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
 - Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
 
+### Gravador USB (novo app)
+- Cria pendrive bootável a partir de uma ISO Linux, via OTG e sem root: fala direto com o pendrive
+  (USB Mass Storage / SCSI) e grava bloco a bloco, como o `dd`.
+- Mostra velocidade e tempo restante, pode cancelar e confere o pendrive depois de gravar.
+- Avisa quando a ISO não tem registro de boot (ex.: ISOs do Windows, que não funcionam assim).
+
 ### Backup e restauração
 - Configurações > Backup e restauração: salva tema, papel de parede, área de trabalho, widgets, apps do menu,
   idioma e temas próprios num .zip em `Freedom/backups` (imagens de papel de parede são opcionais).

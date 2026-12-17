@@ -121,6 +121,21 @@
       "category": "web",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webapp.apk"
+    },
+    {
+      "id": "usbwriter",
+      "package": "com.arend.freedom.tools.usbwriter",
+      "name": {
+        "en": "USB Writer",
+        "pt": "Gravador USB"
+      },
+      "description": {
+        "en": "Make a bootable USB drive from a Linux ISO over OTG, no root.",
+        "pt": "Cria um pendrive bootável a partir de uma ISO Linux via OTG, sem root."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-usbwriter.apk"
     }
   ]
 }
