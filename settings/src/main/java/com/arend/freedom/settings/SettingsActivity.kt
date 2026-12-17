@@ -540,6 +540,11 @@ class SettingsActivity : ComponentActivity() {
                     open(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL)))
                 }
             }
+            item {
+                Entry(stringResource(R.string.instagram), INSTAGRAM_HANDLE) {
+                    open(Intent(Intent.ACTION_VIEW, Uri.parse(INSTAGRAM_URL)))
+                }
+            }
         }
         if (showEgg) {
             AlertDialog(
@@ -593,6 +598,8 @@ class SettingsActivity : ComponentActivity() {
 
     private companion object {
         const val SOURCE_URL = "https://github.com/3mersu/freedom"
+        const val INSTAGRAM_HANDLE = "@elliot.alderson.404"
+        const val INSTAGRAM_URL = "https://instagram.com/elliot.alderson.404"
         const val INSTALLER_PKG = "com.arend.freedom.installer"
         const val UPDATER_PKG = "com.arend.freedom.updater"
     }

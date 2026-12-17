@@ -24,6 +24,10 @@ import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
 import com.arend.freedom.core.theme.FreedomTheme
 import com.arend.freedom.core.theme.FreedomThemes
+import java.io.File
+
+private const val WALLPAPER_PACK_KEY = "wallpaper_pack"
+private const val WALLPAPER_PACK_VERSION = "1"
 
 class HomeActivity : ComponentActivity() {
 
@@ -174,9 +178,30 @@ class HomeActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /**
+     * Copies the wallpapers that ship with Freedom (launcher/assets/wallpapers) into
+     * Freedom/wallpapers once, so every device gets them in Settings → Wallpaper. It never
+     * overwrites a file that is already there, and deleting one later does not bring it back.
+     * Bump [WALLPAPER_PACK_VERSION] to seed newly added wallpapers.
+     */
+    private fun seedWallpapers() {
+        if (FreedomStorage.readConfig(WALLPAPER_PACK_KEY) == WALLPAPER_PACK_VERSION) return
+        runCatching {
+            val dir = FreedomStorage.wallpapers
+            assets.list("wallpapers")?.forEach { name ->
+                val target = File(dir, name)
+                if (!target.exists()) {
+                    assets.open("wallpapers/$name").use { input -> target.outputStream().use { input.copyTo(it) } }
+                }
+            }
+        }
+        FreedomStorage.writeConfig(WALLPAPER_PACK_KEY, WALLPAPER_PACK_VERSION)
+    }
+
     private fun refresh() {
         hasStorage = FreedomStorage.hasAccess()
         FreedomStorage.ensureLayout()
+        if (hasStorage) seedWallpapers()
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         // Drop apps that were uninstalled or removed from the menu.

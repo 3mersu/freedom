@@ -2,6 +2,12 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Papéis de parede e sistema
+- Freedom passa a vir com 7 papéis de parede (um para cada cor de tema): circuito azul, grade verde,
+  código vermelho, ondas âmbar, linhas violeta, águia ciano e anéis mono. O launcher os instala na
+  pasta `Freedom/wallpapers` no primeiro acesso, então aparecem nas Configurações de todo aparelho.
+- Informações do sistema (Configurações → Sobre) e README agora mostram o Instagram do autor.
+
 ### Localizar (novo app)
 - Busca strings dentro de arquivos e arquivos pelo nome (ex.: `login=`), com um filtro único:
   Ambos, só Conteúdo ou só Nome.

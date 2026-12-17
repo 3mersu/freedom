@@ -99,6 +99,10 @@ O Freedom foi pensado pra rodar bem num celular secundário:
 - O Android pede confirmação pra instalar cada app.
 - Pentest sem root: scan TCP, DNS, HTTP, wordlists e hashes, sim. Modo monitor de Wi-Fi e pacotes raw, não.
 
+## Autor
+
+Feito por **[@elliot.alderson.404](https://instagram.com/elliot.alderson.404)** no Instagram.
+
 ## Licença
 
 [GPL-3.0](LICENSE). O visual é inspirado em distros de pentest, mas toda a arte é própria.
