@@ -50,4 +50,17 @@
     <string name="wp_horizon">Horizon</string>
     <string name="wp_rings">Radar</string>
     <string name="wp_minimal">Minimal</string>
+    <string name="backup">Backup and restore</string>
+    <string name="backup_summary">Save your Freedom setup to a .zip and bring it back</string>
+    <string name="backup_explain">A backup holds your theme, wallpaper choice, desktop, widgets, menu apps, language and custom themes. It is saved in Freedom/backups: copy the .zip to another phone and restore it there. Files in Freedom/home are not included.</string>
+    <string name="backup_wallpapers">Include wallpaper images</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_created">Backup saved: %1$s</string>
+    <string name="backup_restored">%1$d files restored. Reopen the Freedom apps to see everything.</string>
+    <string name="backup_failed">Something went wrong</string>
+    <string name="backup_list">Backups in Freedom/backups</string>
+    <string name="backup_none">No backups yet.</string>
+    <string name="backup_restore_title">Restore backup?</string>
+    <string name="backup_restore_message">%1$s will replace your current Freedom settings with the ones in the backup.</string>
+    <string name="backup_restore">Restore</string>
 </resources>

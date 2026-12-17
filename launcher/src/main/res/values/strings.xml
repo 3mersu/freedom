@@ -47,4 +47,5 @@
     <string name="search_about">System information</string>
     <string name="search_settings">Freedom settings</string>
     <string name="search_missing_app">That Freedom app is not installed.</string>
+    <string name="search_backup">Backup and restore</string>
 </resources>

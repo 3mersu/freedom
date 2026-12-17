@@ -8,6 +8,11 @@
 - Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
 - Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
 
+### Backup e restauração
+- Configurações > Backup e restauração: salva tema, papel de parede, área de trabalho, widgets, apps do menu,
+  idioma e temas próprios num .zip em `Freedom/backups` (imagens de papel de parede são opcionais).
+- Restaurar só escreve em `config/`, `themes/` e `wallpapers/`; o resto do zip é ignorado.
+
 ## 0.2.0
 
 ### Área de trabalho

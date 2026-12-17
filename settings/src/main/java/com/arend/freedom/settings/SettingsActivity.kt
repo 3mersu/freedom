@@ -60,6 +60,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomBackup
+import com.arend.freedom.core.ui.ToolButton
+import com.arend.freedom.core.ui.ToolCheck
 import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomLocale
 import com.arend.freedom.core.FreedomPerformance
@@ -75,7 +78,7 @@ import com.arend.freedom.core.ui.BuiltinWallpapers
 import androidx.compose.ui.draw.clip
 import java.io.File
 
-private enum class Screen { MAIN, THEME, WALLPAPER, LANGUAGE, APPS, ABOUT }
+private enum class Screen { MAIN, THEME, WALLPAPER, LANGUAGE, APPS, ABOUT, BACKUP }
 
 class SettingsActivity : ComponentActivity() {
 
@@ -114,6 +117,7 @@ class SettingsActivity : ComponentActivity() {
                         Screen.LANGUAGE -> LanguageScreen()
                         Screen.APPS -> AppsScreen()
                         Screen.ABOUT -> AboutScreen()
+                        Screen.BACKUP -> BackupScreen()
                     }
                 }
             }
@@ -205,6 +209,7 @@ class SettingsActivity : ComponentActivity() {
                         .onFailure { open(Intent(Intent.ACTION_VIEW, Uri.parse("$SOURCE_URL/releases/tag/nightly"))) }
                 }
             }
+            item { Entry(stringResource(R.string.backup), stringResource(R.string.backup_summary)) { screen = Screen.BACKUP } }
             item { Entry(stringResource(R.string.about), null) { screen = Screen.ABOUT } }
             item {
                 Entry(stringResource(R.string.exit), stringResource(R.string.exit_summary)) {
@@ -411,6 +416,84 @@ class SettingsActivity : ComponentActivity() {
 
     private fun installable(context: Context): List<FreedomApp> =
         FreedomApps.allInstalled(context).filter { !it.packageName.startsWith(FreedomContract.AUTO_PREFIX) }
+
+    /** Backups of Freedom/config, themes and (optionally) wallpapers in Freedom/backups. */
+    @Composable
+    private fun BackupScreen() {
+        val c = LocalFreedomColors.current
+        var withWallpapers by remember { mutableStateOf(false) }
+        var busy by remember { mutableStateOf(false) }
+        var message by remember { mutableStateOf<String?>(null) }
+        var backups by remember { mutableStateOf(if (hasStorage) FreedomBackup.list(FreedomStorage.root) else emptyList()) }
+        var confirm by remember { mutableStateOf<File?>(null) }
+        val created = stringResource(R.string.backup_created)
+        val restored = stringResource(R.string.backup_restored)
+        val failed = stringResource(R.string.backup_failed)
+
+        fun work(task: () -> String) {
+            busy = true
+            Thread {
+                val text = runCatching(task).getOrElse { failed + " (" + (it.message ?: it.javaClass.simpleName) + ")" }
+                runOnUiThread {
+                    message = text
+                    busy = false
+                    backups = FreedomBackup.list(FreedomStorage.root)
+                    colors = FreedomThemes.active()
+                    lockOn = FreedomStorage.readConfig("lockscreen") == "on"
+                    liteMode = FreedomPerformance.mode()
+                    // A restored backup may bring another language.
+                    if (FreedomLocale.current() != appliedLanguage) recreate()
+                }
+            }.start()
+        }
+
+        Header(stringResource(R.string.backup)) { screen = Screen.MAIN }
+        if (!hasStorage) {
+            Column(Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.no_storage_feature), color = c.textDim)
+                ToolButton(stringResource(R.string.not_granted)) { FreedomStorage.requestAccess(this@SettingsActivity) }
+            }
+            return
+        }
+        LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+            item {
+                Text(stringResource(R.string.backup_explain), color = c.textDim, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                ToolCheck(stringResource(R.string.backup_wallpapers), withWallpapers) { withWallpapers = it }
+                ToolButton(stringResource(R.string.backup_create), enabled = !busy) {
+                    work { val f = FreedomBackup.create(FreedomStorage.root, withWallpapers); created.format(f.name) }
+                }
+                message?.let { Text(it, color = c.accent, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp)) }
+                Text(
+                    stringResource(R.string.backup_list),
+                    color = c.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                )
+                if (backups.isEmpty()) Text(stringResource(R.string.backup_none), color = c.textDim, fontSize = 13.sp)
+            }
+            items(backups, key = { it.path }) { f ->
+                Column(Modifier.fillMaxWidth().clickable(enabled = !busy) { confirm = f }.padding(vertical = 10.dp)) {
+                    Text(f.name, color = c.text, fontFamily = TerminalFont, fontSize = 14.sp)
+                    Text(Formatter.formatShortFileSize(this@SettingsActivity, f.length()), color = c.textDim, fontSize = 12.sp)
+                }
+            }
+        }
+        confirm?.let { f ->
+            AlertDialog(
+                onDismissRequest = { confirm = null },
+                title = { Text(stringResource(R.string.backup_restore_title)) },
+                text = { Text(stringResource(R.string.backup_restore_message, f.name)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirm = null
+                        work { restored.format(FreedomBackup.restore(f, FreedomStorage.root)) }
+                    }) { Text(stringResource(R.string.backup_restore), color = c.accent) }
+                },
+                dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.back), color = c.textDim) } },
+                containerColor = c.surface,
+                titleContentColor = c.accent,
+            )
+        }
+    }
 
     @Composable
     private fun AboutScreen() {

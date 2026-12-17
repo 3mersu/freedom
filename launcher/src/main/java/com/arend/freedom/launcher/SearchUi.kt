@@ -56,6 +56,7 @@ private val shortcuts = listOf(
     Shortcut(R.string.search_language, listOf("language", "idioma", "lingua", "english", "portugues")) { settings("language") },
     Shortcut(R.string.search_menu_apps, listOf("menu apps", "apps do menu", "visible apps", "apps visiveis")) { settings("apps") },
     Shortcut(R.string.search_about, listOf("about", "sobre", "version", "versao", "system information", "informacoes do sistema")) { settings("about") },
+    Shortcut(R.string.search_backup, listOf("backup", "restore", "restaurar", "copia de seguranca", "zip")) { settings("backup") },
     Shortcut(R.string.search_settings, listOf("settings", "configuracoes", "ajustes", "lock screen", "tela de bloqueio", "lite", "modo leve", "updates", "atualizacoes")) { settings("main") },
     Shortcut(R.string.menu_widgets, listOf("widgets", "clock", "relogio", "note", "nota", "monitor")) { SearchTarget.Widgets },
     Shortcut(R.string.menu_add_apps, listOf("add apps", "adicionar apps", "termux")) { SearchTarget.AddApps },
