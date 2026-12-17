@@ -54,4 +54,11 @@
     <string name="catalogs_explain">Add the link to someone\'s Freedom catalog (an index.json file) to see their apps here. Only add catalogs from people you trust.</string>
     <string name="add_catalog">Add catalog</string>
     <string name="ok">OK</string>
+    <string name="install_profile">Installation</string>
+    <string name="profile_minimal">Minimal</string>
+    <string name="profile_complete">Complete</string>
+    <string name="profile_custom">Custom</string>
+    <string name="profile_minimal_hint">Only what the system needs: launcher, settings and the installer.</string>
+    <string name="profile_complete_hint">Every official Freedom app.</string>
+    <string name="profile_custom_hint">You choose each app below.</string>
 </resources>

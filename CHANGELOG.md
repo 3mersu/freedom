@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (em desenvolvimento)
+
+### Instalador
+- Três perfis de instalação: Mínimo (só launcher, configurações e instalador), Completo (todos os apps
+  oficiais) e Personalizado (você escolhe cada app). Um app obrigatório que não está instalado continua
+  marcado em qualquer perfil.
+
 ## 0.3.0
 
 ### Busca universal

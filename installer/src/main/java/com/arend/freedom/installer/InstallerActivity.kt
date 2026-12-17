@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arend.freedom.core.FreedomContract
@@ -77,6 +78,9 @@ private enum class Step { WELCOME, LICENSE, PERMISSIONS, APPS, THEME, INSTALL, D
 
 private enum class Status { WAITING, DOWNLOADING, CONFIRM, DONE, FAILED }
 
+/** Install profiles the user picks on the apps step. */
+private enum class Profile { MINIMAL, COMPLETE, CUSTOM }
+
 class InstallerActivity : ComponentActivity() {
 
     private var step by mutableStateOf(Step.WELCOME)
@@ -89,6 +93,7 @@ class InstallerActivity : ComponentActivity() {
     private var catalogErrorDetail by mutableStateOf("")
     private var failedCatalogs by mutableStateOf(0)
     private var catalogsOpen by mutableStateOf(false)
+    private var profile by mutableStateOf(Profile.CUSTOM)
     private val sizes = mutableStateMapOf<String, Long>()
     private val selected = mutableStateMapOf<String, Boolean>()
     private val status = mutableStateMapOf<String, Status>()
@@ -361,6 +366,7 @@ class InstallerActivity : ComponentActivity() {
             }
             apps == null -> Body(stringResource(R.string.loading_catalog))
             else -> {
+                ProfileChips()
                 apps.filter { !it.isCommunity }.forEach { AppRow(it) }
                 val community = apps.filter { it.isCommunity }
                 if (community.isNotEmpty()) {
@@ -412,7 +418,61 @@ class InstallerActivity : ComponentActivity() {
             // A required app can only be left out when it is already installed.
             enabled = !app.required || state != Catalog.State.NOT_INSTALLED,
             detail = app.description(language) + "\n" + tags,
-        ) { selected[app.id] = it }
+        ) { selected[app.id] = it; profile = Profile.CUSTOM }
+    }
+
+    @Composable
+    private fun ColumnScope.ProfileChips() {
+        val c = theme
+        Text(stringResource(R.string.install_profile), color = c.accent, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp))
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Profile.entries.forEach { p ->
+                val on = profile == p
+                Text(
+                    stringResource(profileLabel(p)),
+                    color = if (on) c.background else c.accent,
+                    fontFamily = TerminalFont,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(if (on) c.accent else Color.Transparent, RoundedCornerShape(4.dp))
+                        .border(1.dp, c.accent, RoundedCornerShape(4.dp))
+                        .clickable { applyProfile(p) }
+                        .padding(vertical = 10.dp),
+                )
+            }
+        }
+        Text(stringResource(profileHint(profile)), color = c.textDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
+    }
+
+    private fun profileLabel(p: Profile) = when (p) {
+        Profile.MINIMAL -> R.string.profile_minimal
+        Profile.COMPLETE -> R.string.profile_complete
+        Profile.CUSTOM -> R.string.profile_custom
+    }
+
+    private fun profileHint(p: Profile) = when (p) {
+        Profile.MINIMAL -> R.string.profile_minimal_hint
+        Profile.COMPLETE -> R.string.profile_complete_hint
+        Profile.CUSTOM -> R.string.profile_custom_hint
+    }
+
+    /** Sets the app selection for a profile. Official apps only; a required app that is not yet
+     * installed stays selected whatever the profile. */
+    private fun applyProfile(p: Profile) {
+        profile = p
+        val apps = catalog ?: return
+        apps.forEach { app ->
+            val official = !app.isCommunity
+            val state = stateOf(app)
+            val base = when (p) {
+                Profile.MINIMAL -> official && (app.essential || app.required) && state != Catalog.State.CURRENT
+                Profile.COMPLETE -> official && state != Catalog.State.CURRENT
+                Profile.CUSTOM -> if (app.isCommunity) state == Catalog.State.UPDATE else state != Catalog.State.CURRENT
+            }
+            selected[app.id] = base || (app.required && state == Catalog.State.NOT_INSTALLED)
+        }
     }
 
     /** Add or remove community catalogs (saved in Freedom/config/catalogs). */

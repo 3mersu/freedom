@@ -15,7 +15,8 @@
       },
       "category": "system",
       "required": true,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-launcher.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-launcher.apk",
+      "essential": true
     },
     {
       "id": "terminal",
@@ -45,7 +46,8 @@
       },
       "category": "system",
       "required": true,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-settings.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-settings.apk",
+      "essential": true
     },
     {
       "id": "installer",
@@ -60,7 +62,8 @@
       },
       "category": "system",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk",
+      "essential": true
     },
     {
       "id": "hash",

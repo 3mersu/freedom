@@ -15,6 +15,8 @@ data class CatalogApp(
     val apkUrl: String,
     /** versionCode of the published APK; 0 when the catalog has no version (never "update"). */
     val version: Long = 0,
+    /** Part of the "Minimal" profile: the apps the system needs to run. */
+    val essential: Boolean = false,
     /** Name of the community catalog it came from; null for official Freedom apps. */
     val source: String? = null,
 ) {
@@ -52,7 +54,7 @@ object Catalog {
             ?: runCatching { URL(url).host }.getOrDefault(url)
         return parse(json)
             .filter { !it.packageName.startsWith("com.arend.freedom.") && it.apkUrl.startsWith("https://") }
-            .map { it.copy(id = "c:${url.hashCode().toUInt().toString(16)}:${it.id}", required = false, source = name.take(60)) }
+            .map { it.copy(id = "c:${url.hashCode().toUInt().toString(16)}:${it.id}", required = false, essential = false, source = name.take(60)) }
             .distinctBy { it.packageName }
     }
 
@@ -93,6 +95,7 @@ object Catalog {
                 required = a.optBoolean("required", false),
                 apkUrl = a.getString("apk"),
                 version = a.optLong("version", 0),
+                essential = a.optBoolean("essential", false),
             )
         }
     }

@@ -40,4 +40,13 @@ class CatalogTest {
         val noVersion = Catalog.parse("""{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk"}]}""").single()
         assertEquals(Catalog.State.CURRENT, Catalog.state(noVersion, 1))
     }
+
+    @Test
+    fun essentialFlagParses() {
+        val apps = Catalog.parse(File("../repo/index.json").readText())
+        val essential = apps.filter { it.essential }.map { it.id }.toSet()
+        assertEquals(setOf("launcher", "settings", "installer"), essential)
+        val plain = Catalog.parse("""{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk"}]}""").single()
+        assertEquals(false, plain.essential)
+    }
 }
