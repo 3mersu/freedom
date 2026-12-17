@@ -61,4 +61,6 @@
     <string name="profile_minimal_hint">Only what the system needs: launcher, settings and the installer.</string>
     <string name="profile_complete_hint">Every official Freedom app.</string>
     <string name="profile_custom_hint">You choose each app below.</string>
+    <string name="remove_installer">Remove the installer</string>
+    <string name="remove_installer_hint">The installer is only needed for setup. The Updater keeps your apps up to date and can install more later, so you can remove the installer now to save space.</string>
 </resources>

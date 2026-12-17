@@ -1,4 +1,4 @@
-package com.arend.freedom.installer
+package com.arend.freedom.core
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver

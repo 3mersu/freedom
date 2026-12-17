@@ -2,10 +2,19 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Atualizador (novo app)
+- A parte de atualizar virou um app próprio, pequeno e sempre presente: confere os catálogos,
+  atualiza os apps do Freedom e instala apps oficiais e da comunidade.
+- Só precisa de internet (não pede acesso a todos os arquivos), então entra no perfil Mínimo.
+- O catálogo e a instalação de pacotes passaram para o módulo `core`, compartilhados com o Instalador.
+- "Verificar atualizações" nas Configurações agora abre o Atualizador (cai no Instalador se não existir).
+
 ### Instalador
-- Três perfis de instalação: Mínimo (só launcher, configurações e instalador), Completo (todos os apps
+- Três perfis de instalação: Mínimo (launcher, configurações e Atualizador), Completo (todos os apps
   oficiais) e Personalizado (você escolhe cada app). Um app obrigatório que não está instalado continua
   marcado em qualquer perfil.
+- Na última tela, botão opcional "Remover o instalador": o Atualizador assume as atualizações, então o
+  instalador pode ser desinstalado para economizar espaço.
 
 ## 0.3.0
 

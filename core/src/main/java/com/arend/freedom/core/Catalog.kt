@@ -1,4 +1,4 @@
-package com.arend.freedom.installer
+package com.arend.freedom.core
 
 import org.json.JSONObject
 import java.net.HttpURLConnection

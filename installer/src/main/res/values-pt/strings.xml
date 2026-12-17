@@ -61,4 +61,6 @@
     <string name="profile_minimal_hint">Só o necessário para o sistema: launcher, configurações e o instalador.</string>
     <string name="profile_complete_hint">Todos os apps oficiais do Freedom.</string>
     <string name="profile_custom_hint">Você escolhe cada app abaixo.</string>
+    <string name="remove_installer">Remover o instalador</string>
+    <string name="remove_installer_hint">O instalador só é necessário na configuração inicial. O Atualizador mantém seus apps em dia e pode instalar outros depois, então você já pode remover o instalador para economizar espaço.</string>
 </resources>

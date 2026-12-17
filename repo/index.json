@@ -62,7 +62,22 @@
       },
       "category": "system",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk",
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"
+    },
+    {
+      "id": "updater",
+      "package": "com.arend.freedom.updater",
+      "name": {
+        "en": "Freedom Updater",
+        "pt": "Atualizador Freedom"
+      },
+      "description": {
+        "en": "Keeps the Freedom apps up to date and installs official and community apps.",
+        "pt": "Mantém os apps do Freedom atualizados e instala apps oficiais e da comunidade."
+      },
+      "category": "system",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-updater.apk",
       "essential": true
     },
     {

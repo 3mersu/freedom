@@ -5,7 +5,7 @@ set -euo pipefail
 mkdir -p build
 : > build/versions.properties
 shared="core gradle build.gradle.kts settings.gradle.kts gradle.properties"
-for m in launcher terminal settings installer tools/*; do
+for m in launcher terminal settings installer updater tools/*; do
   m=${m%/}
   [ -f "$m/build.gradle.kts" ] || continue
   n=$(git rev-list --count HEAD -- "$m" $shared)

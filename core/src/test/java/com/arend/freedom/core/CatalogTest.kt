@@ -1,4 +1,4 @@
-package com.arend.freedom.installer
+package com.arend.freedom.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,7 +45,7 @@ class CatalogTest {
     fun essentialFlagParses() {
         val apps = Catalog.parse(File("../repo/index.json").readText())
         val essential = apps.filter { it.essential }.map { it.id }.toSet()
-        assertEquals(setOf("launcher", "settings", "installer"), essential)
+        assertEquals(setOf("launcher", "settings", "updater"), essential)
         val plain = Catalog.parse("""{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk"}]}""").single()
         assertEquals(false, plain.essential)
     }

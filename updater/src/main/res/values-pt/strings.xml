@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atualizador Freedom</string>
+    <string name="subtitle">Mantém os apps do Freedom atualizados</string>
+    <string name="checking">Procurando atualizações…</string>
+    <string name="error">Não foi possível verificar: %1$s</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="up_to_date">Tudo está atualizado.</string>
+    <string name="updates_label">Atualizações disponíveis (%1$d)</string>
+    <string name="update_all">Atualizar tudo</string>
+    <string name="updating">Atualizando…</string>
+    <string name="update_one">Atualizar</string>
+    <string name="installable_label">Disponíveis para instalar</string>
+    <string name="install_one">Instalar</string>
+    <string name="from_source">de %1$s</string>
+    <string name="catalogs_failed">%1$d catálogo(s) da comunidade não puderam ser carregados.</string>
+    <string name="refresh">Recarregar</string>
+    <string name="failed">falhou</string>
+    <string name="confirm">confirme…</string>
+    <string name="working">trabalhando…</string>
+</resources>

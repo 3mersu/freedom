@@ -58,6 +58,9 @@ import androidx.compose.ui.unit.sp
 import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomLocale
 import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.Catalog
+import com.arend.freedom.core.CatalogApp
+import com.arend.freedom.core.PackageInstall
 import androidx.compose.runtime.remember
 import com.arend.freedom.core.ui.ToolField
 import androidx.compose.material3.TextButton
@@ -649,6 +652,14 @@ class InstallerActivity : ComponentActivity() {
         NavButton(stringResource(R.string.open_freedom), enabled = true, primary = false) {
             packageManager.getLaunchIntentForPackage(FreedomContract.PKG_LAUNCHER)?.let { open(it) }
             finish()
+        }
+        Spacer(Modifier.height(16.dp))
+        Body(stringResource(R.string.remove_installer_hint))
+        Spacer(Modifier.height(4.dp))
+        NavButton(stringResource(R.string.remove_installer), enabled = true, primary = false) {
+            runCatching {
+                startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName")))
+            }
         }
     }
 

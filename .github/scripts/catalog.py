@@ -9,7 +9,7 @@ for line in pathlib.Path("build/versions.properties").read_text().splitlines():
 
 catalog = json.loads(pathlib.Path("repo/index.json").read_text())
 for app in catalog["apps"]:
-    module = app["id"] if app["id"] in ("launcher", "terminal", "settings", "installer") else "tools/" + app["id"]
+    module = app["id"] if app["id"] in ("launcher", "terminal", "settings", "installer", "updater") else "tools/" + app["id"]
     app["version"] = versions.get(module, 1)
 pathlib.Path("dist").mkdir(exist_ok=True)
 pathlib.Path("dist/index.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")

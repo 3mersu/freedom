@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freedom Updater</string>
+    <string name="subtitle">Keep the Freedom apps up to date</string>
+    <string name="checking">Checking for updates…</string>
+    <string name="error">Could not check: %1$s</string>
+    <string name="retry">Try again</string>
+    <string name="up_to_date">Everything is up to date.</string>
+    <string name="updates_label">Updates available (%1$d)</string>
+    <string name="update_all">Update all</string>
+    <string name="updating">Updating…</string>
+    <string name="update_one">Update</string>
+    <string name="installable_label">Available to install</string>
+    <string name="install_one">Install</string>
+    <string name="from_source">from %1$s</string>
+    <string name="catalogs_failed">%1$d community catalog(s) could not be loaded.</string>
+    <string name="refresh">Refresh</string>
+    <string name="failed">failed</string>
+    <string name="confirm">confirm…</string>
+    <string name="working">working…</string>
+</resources>
