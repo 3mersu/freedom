@@ -61,6 +61,8 @@ import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.labelRes
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.theme.TerminalFont
+import com.arend.freedom.core.ui.BuiltinWallpaper
+import com.arend.freedom.core.ui.BuiltinWallpapers
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -184,37 +186,11 @@ private fun Wallpaper(hasStorage: Boolean, refreshKey: Int) {
     if (bitmap != null) {
         Image(bitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     } else {
-        // Default wallpaper: dark gradient with the Freedom eagle.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.radialGradient(listOf(c.surface, c.background), radius = 1400f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                    painterResource(com.arend.freedom.core.R.drawable.ic_freedom_eagle),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(c.accent),
-                    modifier = Modifier.size(220.dp).alpha(0.85f),
-                )
-                Text(
-                    "FREEDOM",
-                    color = c.text.copy(alpha = 0.85f),
-                    fontFamily = TerminalFont,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    letterSpacing = 10.sp,
-                )
-                Text(
-                    "your device, your rules",
-                    color = c.textDim,
-                    fontFamily = TerminalFont,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
+        // Freedom's own wallpapers, drawn in the theme's colors (default: the eagle).
+        val id = remember(hasStorage, refreshKey) {
+            BuiltinWallpapers.idOf(FreedomStorage.readConfig("wallpaper")) ?: BuiltinWallpapers.DEFAULT
         }
+        BuiltinWallpaper(id, c)
     }
 }
 

@@ -70,6 +70,9 @@ import com.arend.freedom.core.theme.FreedomTheme
 import com.arend.freedom.core.theme.FreedomThemes
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.theme.TerminalFont
+import com.arend.freedom.core.ui.BuiltinWallpaper
+import com.arend.freedom.core.ui.BuiltinWallpapers
+import androidx.compose.ui.draw.clip
 import java.io.File
 
 private enum class Screen { MAIN, THEME, WALLPAPER, LANGUAGE, APPS, ABOUT }
@@ -141,8 +144,11 @@ class SettingsActivity : ComponentActivity() {
             section(R.string.appearance)
             item { Entry(stringResource(R.string.theme), colors.name) { screen = Screen.THEME } }
             item {
-                Entry(stringResource(R.string.wallpaper), FreedomStorage.readConfig("wallpaper")
-                    ?: stringResource(R.string.wallpaper_default)) { screen = Screen.WALLPAPER }
+                val wp = FreedomStorage.readConfig("wallpaper")
+                Entry(
+                    stringResource(R.string.wallpaper),
+                    BuiltinWallpapers.idOf(wp)?.let { wallpaperName(it) } ?: wp ?: stringResource(R.string.wallpaper_default),
+                ) { screen = Screen.WALLPAPER }
             }
             item {
                 Entry(stringResource(R.string.language), languageLabel(FreedomLocale.current())) {
@@ -246,20 +252,19 @@ class SettingsActivity : ComponentActivity() {
             }
         }
         Header(stringResource(R.string.wallpaper)) { screen = Screen.MAIN }
-        if (!hasStorage) {
-            Text(stringResource(R.string.no_storage_feature), color = colors.textDim, modifier = Modifier.padding(16.dp))
-            return
-        }
+        val selected = current ?: (BuiltinWallpapers.PREFIX + BuiltinWallpapers.DEFAULT)
         LazyColumn {
-            item {
-                Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
-                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            // Freedom's own wallpapers: drawn in the theme's colors, no storage access needed.
+            items(BuiltinWallpapers.ids, key = { "b_$it" }) { id ->
+                val value = BuiltinWallpapers.PREFIX + id
+                WallpaperRow(null, wallpaperName(id), selected == value, builtin = id) {
+                    if (FreedomStorage.writeConfig("wallpaper", value)) current = value
                 }
             }
             item {
-                WallpaperRow(null, stringResource(R.string.wallpaper_default), current == null) {
-                    runCatching { File(FreedomStorage.config, "wallpaper").delete() }
-                    current = null
+                Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
+                    if (hasStorage) picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    else FreedomStorage.requestAccess(this@SettingsActivity)
                 }
             }
             items(files, key = { it.name }) { f ->
@@ -272,7 +277,19 @@ class SettingsActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun WallpaperRow(file: File?, label: String, selected: Boolean, onClick: () -> Unit) {
+    private fun wallpaperName(id: String): String = stringResource(
+        when (id) {
+            "grid" -> R.string.wp_grid
+            "circuit" -> R.string.wp_circuit
+            "horizon" -> R.string.wp_horizon
+            "rings" -> R.string.wp_rings
+            "minimal" -> R.string.wp_minimal
+            else -> R.string.wallpaper_default
+        },
+    )
+
+    @Composable
+    private fun WallpaperRow(file: File?, label: String, selected: Boolean, builtin: String? = null, onClick: () -> Unit) {
         val thumb: ImageBitmap? = remember(file?.path) {
             file?.let {
                 runCatching {
@@ -286,6 +303,9 @@ class SettingsActivity : ComponentActivity() {
         ) {
             Box(Modifier.size(56.dp, 84.dp).background(colors.surface, RoundedCornerShape(4.dp))) {
                 if (thumb != null) Image(thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (builtin != null) {
+                    BuiltinWallpaper(builtin, colors, Modifier.clip(RoundedCornerShape(4.dp)), showText = false)
+                }
             }
             Spacer(Modifier.width(16.dp))
             Text(label, color = colors.text, modifier = Modifier.weight(1f))

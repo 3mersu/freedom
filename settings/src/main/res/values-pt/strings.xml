@@ -4,7 +4,7 @@
     <string name="appearance">Aparência</string>
     <string name="theme">Tema</string>
     <string name="wallpaper">Papel de parede</string>
-    <string name="wallpaper_default">Padrão (águia do Freedom)</string>
+    <string name="wallpaper_default">Águia (padrão)</string>
     <string name="wallpaper_import">Importar imagem…</string>
     <string name="wallpaper_hint">Imagens em Freedom/wallpapers aparecem aqui.</string>
     <string name="language">Idioma</string>
@@ -45,4 +45,9 @@
     <string name="lock_on">Ligado (só visual: o PIN ou a digital do Android continua protegendo o celular)</string>
     <string name="updates">Verificar atualizações</string>
     <string name="updates_summary">Abre o instalador com os apps que mudaram</string>
+    <string name="wp_grid">Grade</string>
+    <string name="wp_circuit">Circuito</string>
+    <string name="wp_horizon">Horizonte</string>
+    <string name="wp_rings">Radar</string>
+    <string name="wp_minimal">Minimalista</string>
 </resources>

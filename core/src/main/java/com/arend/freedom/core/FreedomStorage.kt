@@ -122,7 +122,8 @@ object FreedomStorage {
     fun currentWallpaper(): File? {
         if (!hasAccess()) return null
         return runCatching {
-            readConfig("wallpaper")?.let { name -> File(wallpapers, name).takeIf { it.isFile } }
+            readConfig("wallpaper")?.takeIf { !it.startsWith("builtin:") }
+                ?.let { name -> File(wallpapers, name).takeIf { it.isFile } }
                 ?: wallpapers.listFiles { f -> f.name.startsWith("current.") }?.firstOrNull()
         }.getOrNull()
     }

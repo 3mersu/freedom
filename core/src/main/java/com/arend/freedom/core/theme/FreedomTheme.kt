@@ -57,7 +57,62 @@ object FreedomThemes {
         promptUser = Color(0xFF39FF6A),
         promptPath = Color(0xFFD6FFD9),
     )
-    val builtIns = listOf(Eagle, Ember, Matrix)
+    val Crimson = FreedomColors(
+        name = "crimson",
+        background = Color(0xFF100709),
+        surface = Color(0xFF1D0E12),
+        panel = Color(0xE6170A0E),
+        accent = Color(0xFFE5294B),
+        text = Color(0xFFF3E6E9),
+        textDim = Color(0xFFA88A90),
+        promptUser = Color(0xFFE5294B),
+        promptPath = Color(0xFFF3E6E9),
+    )
+    val Violet = FreedomColors(
+        name = "violet",
+        background = Color(0xFF0C0814),
+        surface = Color(0xFF171026),
+        panel = Color(0xE6120C1E),
+        accent = Color(0xFFA66BFF),
+        text = Color(0xFFECE6F7),
+        textDim = Color(0xFF9488AB),
+        promptUser = Color(0xFFA66BFF),
+        promptPath = Color(0xFFECE6F7),
+    )
+    val Ocean = FreedomColors(
+        name = "ocean",
+        background = Color(0xFF061113),
+        surface = Color(0xFF0D1E22),
+        panel = Color(0xE60A181B),
+        accent = Color(0xFF1FD1C1),
+        text = Color(0xFFE2F4F2),
+        textDim = Color(0xFF7FA3A0),
+        promptUser = Color(0xFF1FD1C1),
+        promptPath = Color(0xFFE2F4F2),
+    )
+    val Amber = FreedomColors(
+        name = "amber",
+        background = Color(0xFF0D0A04),
+        surface = Color(0xFF19140A),
+        panel = Color(0xE6141006),
+        accent = Color(0xFFFFB000),
+        text = Color(0xFFFFE9B8),
+        textDim = Color(0xFFA68E5C),
+        promptUser = Color(0xFFFFB000),
+        promptPath = Color(0xFFFFE9B8),
+    )
+    val Mono = FreedomColors(
+        name = "mono",
+        background = Color(0xFF0C0C0C),
+        surface = Color(0xFF181818),
+        panel = Color(0xE6121212),
+        accent = Color(0xFFE0E0E0),
+        text = Color(0xFFF2F2F2),
+        textDim = Color(0xFF8A8A8A),
+        promptUser = Color(0xFFE0E0E0),
+        promptPath = Color(0xFFF2F2F2),
+    )
+    val builtIns = listOf(Eagle, Ember, Matrix, Crimson, Violet, Ocean, Amber, Mono)
 
     /** Names of all available themes (built-in + folders in Freedom/themes). */
     fun available(): List<String> {

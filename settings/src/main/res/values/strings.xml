@@ -4,7 +4,7 @@
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
     <string name="wallpaper">Wallpaper</string>
-    <string name="wallpaper_default">Default (Freedom eagle)</string>
+    <string name="wallpaper_default">Eagle (default)</string>
     <string name="wallpaper_import">Import image…</string>
     <string name="wallpaper_hint">Images in Freedom/wallpapers appear here.</string>
     <string name="language">Language</string>
@@ -45,4 +45,9 @@
     <string name="lock_on">On (a look only: Android\'s PIN or fingerprint still protects the phone)</string>
     <string name="updates">Check for updates</string>
     <string name="updates_summary">Opens the installer with the apps that changed</string>
+    <string name="wp_grid">Grid</string>
+    <string name="wp_circuit">Circuit</string>
+    <string name="wp_horizon">Horizon</string>
+    <string name="wp_rings">Radar</string>
+    <string name="wp_minimal">Minimal</string>
 </resources>
