@@ -94,6 +94,7 @@ fun HomeScreen(
 ) {
     val byPkg = remember(apps) { apps.associateBy { it.packageName } }
     var optionsFor by remember { mutableStateOf<FreedomApp?>(null) }
+    var widgetsOpen by remember { mutableStateOf(false) }
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
         Wallpaper(hasStorage, refreshKey)
@@ -118,6 +119,7 @@ fun HomeScreen(
                     )
                 }
             }
+            DesktopWidgets(desktop, onDesktopChange)
             DesktopGrid(
                 desktop = desktop,
                 apps = byPkg,
@@ -152,6 +154,7 @@ fun HomeScreen(
                     onExit = onExit,
                     onAddApps = onAddApps,
                     onAppOptions = { optionsFor = it },
+                    onWidgets = { onMenuOpenChange(false); widgetsOpen = true },
                 )
             }
         }
@@ -168,6 +171,7 @@ fun HomeScreen(
         optionsFor?.let { app ->
             AppOptionsDialog(app, desktop, capacity, onDesktopChange, onDismiss = { optionsFor = null })
         }
+        if (widgetsOpen) WidgetsDialog(desktop, onDesktopChange, onDismiss = { widgetsOpen = false })
     }
 }
 
@@ -324,6 +328,7 @@ private fun AppMenu(
     onExit: () -> Unit,
     onAddApps: () -> Unit,
     onAppOptions: (FreedomApp) -> Unit = {},
+    onWidgets: () -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     var query by remember { mutableStateOf("") }
@@ -390,6 +395,7 @@ private fun AppMenu(
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.textDim.copy(alpha = 0.3f)))
         MenuAction(stringResource(R.string.menu_add_apps), onAddApps)
+        MenuAction(stringResource(R.string.menu_widgets), onWidgets)
         MenuAction(stringResource(R.string.menu_theme, themeName), onNextTheme)
         MenuAction(stringResource(R.string.menu_android_settings), onAndroidSettings)
         MenuAction(stringResource(R.string.menu_exit), onExit)

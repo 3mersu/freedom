@@ -23,4 +23,16 @@
     <string name="add_desktop">Adicionar à área de trabalho</string>
     <string name="pin_taskbar">Fixar na barra de tarefas</string>
     <string name="unpin_taskbar">Desafixar da barra de tarefas</string>
+    <string name="menu_widgets">Widgets…</string>
+    <string name="widgets_title">Widgets da área de trabalho</string>
+    <string name="widgets_hint">Toque e segure um widget para subir ou remover.</string>
+    <string name="widget_clock">Relógio</string>
+    <string name="widget_system">Monitor do sistema</string>
+    <string name="widget_note">Nota rápida</string>
+    <string name="widget_move_up">Subir</string>
+    <string name="widget_remove">Remover widget</string>
+    <string name="note_empty">Toque para escrever uma nota…</string>
+    <string name="sys_battery">Bateria</string>
+    <string name="sys_storage">Armazenamento</string>
+    <string name="sys_uptime">Ligado há</string>
 </resources>

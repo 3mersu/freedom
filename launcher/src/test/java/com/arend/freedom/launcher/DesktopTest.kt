@@ -49,4 +49,14 @@ class DesktopTest {
         assertEquals(d, Desktop.parse(d.toJson()))
         assertNull(Desktop.parse("{broken"))
     }
+
+    @Test fun widgetsToggleReorderAndSurviveJson() {
+        val d = base.toggleWidget("clock").toggleWidget("note").toggleWidget("bogus").toggleWidget("system")
+        assertEquals(listOf("clock", "note", "system"), d.widgets)
+        assertEquals(listOf("note", "system", "clock"), d.moveWidgetUp("clock").widgets)
+        assertEquals(listOf("note", "clock", "system"), d.moveWidgetUp("note").widgets)
+        assertEquals(listOf("clock", "system"), d.toggleWidget("note").widgets)
+        assertEquals(d, Desktop.parse(d.toJson()))
+        assertEquals(d.widgets, d.prune(setOf("a")).widgets)
+    }
 }

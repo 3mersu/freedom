@@ -15,7 +15,28 @@ sealed interface DesktopItem {
  * The desktop layout and the apps pinned to the taskbar. Immutable: every change returns a
  * new copy, which the launcher saves to Freedom/config/desktop.json. No Android dependency.
  */
-data class Desktop(val items: List<DesktopItem> = emptyList(), val pinned: List<String> = emptyList()) {
+data class Desktop(
+    val items: List<DesktopItem> = emptyList(),
+    val pinned: List<String> = emptyList(),
+    val widgets: List<String> = emptyList(),
+) {
+
+    /** Turns a desktop widget on (added at the bottom) or off. Unknown ids are ignored. */
+    fun toggleWidget(id: String): Desktop = when {
+        id in widgets -> copy(widgets = widgets - id)
+        id in WIDGETS -> copy(widgets = widgets + id)
+        else -> this
+    }
+
+    /** Moves a widget one place up; the first one wraps to the bottom. */
+    fun moveWidgetUp(id: String): Desktop {
+        val i = widgets.indexOf(id)
+        if (i < 0 || widgets.size < 2) return this
+        val list = widgets.toMutableList()
+        list.removeAt(i)
+        if (i == 0) list.add(id) else list.add(i - 1, id)
+        return copy(widgets = list)
+    }
 
     fun at(cell: Int): DesktopItem? = items.firstOrNull { it.cell == cell }
 
@@ -89,7 +110,7 @@ data class Desktop(val items: List<DesktopItem> = emptyList(), val pinned: List<
                 }
             }
         }
-        return Desktop(cleaned, pinned.filter { it in installed })
+        return Desktop(cleaned, pinned.filter { it in installed }, widgets)
     }
 
     fun toJson(): String = JSONObject()
@@ -101,10 +122,14 @@ data class Desktop(val items: List<DesktopItem> = emptyList(), val pinned: List<
             }
         }))
         .put("pinned", JSONArray(pinned))
+        .put("widgets", JSONArray(widgets))
         .toString(2)
 
     companion object {
         const val CONFIG_KEY = "desktop.json"
+
+        /** Desktop widgets, in the order the picker lists them. */
+        val WIDGETS = listOf("clock", "system", "note")
 
         /** Parses a saved desktop; returns null when there is none or it is unreadable. */
         fun parse(json: String?): Desktop? {
@@ -127,7 +152,12 @@ data class Desktop(val items: List<DesktopItem> = emptyList(), val pinned: List<
                     }
                 }
                 val pins = root.optJSONArray("pinned") ?: JSONArray()
-                Desktop(items, (0 until pins.length()).map { pins.getString(it) })
+                val w = root.optJSONArray("widgets") ?: JSONArray()
+                Desktop(
+                    items,
+                    (0 until pins.length()).map { pins.getString(it) },
+                    (0 until w.length()).map { w.getString(it) }.filter { it in WIDGETS }.distinct(),
+                )
             }.getOrNull()
         }
     }

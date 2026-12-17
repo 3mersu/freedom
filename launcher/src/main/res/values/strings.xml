@@ -23,4 +23,16 @@
     <string name="add_desktop">Add to desktop</string>
     <string name="pin_taskbar">Pin to taskbar</string>
     <string name="unpin_taskbar">Unpin from taskbar</string>
+    <string name="menu_widgets">Widgets…</string>
+    <string name="widgets_title">Desktop widgets</string>
+    <string name="widgets_hint">Long-press a widget to move it up or remove it.</string>
+    <string name="widget_clock">Clock</string>
+    <string name="widget_system">System monitor</string>
+    <string name="widget_note">Quick note</string>
+    <string name="widget_move_up">Move up</string>
+    <string name="widget_remove">Remove widget</string>
+    <string name="note_empty">Tap to write a note…</string>
+    <string name="sys_battery">Battery</string>
+    <string name="sys_storage">Storage</string>
+    <string name="sys_uptime">Uptime</string>
 </resources>
