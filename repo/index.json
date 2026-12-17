@@ -151,6 +151,21 @@
       "category": "system",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-scanner.apk"
+    },
+    {
+      "id": "vault",
+      "package": "com.arend.freedom.tools.vault",
+      "name": {
+        "en": "Vault",
+        "pt": "Cofre"
+      },
+      "description": {
+        "en": "Offline password vault: AES-256 encryption, master password, generator.",
+        "pt": "Cofre de senhas offline: criptografia AES-256, senha mestra, gerador de senhas."
+      },
+      "category": "passwords",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-vault.apk"
     }
   ]
 }

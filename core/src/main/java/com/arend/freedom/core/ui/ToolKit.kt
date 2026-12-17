@@ -70,9 +70,12 @@ fun ToolField(
     singleLine: Boolean = true,
     number: Boolean = false,
     modifier: Modifier = Modifier,
+    /** Hides the text and tells the keyboard not to learn or suggest it. */
+    password: Boolean = false,
 ) {
     val c = LocalFreedomColors.current
     BasicTextField(
+        visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         value = value,
         onValueChange = onValueChange,
         singleLine = singleLine,
@@ -81,7 +84,11 @@ fun ToolField(
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
-            keyboardType = if (number) KeyboardType.Number else KeyboardType.Ascii,
+            keyboardType = when {
+                password -> KeyboardType.Password
+                number -> KeyboardType.Number
+                else -> KeyboardType.Ascii
+            },
         ),
         modifier = modifier
             .fillMaxWidth()

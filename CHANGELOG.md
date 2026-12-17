@@ -8,6 +8,12 @@
 - Ignora maiúsculas e acentos: "configuracoes" encontra "Configurações".
 - Arquivos de texto abrem no Editor; os outros abrem a pasta no app Arquivos.
 
+### Cofre (novo app)
+- Cofre de senhas offline com senha mestra: AES-256-GCM, chave PBKDF2-SHA256 (150.000 rodadas).
+- Gerador de senhas, busca, copiar com limpeza automática da área de transferência em 30 s.
+- Tranca ao sair do app ou após 5 min, bloqueia prints, espera crescente após senha errada.
+- Backup criptografado em `Freedom/backups` e importação.
+
 ### Antivírus (novo app)
 - Examina o armazenamento interno, pendrives e cartões SD (ou qualquer pasta escolhida) em busca de malware.
 - Malware conhecido: compara o SHA-256 de cada arquivo com a base do MalwareBazaar (chave grátis),
