@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Navegador Dev</string>
+    <string name="console">Console</string>
+    <string name="traffic">Tráfego</string>
+    <string name="traffic_n">Tráfego (%1$d)</string>
+    <string name="traffic_empty">Nenhuma requisição ainda. Recarregue a página.</string>
+    <string name="source">Fonte</string>
+    <string name="source_raw">Bruto</string>
+    <string name="ua_desktop">Desktop</string>
+    <string name="clear">Limpar</string>
+    <string name="run">Rodar</string>
+    <string name="save">Salvar</string>
+    <string name="copy">Copiar</string>
+    <string name="loading">Carregando…</string>
+    <string name="cleared">Cache e cookies limpos.</string>
+    <string name="saved">Salvo em %1$s</string>
+    <string name="save_failed">Não foi possível salvar: %1$s</string>
+    <string name="downloading">Baixando de %1$s…</string>
+    <string name="downloaded">%1$s salvo em Downloads</string>
+    <string name="download_failed">Falha no download: %1$s</string>
+    <string name="cant_download">Este item não pode ser baixado diretamente.</string>
+    <string name="fetch_failed">Não foi possível buscar: %1$s</string>
+</resources>

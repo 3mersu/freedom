@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -72,6 +74,10 @@ fun ToolField(
     modifier: Modifier = Modifier,
     /** Hides the text and tells the keyboard not to learn or suggest it. */
     password: Boolean = false,
+    /** Keyboard action button (e.g. Go, Search). */
+    imeAction: ImeAction = ImeAction.Default,
+    /** Called when the keyboard action button is pressed. */
+    onImeAction: (() -> Unit)? = null,
 ) {
     val c = LocalFreedomColors.current
     BasicTextField(
@@ -84,12 +90,16 @@ fun ToolField(
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
+            imeAction = imeAction,
             keyboardType = when {
                 password -> KeyboardType.Password
                 number -> KeyboardType.Number
                 else -> KeyboardType.Ascii
             },
         ),
+        keyboardActions = if (onImeAction != null) KeyboardActions(
+            onGo = { onImeAction() }, onSearch = { onImeAction() }, onDone = { onImeAction() }, onSend = { onImeAction() },
+        ) else KeyboardActions.Default,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (singleLine) 0.dp else 90.dp)

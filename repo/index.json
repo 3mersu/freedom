@@ -156,6 +156,21 @@
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webapp.apk"
     },
     {
+      "id": "devweb",
+      "package": "com.arend.freedom.tools.devweb",
+      "name": {
+        "en": "Dev Browser",
+        "pt": "Navegador Dev"
+      },
+      "description": {
+        "en": "Inspection browser: console, view/save source, request traffic, long-press to download media.",
+        "pt": "Navegador de inspeção: console, ver/salvar fonte, tráfego de requisições, segurar para baixar mídia."
+      },
+      "category": "web",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-devweb.apk"
+    },
+    {
       "id": "usbwriter",
       "package": "com.arend.freedom.tools.usbwriter",
       "name": {

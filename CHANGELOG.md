@@ -2,6 +2,16 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Navegador Dev (novo app)
+- Navegador de inspeção (uma "aba", foco em desenvolvedor), sobre o WebView do Android.
+- **Console**: mostra os `console.log/warn/error` da página e tem um campo pra rodar JS (eval).
+- **Fonte**: ver o HTML renderizado (DOM) ou o HTML bruto (rebaixado), e salvar em `Freedom/home`
+  (abre no Editor).
+- **Tráfego**: lista as requisições da página (método, tipo, URL); tocar copia a URL.
+- **Segurar pra baixar**: imagens e links de mídia via long-press, salvos em Downloads.
+- **Extras**: User-Agent desktop/mobile, limpar cache e cookies, recarregar/parar.
+- Limites do WebView sem root: corpo das respostas e vídeos em `blob:` nem sempre dá pra capturar.
+
 ### Papéis de parede e sistema
 - Novos papéis de parede padrão: 7 imagens (uma para cada cor de tema) — águia ciano, circuito azul,
   grade verde, código vermelho, ondas âmbar, linhas violeta e anéis mono. Elas substituem os antigos
