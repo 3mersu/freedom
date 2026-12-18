@@ -24,10 +24,10 @@ import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
 import com.arend.freedom.core.theme.FreedomTheme
 import com.arend.freedom.core.theme.FreedomThemes
+import com.arend.freedom.core.ui.BuiltinWallpapers
 import java.io.File
 
-private const val WALLPAPER_PACK_KEY = "wallpaper_pack"
-private const val WALLPAPER_PACK_VERSION = "2"
+private const val WALLPAPER_MIGRATED_KEY = "wallpaper_migrated"
 
 class HomeActivity : ComponentActivity() {
 
@@ -179,29 +179,31 @@ class HomeActivity : ComponentActivity() {
     }
 
     /**
-     * Copies the wallpapers that ship with Freedom (launcher/assets/wallpapers) into
-     * Freedom/wallpapers once per pack version, so every device gets them in
-     * Settings → Wallpaper. It runs only when the stored version differs, so deleting one
-     * later does not bring it back until the pack changes. Bump [WALLPAPER_PACK_VERSION] to
-     * add new wallpapers or refresh the existing ones (a new version re-copies them).
+     * One-time cleanup for devices from the first builds, where the Freedom wallpapers were
+     * copied into Freedom/wallpapers as files. They are built-in now (bundled and rendered from
+     * the app), so remove those copies; if one was selected, switch to the matching built-in.
      */
-    private fun seedWallpapers() {
-        if (FreedomStorage.readConfig(WALLPAPER_PACK_KEY) == WALLPAPER_PACK_VERSION) return
+    private fun migrateWallpapers() {
+        if (FreedomStorage.readConfig(WALLPAPER_MIGRATED_KEY) == "1") return
         runCatching {
-            val dir = FreedomStorage.wallpapers
-            assets.list("wallpapers")?.forEach { name ->
-                assets.open("wallpapers/$name").use { input ->
-                    File(dir, name).outputStream().use { input.copyTo(it) }
+            val current = FreedomStorage.readConfig("wallpaper")
+            FreedomStorage.wallpapers
+                .listFiles { f -> f.isFile && f.name.startsWith("freedom-") && f.extension.lowercase() == "webp" }
+                ?.forEach { f ->
+                    if (current == f.name) {
+                        val id = f.nameWithoutExtension.removePrefix("freedom-")
+                        FreedomStorage.writeConfig("wallpaper", BuiltinWallpapers.PREFIX + id)
+                    }
+                    f.delete()
                 }
-            }
         }
-        FreedomStorage.writeConfig(WALLPAPER_PACK_KEY, WALLPAPER_PACK_VERSION)
+        FreedomStorage.writeConfig(WALLPAPER_MIGRATED_KEY, "1")
     }
 
     private fun refresh() {
         hasStorage = FreedomStorage.hasAccess()
         FreedomStorage.ensureLayout()
-        if (hasStorage) seedWallpapers()
+        if (hasStorage) migrateWallpapers()
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         // Drop apps that were uninstalled or removed from the menu.

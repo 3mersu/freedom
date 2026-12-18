@@ -46,11 +46,13 @@
     <string name="lock_on">On (a look only: Android\'s PIN or fingerprint still protects the phone)</string>
     <string name="updates">Check for updates</string>
     <string name="updates_summary">Opens the installer with the apps that changed</string>
+    <string name="wp_eagle">Eagle</string>
     <string name="wp_grid">Grid</string>
     <string name="wp_circuit">Circuit</string>
-    <string name="wp_horizon">Horizon</string>
-    <string name="wp_rings">Radar</string>
-    <string name="wp_minimal">Minimal</string>
+    <string name="wp_code">Code</string>
+    <string name="wp_waves">Waves</string>
+    <string name="wp_lines">Lines</string>
+    <string name="wp_rings">Rings</string>
     <string name="backup">Backup and restore</string>
     <string name="backup_summary">Save your Freedom setup to a .zip and bring it back</string>
     <string name="backup_explain">A backup holds your theme, wallpaper choice, desktop, widgets, menu apps, language and custom themes. It is saved in Freedom/backups: copy the .zip to another phone and restore it there. Files in Freedom/home are not included.</string>

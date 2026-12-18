@@ -46,11 +46,13 @@
     <string name="lock_on">Ligado (só visual: o PIN ou a digital do Android continua protegendo o celular)</string>
     <string name="updates">Verificar atualizações</string>
     <string name="updates_summary">Abre o instalador com os apps que mudaram</string>
+    <string name="wp_eagle">Águia</string>
     <string name="wp_grid">Grade</string>
     <string name="wp_circuit">Circuito</string>
-    <string name="wp_horizon">Horizonte</string>
-    <string name="wp_rings">Radar</string>
-    <string name="wp_minimal">Minimalista</string>
+    <string name="wp_code">Código</string>
+    <string name="wp_waves">Ondas</string>
+    <string name="wp_lines">Linhas</string>
+    <string name="wp_rings">Anéis</string>
     <string name="backup">Backup e restauração</string>
     <string name="backup_summary">Salve sua configuração do Freedom num .zip e traga de volta</string>
     <string name="backup_explain">O backup guarda tema, papel de parede escolhido, área de trabalho, widgets, apps do menu, idioma e temas próprios. Ele fica em Freedom/backups: copie o .zip para outro celular e restaure lá. Os arquivos de Freedom/home não entram.</string>

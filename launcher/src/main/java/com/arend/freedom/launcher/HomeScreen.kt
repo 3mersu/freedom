@@ -204,7 +204,7 @@ private fun Wallpaper(hasStorage: Boolean, refreshKey: Int) {
         val id = remember(hasStorage, refreshKey) {
             BuiltinWallpapers.idOf(FreedomStorage.readConfig("wallpaper")) ?: BuiltinWallpapers.DEFAULT
         }
-        BuiltinWallpaper(id, c)
+        BuiltinWallpaper(id, c, targetHeightPx = metrics.heightPixels)
     }
 }
 

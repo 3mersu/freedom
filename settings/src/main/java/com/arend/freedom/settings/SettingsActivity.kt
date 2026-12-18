@@ -292,11 +292,13 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     private fun wallpaperName(id: String): String = stringResource(
         when (id) {
-            "grid" -> R.string.wp_grid
-            "circuit" -> R.string.wp_circuit
-            "horizon" -> R.string.wp_horizon
-            "rings" -> R.string.wp_rings
-            "minimal" -> R.string.wp_minimal
+            "eagle-cyan" -> R.string.wp_eagle
+            "circuit-blue" -> R.string.wp_circuit
+            "grid-green" -> R.string.wp_grid
+            "code-red" -> R.string.wp_code
+            "waves-amber" -> R.string.wp_waves
+            "lines-violet" -> R.string.wp_lines
+            "rings-mono" -> R.string.wp_rings
             else -> R.string.wallpaper_default
         },
     )
@@ -317,7 +319,7 @@ class SettingsActivity : ComponentActivity() {
             Box(Modifier.size(56.dp, 84.dp).background(colors.surface, RoundedCornerShape(4.dp))) {
                 if (thumb != null) Image(thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 if (builtin != null) {
-                    BuiltinWallpaper(builtin, colors, Modifier.clip(RoundedCornerShape(4.dp)), showText = false)
+                    BuiltinWallpaper(builtin, colors, Modifier.clip(RoundedCornerShape(4.dp)), targetHeightPx = 240)
                 }
             }
             Spacer(Modifier.width(16.dp))
