@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Terminal: modo shell do Termux
+- `termux start` (ou `tx start`) entra num modo shell: o prompt vira **freedom@termux** e tudo que
+  você digita vai pro Termux. `exit` volta pra **freedom@android**.
+- A pasta atual é rastreada entre comandos, então `cd` "cola" e a sensação é de um shell de verdade.
+- Programas de tela cheia (nano, htop, vim…) avisam pra usar `tx -t`, que abre uma sessão real.
+- Limite sem root: estado de shell além da pasta (ex.: `export`, funções) não persiste entre comandos,
+  porque cada um roda num bash novo do Termux.
+
 ### Navegador Dev (novo app)
 - Navegador de inspeção (uma "aba", foco em desenvolvedor), sobre o WebView do Android.
 - **Console**: mostra os `console.log/warn/error` da página e tem um campo pra rodar JS (eval).

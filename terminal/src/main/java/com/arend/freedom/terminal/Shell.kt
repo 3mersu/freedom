@@ -43,12 +43,20 @@ class Shell(
     val home: File,
     private val host: ShellHost,
     val user: String = "freedom",
-    val hostname: String = "android",
+    private val baseHostname: String = "android",
 ) {
     var cwd: File = home
         private set
     private var previous: File = home
     val history = mutableListOf<String>()
+
+    /** When on, every typed line is sent to Termux and the prompt shows freedom@termux. */
+    private var termuxMode = false
+    /** The working directory inside Termux, tracked between commands so `cd` sticks. */
+    private var termuxCwd = "~"
+
+    /** Hostname shown in the prompt: "termux" while in Termux shell mode, else the base. */
+    val hostname: String get() = if (termuxMode) "termux" else baseHostname
 
     private val commands: Map<String, (List<String>) -> List<Line>> = mapOf(
         "help" to ::help,
@@ -88,6 +96,7 @@ class Shell(
 
     /** Short form of the current directory for the prompt (~ for home). */
     fun promptPath(): String {
+        if (termuxMode) return termuxCwd
         val p = cwd.path
         val h = home.path
         return when {
@@ -101,6 +110,7 @@ class Shell(
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return emptyList()
         history += trimmed
+        if (termuxMode) return runInTermuxMode(trimmed)
 
         // Simple output redirection: cmd > file, cmd >> file
         val redirect = Regex("""^(.*?)\s*(>>|>)\s*(\S+)$""").find(trimmed)
@@ -206,6 +216,7 @@ class Shell(
         "",
         "  tx <command>        run a command in Termux (also: termux)",
         "  tx -t <command>     run it in a Termux session (nano, htop, apt…)",
+        "  termux start        enter the Termux shell (prompt → freedom@termux; exit to leave)",
         "  termux              open Termux     termux setup   how to connect it",
         "  exit                close the terminal",
     ).map { Line(it) }
@@ -447,10 +458,49 @@ class Shell(
             return if (host.openTermux()) listOf(Line("opening Termux…")) else listOf(err("termux: could not open Termux"))
         }
         if (args == listOf("setup")) return TERMUX_SETUP.map { Line(it) }
+        if (args[0] == "start" || args[0] == "shell") return enterTermux()
         val session = args[0] == "-t"
         val words = if (session) args.drop(1) else args
         if (words.isEmpty()) return listOf(err("termux: usage: tx [-t] <command>"))
         return host.termux(termuxScript(words, cwd.path), session)
+    }
+
+    /** Enters the Termux shell mode: the prompt becomes freedom@termux until `exit`. */
+    private fun enterTermux(): List<Line> {
+        // Probe Termux once to confirm it is reachable and to learn the home directory.
+        val out = host.termux("cd \"\$HOME\" 2>/dev/null; echo $PWD_MARKER\"\$PWD\"", false)
+        val home = out.firstNotNullOfOrNull { l -> l.text.takeIf { it.startsWith(PWD_MARKER) }?.removePrefix(PWD_MARKER) }
+            ?: return out.ifEmpty { listOf(err("termux: could not reach Termux. Run 'termux setup' first.")) }
+        termuxMode = true
+        termuxCwd = home
+        return listOf(
+            Line("Entered the Termux shell. The prompt is now freedom@termux.", Line.Kind.DIR),
+            Line("Type 'exit' to return. Full-screen apps (nano, htop, vim) need 'tx -t <cmd>'.", Line.Kind.DIR),
+        )
+    }
+
+    /** Handles a line while in Termux shell mode: routes it to Termux and tracks the folder. */
+    private fun runInTermuxMode(line: String): List<Line> {
+        when (line) {
+            "exit", "logout" -> { termuxMode = false; return listOf(Line("Back to ${user}@$baseHostname.", Line.Kind.DIR)) }
+            "clear" -> { host.clear(); return emptyList() }
+        }
+        val firstWord = line.substringBefore(' ')
+        val prog = firstWord.substringAfterLast('/')
+        val noArgs = line.trim() == firstWord
+        if (prog in ALWAYS_TUI || (noArgs && prog in REPL_PROGRAMS)) return listOf(
+            err("$prog needs a real terminal."),
+            Line("Run it in a Termux session: exit, then 'tx -t $line'.", Line.Kind.DIR),
+        )
+        // Run in the tracked folder, then print the new folder so `cd` persists between commands.
+        val script = "cd ${bashQuote(termuxCwd)} 2>/dev/null; $line\n__rc=\$?; echo $PWD_MARKER\"\$PWD\"; exit \$__rc"
+        val out = host.termux(script, false).toMutableList()
+        val pwdLine = out.indexOfLast { it.text.startsWith(PWD_MARKER) }
+        if (pwdLine >= 0) {
+            termuxCwd = out[pwdLine].text.removePrefix(PWD_MARKER)
+            out.removeAt(pwdLine)
+        }
+        return out
     }
 
     companion object {
@@ -461,6 +511,17 @@ class Shell(
             }
 
         private fun bashQuote(s: String) = "'" + s.replace("'", "'\\''") + "'"
+
+        /** Marker line used to read Termux's working directory back after each command. */
+        private const val PWD_MARKER = "__FDPWD__"
+
+        /** Full-screen programs that cannot run inline (no PTY) — always need a Termux session. */
+        private val ALWAYS_TUI = setOf(
+            "nano", "vim", "vi", "nvim", "emacs", "htop", "top", "less", "more", "man", "mc", "tmux", "screen", "vis",
+        )
+
+        /** REPLs/shells that need a terminal only when started with no arguments. */
+        private val REPL_PROGRAMS = setOf("python", "python3", "node", "ruby", "irb", "bash", "sh", "zsh", "fish")
 
         val TERMUX_SETUP = listOf(
             "Connect Termux to Freedom (once):",

@@ -14,6 +14,7 @@ class ShellTest {
     private var exited = false
     private var edited: String? = null
     private var termuxRan: Pair<String, Boolean>? = null
+    private var simPwd = "/data/data/com.termux/files/home"
 
     @Before
     fun setUp() {
@@ -30,7 +31,9 @@ class ShellTest {
             override fun termuxInstalled() = true
             override fun termux(script: String, session: Boolean): List<Line> {
                 termuxRan = script to session
-                return listOf(Line("ok"))
+                val base = listOf(Line("ok"))
+                // Simulate Termux echoing its working directory back for the shell-mode marker.
+                return if (script.contains("__FDPWD__")) base + Line("__FDPWD__$simPwd") else base
             }
         })
     }
@@ -110,5 +113,52 @@ class ShellTest {
 
     @Test fun unknownCommandSuggestsTermux() {
         assertEquals(listOf("python: command not found. Type 'help'.", "Run it in Termux with: tx python -V"), out("python -V"))
+    }
+
+    @Test fun termuxStartEntersShellMode() {
+        val r = out("termux start")
+        assertTrue(r.any { it.contains("freedom@termux") })
+        assertEquals("termux", shell.hostname)
+        assertEquals(simPwd, shell.promptPath())
+    }
+
+    @Test fun txStartAlsoEnters() {
+        out("tx start")
+        assertEquals("termux", shell.hostname)
+    }
+
+    @Test fun termuxModeRoutesCommandsAndTracksCwd() {
+        out("termux start")
+        simPwd = "/data/data/com.termux/files/home/proj"
+        val r = out("ls -la")
+        assertEquals(listOf("ok"), r) // the pwd marker line is stripped from the output
+        assertEquals("/data/data/com.termux/files/home/proj", shell.promptPath())
+        // Routed to Termux in the folder it was in before this command, non-interactive.
+        assertTrue(termuxRan!!.first.startsWith("cd '/data/data/com.termux/files/home' "))
+        assertFalse(termuxRan!!.second)
+    }
+
+    @Test fun termuxModeExitReturnsToAndroid() {
+        out("termux start")
+        val r = out("exit")
+        assertTrue(r.any { it.contains("freedom@android") })
+        assertEquals("android", shell.hostname)
+        assertFalse(exited) // exit leaves the mode, it does not close the terminal
+    }
+
+    @Test fun termuxModeBlocksInteractivePrograms() {
+        out("termux start")
+        termuxRan = null
+        val r = out("nano file.txt")
+        assertTrue(r.first().contains("needs a real terminal"))
+        assertEquals(null, termuxRan) // not routed to Termux
+    }
+
+    @Test fun termuxModeAllowsScriptsButBlocksBarePython() {
+        out("termux start")
+        assertTrue(out("python").first().contains("needs a real terminal"))
+        termuxRan = null
+        assertEquals(listOf("ok"), out("python script.py"))
+        assertTrue(termuxRan!!.first.contains("python script.py"))
     }
 }
