@@ -267,6 +267,7 @@ fun AppOptionsDialog(
     desktop: Desktop,
     capacity: Int,
     onChange: (Desktop) -> Unit,
+    onEditWebApp: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val c = LocalFreedomColors.current
@@ -282,6 +283,7 @@ fun AppOptionsDialog(
                 MenuLine(stringResource(if (pinned) R.string.unpin_taskbar else R.string.pin_taskbar)) {
                     onChange(if (pinned) desktop.unpin(app.key) else desktop.pin(app.key)); onDismiss()
                 }
+                onEditWebApp?.let { edit -> MenuLine(stringResource(R.string.webapp_edit)) { onDismiss(); edit() } }
             }
         },
         confirmButton = {},

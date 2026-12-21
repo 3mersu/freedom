@@ -6,6 +6,7 @@
 - A barra mostra apenas os apps que você escolheu: segure um app e toque em **Adicionar à barra de tarefas**.
 - Os apps abertos não aparecem mais por padrão; dá pra religar em Configurações.
 - Segurar um favorito na própria barra abre a opção de remover.
+- Segurar um web app na gaveta mostra as opções de favorito e, no mesmo menu, **Editar web app**.
 - Cada web app pode ser favorito (ou atalho na área de trabalho) separadamente.
 
 ### Web apps na gaveta de apps

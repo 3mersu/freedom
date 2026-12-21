@@ -45,8 +45,8 @@ class DesktopTest {
     }
 
     @Test fun webAppsArePinnedSeparately() {
-        val wiki = "tool.webapp|https://www.wikipedia.org"
-        val git = "tool.webapp|https://github.com/3mersu/freedom"
+        val wiki = "tool.webapp|wikipedia"
+        val git = "tool.webapp|freedom"
         val d = Desktop().pin("tool.webapp").pin(wiki).pin(git).unpin(git)
         assertEquals(listOf("tool.webapp", wiki), Desktop.parse(d.toJson())?.pinned)
         assertEquals(listOf("tool.webapp"), d.prune(setOf("tool.webapp", git)).pinned)

@@ -158,7 +158,6 @@ fun HomeScreen(
                     onExit = onExit,
                     onAddApps = onAddApps,
                     onAddWebApp = { onMenuOpenChange(false); onAddWebApp() },
-                    onEditWebApp = { onMenuOpenChange(false); onEditWebApp(it) },
                     onAppOptions = { optionsFor = it },
                     onWidgets = { onMenuOpenChange(false); widgetsOpen = true },
                     onTarget = { target ->
@@ -185,7 +184,11 @@ fun HomeScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
         )
         optionsFor?.let { app ->
-            AppOptionsDialog(app, desktop, capacity, onDesktopChange, onDismiss = { optionsFor = null })
+            AppOptionsDialog(
+                app, desktop, capacity, onDesktopChange,
+                onEditWebApp = { onMenuOpenChange(false); onEditWebApp(app) }.takeIf { app.category == FreedomCategory.WEBAPPS },
+                onDismiss = { optionsFor = null },
+            )
         }
         if (widgetsOpen) WidgetsDialog(desktop, onDesktopChange, onDismiss = { widgetsOpen = false })
     }
@@ -350,7 +353,6 @@ private fun AppMenu(
     onWidgets: () -> Unit = {},
     onTarget: (SearchTarget) -> Unit = {},
     onAddWebApp: () -> Unit = {},
-    onEditWebApp: (FreedomApp) -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     var query by remember { mutableStateOf("") }
@@ -431,14 +433,10 @@ private fun AppMenu(
                 // Web apps all share the WebApp tool's package/activity, so key by position
                 // within the category too — otherwise the LazyColumn gets duplicate keys and crashes.
                 itemsIndexed(list, key = { i, app -> "${cat?.id}/$i/${app.packageName}" }) { _, app ->
-                    val webApp = app.category == FreedomCategory.WEBAPPS
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .combinedClickable(
-                                onClick = { onLaunch(app) },
-                                onLongClick = { if (webApp) onEditWebApp(app) else onAppOptions(app) },
-                            )
+                            .combinedClickable(onClick = { onLaunch(app) }, onLongClick = { onAppOptions(app) })
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
