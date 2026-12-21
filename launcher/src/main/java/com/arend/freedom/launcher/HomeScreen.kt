@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -395,7 +396,9 @@ private fun AppMenu(
                         modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 4.dp),
                     )
                 }
-                items(list, key = { "${it.packageName}/${it.activityName}" }) { app ->
+                // Web apps all share the WebApp tool's package/activity, so key by position
+                // within the category too — otherwise the LazyColumn gets duplicate keys and crashes.
+                itemsIndexed(list, key = { i, app -> "${cat?.id}/$i/${app.packageName}" }) { _, app ->
                     Row(
                         Modifier
                             .fillMaxWidth()
