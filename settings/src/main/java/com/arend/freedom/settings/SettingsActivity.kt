@@ -204,6 +204,7 @@ class SettingsActivity : ComponentActivity() {
             item {
                 Entry(stringResource(R.string.updates), stringResource(R.string.updates_summary)) {
                     val updater = Intent().setClassName(UPDATER_PKG, "$UPDATER_PKG.UpdaterActivity")
+                        .putExtra(FreedomContract.EXTRA_STORE_MY_APPS, true)
                     val installer = Intent().setClassName(INSTALLER_PKG, "$INSTALLER_PKG.InstallerActivity")
                         .putExtra("com.arend.freedom.installer.UPDATES", true)
                     runCatching { startActivity(updater) }

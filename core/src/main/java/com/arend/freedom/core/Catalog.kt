@@ -19,6 +19,8 @@ data class CatalogApp(
     val essential: Boolean = false,
     /** Name of the community catalog it came from; null for official Freedom apps. */
     val source: String? = null,
+    /** Optional https link to a square PNG, shown by the store before the app is installed. */
+    val iconUrl: String? = null,
 ) {
     val isCommunity: Boolean get() = source != null
 
@@ -96,6 +98,7 @@ object Catalog {
                 apkUrl = a.getString("apk"),
                 version = a.optLong("version", 0),
                 essential = a.optBoolean("essential", false),
+                iconUrl = a.optString("icon").takeIf { it.startsWith("https://") },
             )
         }
     }

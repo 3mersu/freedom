@@ -19,6 +19,23 @@ class CatalogTest {
     }
 
     @Test
+    fun everyOfficialAppHasAnIcon() {
+        for (app in Catalog.parse(File("../repo/index.json").readText())) {
+            val file = app.iconUrl.orEmpty().substringAfter("/main/repo/", "")
+            assertTrue("${app.id}: missing repo/$file", file.isNotEmpty() && File("../repo/$file").isFile)
+        }
+    }
+
+    @Test
+    fun onlyHttpsIconsAreKept() {
+        fun icon(url: String) =
+            Catalog.parse("""{"apps":[{"id":"x","package":"p","apk":"https://a/b.apk","icon":"$url"}]}""").single().iconUrl
+        assertEquals("https://a/i.png", icon("https://a/i.png"))
+        assertEquals(null, icon("http://a/i.png"))
+        assertEquals(null, icon("file:///sdcard/i.png"))
+    }
+
+    @Test
     fun namesFallBackToEnglish() {
         val app = Catalog.parse(
             """{"apps":[{"id":"x","package":"p","name":{"en":"Tool"},"apk":"https://a/b.apk"}]}""",

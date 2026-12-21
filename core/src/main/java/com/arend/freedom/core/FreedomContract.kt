@@ -37,6 +37,8 @@ object FreedomContract {
 
     /** Deep links used by the launcher's universal search. */
     const val EXTRA_SETTINGS_SCREEN = "com.arend.freedom.settings.SCREEN"
+    /** Boolean: open the store at its "My apps" tab (updates and uninstall). */
+    const val EXTRA_STORE_MY_APPS = "com.arend.freedom.updater.MY_APPS"
     const val EXTRA_TERMINAL_COMMAND = "com.arend.freedom.terminal.COMMAND"
     const val EXTRA_FILES_PATH = "com.arend.freedom.files.PATH"
     const val EXTRA_EDITOR_PATH = "com.arend.freedom.editor.PATH"
