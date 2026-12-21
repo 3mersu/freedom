@@ -16,4 +16,7 @@
     <string name="close">Fechar</string>
     <string name="invalid_url">Endereço inválido</string>
     <string name="add_current">Salvar esta página</string>
+    <string name="icon">Ícone</string>
+    <string name="choose_icon">Escolher ícone</string>
+    <string name="remove_icon">Remover</string>
 </resources>

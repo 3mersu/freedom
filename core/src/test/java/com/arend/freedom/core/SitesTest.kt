@@ -1,4 +1,4 @@
-package com.arend.freedom.tools.webapp
+package com.arend.freedom.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,6 +17,12 @@ class SitesTest {
     @Test fun roundTrip() {
         val sites = listOf(Site("A", "https://a.com"), Site("B", "https://b.org/x"))
         assertEquals(sites, Sites.parse(Sites.serialize(sites)))
+    }
+
+    @Test fun iconRoundTrips() {
+        val sites = listOf(Site("A", "https://a.com", "/sdcard/Freedom/icons/a.png"))
+        val back = Sites.parse(Sites.serialize(sites))
+        assertEquals("/sdcard/Freedom/icons/a.png", back.single().icon)
     }
 
     @Test fun badJsonFallsBackAndBadEntriesAreDropped() {

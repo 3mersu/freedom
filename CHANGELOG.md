@@ -2,6 +2,12 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Web apps na gaveta de apps
+- Cada site salvo no WebApp vira um item próprio na gaveta, numa nova categoria **Web apps**
+  posicionada entre **Sistema** e **Outros**. Tocar abre o site direto no WebApp.
+- Dá pra escolher um **ícone personalizado** por web app (ao adicionar/editar no WebApp); o ícone
+  aparece tanto na lista do WebApp quanto na gaveta. Sem ícone, mostra a inicial do nome.
+
 ### Terminal: modo shell do Termux
 - `termux start` (ou `tx start`) entra num modo shell: o prompt vira **freedom@termux** e tudo que
   você digita vai pro Termux. `exit` volta pra **freedom@android**.

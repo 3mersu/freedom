@@ -17,12 +17,15 @@ data class FreedomApp(
     /** True for regular Android apps the user added to the menu. */
     val isExtra: Boolean = false,
     private val action: String = FreedomContract.ACTION_APP,
+    /** Extra string values passed to the launched activity (used by web-app entries). */
+    private val launchExtras: Map<String, String> = emptyMap(),
 ) {
     val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
 
     fun launchIntent(): Intent = Intent(action)
         .apply { if (action == Intent.ACTION_MAIN) addCategory(Intent.CATEGORY_LAUNCHER) }
         .setComponent(ComponentName(packageName, activityName))
+        .apply { launchExtras.forEach { (k, v) -> putExtra(k, v) } }
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 }
 
@@ -63,7 +66,40 @@ object FreedomApps {
             }
             .distinctBy { it.packageName }
 
-        return (contract + others).sortedBy { it.label.lowercase() }
+        val webApps = contract.firstOrNull { it.packageName == FreedomContract.PKG_WEBAPP }
+            ?.let { webApps(context, it) }
+            .orEmpty()
+
+        return (contract + others + webApps).sortedBy { it.label.lowercase() }
+    }
+
+    /**
+     * The user's saved web apps (Freedom/config/webapps.json), each as its own menu entry that
+     * opens the WebApp tool straight at that address. Shown under the "Web apps" category.
+     */
+    private fun webApps(context: Context, manager: FreedomApp): List<FreedomApp> {
+        val sites = Sites.parse(FreedomStorage.readConfig(Sites.CONFIG_KEY))
+        return sites.map { site ->
+            FreedomApp(
+                label = site.name,
+                packageName = manager.packageName,
+                activityName = manager.activityName,
+                category = FreedomCategory.WEBAPPS,
+                icon = siteIcon(context, site) ?: manager.icon,
+                action = FreedomContract.ACTION_APP,
+                launchExtras = mapOf(FreedomContract.EXTRA_WEBAPP_URL to site.url),
+            )
+        }
+    }
+
+    private fun siteIcon(context: Context, site: Site): Drawable? {
+        val path = site.icon?.takeIf { it.isNotBlank() } ?: return null
+        return runCatching {
+            val f = java.io.File(path)
+            if (!f.isFile) return null
+            val bmp = android.graphics.BitmapFactory.decodeFile(path) ?: return null
+            android.graphics.drawable.BitmapDrawable(context.resources, bmp)
+        }.getOrNull()
     }
 
     /** Every app with an icon in Android's normal launcher, for the "Add apps" picker. */

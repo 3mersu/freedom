@@ -7,7 +7,11 @@ import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -33,10 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.arend.freedom.core.FreedomContract
 import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.Site
+import com.arend.freedom.core.Sites
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.theme.TerminalFont
 import com.arend.freedom.core.ui.FreedomActivity
@@ -60,6 +69,7 @@ class MainActivity : FreedomActivity() {
         super.onCreate(savedInstanceState)
         sites = load()
         openUrl = savedInstanceState?.getString("url")
+            ?: intent?.getStringExtra(FreedomContract.EXTRA_WEBAPP_URL)
         setFreedomContent { if (openUrl != null) Browser() else SiteList() }
     }
 
@@ -106,11 +116,7 @@ class MainActivity : FreedomActivity() {
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        site.name.take(1).uppercase(),
-                        color = c.background, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.background(c.accent).padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
+                    SiteAvatar(site)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(site.name, color = c.text, fontSize = 16.sp)
@@ -123,13 +129,37 @@ class MainActivity : FreedomActivity() {
         EditDialog()
     }
 
+    /** Avatar for a saved site: the custom icon when set, otherwise the first letter. */
+    @Composable
+    private fun SiteAvatar(site: Site) {
+        val c = LocalFreedomColors.current
+        val bitmap = remember(site.icon) {
+            site.icon?.let { p -> runCatching { android.graphics.BitmapFactory.decodeFile(p)?.asImageBitmap() }.getOrNull() }
+        }
+        if (bitmap != null) {
+            Image(bitmap, contentDescription = null, modifier = Modifier.size(40.dp).background(c.surface))
+        } else {
+            Text(
+                site.name.take(1).uppercase(),
+                color = c.background, fontWeight = FontWeight.Bold,
+                modifier = Modifier.background(c.accent).padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+    }
+
     @Composable
     private fun EditDialog() {
         val c = LocalFreedomColors.current
         val (index, site) = editing ?: return
         var name by remember(editing) { mutableStateOf(site.name) }
         var url by remember(editing) { mutableStateOf(site.url) }
+        var icon by remember(editing) { mutableStateOf(site.icon) }
         var error by remember(editing) { mutableStateOf(false) }
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri != null) {
+                FreedomStorage.saveIcon(this, uri, name.ifBlank { "web" })?.let { icon = it }
+            }
+        }
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text(stringResource(if (index < 0) R.string.add else R.string.edit)) },
@@ -141,13 +171,29 @@ class MainActivity : FreedomActivity() {
                     ToolLabel(stringResource(R.string.url))
                     ToolField(url, { url = it; error = false }, "example.com")
                     if (error) Text(stringResource(R.string.invalid_url), color = c.accent, fontSize = 12.sp)
+                    Spacer(Modifier.padding(4.dp))
+                    ToolLabel(stringResource(R.string.icon))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SiteAvatar(Site(name.ifBlank { "?" }, url.ifBlank { "https://x" }, icon))
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            stringResource(R.string.choose_icon),
+                            color = c.accent, fontSize = 14.sp,
+                            modifier = Modifier.clickable { picker.launch("image/*") }.padding(6.dp),
+                        )
+                        if (icon != null) Text(
+                            stringResource(R.string.remove_icon),
+                            color = c.textDim, fontSize = 14.sp,
+                            modifier = Modifier.clickable { icon = null }.padding(6.dp),
+                        )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val u = Sites.normalizeUrl(url)
                     if (u == null) { error = true; return@TextButton }
-                    val s = Site(name.trim().ifEmpty { Sites.hostOf(u) }, u)
+                    val s = Site(name.trim().ifEmpty { Sites.hostOf(u) }, u, icon)
                     store(if (index < 0) sites + s else sites.toMutableList().also { it[index] = s })
                     editing = null
                 }) { Text(stringResource(R.string.save), color = c.accent) }

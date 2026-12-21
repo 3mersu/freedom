@@ -33,6 +33,7 @@ object FreedomContract {
     const val PKG_FILES = "com.arend.freedom.tools.files"
     const val PKG_EDITOR = "com.arend.freedom.tools.editor"
     const val PKG_FIND = "com.arend.freedom.tools.find"
+    const val PKG_WEBAPP = "com.arend.freedom.tools.webapp"
 
     /** Deep links used by the launcher's universal search. */
     const val EXTRA_SETTINGS_SCREEN = "com.arend.freedom.settings.SCREEN"
@@ -40,6 +41,7 @@ object FreedomContract {
     const val EXTRA_FILES_PATH = "com.arend.freedom.files.PATH"
     const val EXTRA_EDITOR_PATH = "com.arend.freedom.editor.PATH"
     const val EXTRA_FIND_PATH = "com.arend.freedom.find.PATH"
+    const val EXTRA_WEBAPP_URL = "com.arend.freedom.webapp.URL"
 }
 
 /** Menu categories, inspired by the classic pentest-distro menu layout. */
@@ -51,6 +53,9 @@ enum class FreedomCategory(val id: String) {
     NETWORK("network"),
     UTILITIES("utilities"),
     SYSTEM("system"),
+
+    /** The user's saved web apps, each opening in the WebApp tool. */
+    WEBAPPS("webapps"),
     OTHER("other"),
 
     /** Regular Android apps the user added to the menu (Termux, browser…). */
@@ -71,6 +76,7 @@ fun FreedomCategory.labelRes(): Int = when (this) {
     FreedomCategory.NETWORK -> R.string.cat_network
     FreedomCategory.UTILITIES -> R.string.cat_utilities
     FreedomCategory.SYSTEM -> R.string.cat_system
+    FreedomCategory.WEBAPPS -> R.string.cat_webapps
     FreedomCategory.OTHER -> R.string.cat_other
     FreedomCategory.ANDROID -> R.string.cat_android
 }

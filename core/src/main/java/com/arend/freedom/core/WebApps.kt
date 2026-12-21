@@ -1,9 +1,13 @@
-package com.arend.freedom.tools.webapp
+package com.arend.freedom.core
 
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Site(val name: String, val url: String)
+/**
+ * A saved web app: a name, an address, and an optional custom icon (a file path in the
+ * shared Freedom folder). Lives in core so both the WebApp tool and the launcher can use it.
+ */
+data class Site(val name: String, val url: String, val icon: String? = null)
 
 /** Saved sites as JSON (stored in Freedom/config/webapps.json so users can edit or share it). */
 object Sites {
@@ -21,13 +25,19 @@ object Sites {
             (0 until arr.length()).mapNotNull { i ->
                 val o = arr.getJSONObject(i)
                 val url = normalizeUrl(o.optString("url")) ?: return@mapNotNull null
-                Site(o.optString("name").ifBlank { hostOf(url) }, url)
+                val icon = o.optString("icon").takeIf { it.isNotBlank() }
+                Site(o.optString("name").ifBlank { hostOf(url) }, url, icon)
             }
         }.getOrDefault(defaults)
     }
 
     fun serialize(sites: List<Site>): String =
-        JSONArray(sites.map { JSONObject().put("name", it.name).put("url", it.url) }).toString(2)
+        JSONArray(
+            sites.map { s ->
+                JSONObject().put("name", s.name).put("url", s.url)
+                    .apply { s.icon?.let { put("icon", it) } }
+            },
+        ).toString(2)
 
     /**
      * Turns what the user typed into a URL: adds https:// when there is no scheme.

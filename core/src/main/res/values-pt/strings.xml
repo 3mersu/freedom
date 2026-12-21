@@ -10,6 +10,7 @@
     <string name="cat_network">Rede</string>
     <string name="cat_utilities">Utilitários</string>
     <string name="cat_system">Sistema</string>
+    <string name="cat_webapps">Web apps</string>
     <string name="cat_other">Outros</string>
     <string name="cat_android">Apps Android</string>
 </resources>
