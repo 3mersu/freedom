@@ -31,7 +31,7 @@ object FreedomStorage {
     val themes: File get() = File(root, "themes")
     val wallpapers: File get() = File(root, "wallpapers")
     val config: File get() = File(root, "config")
-    val icons: File get() = File(root, "icons")
+    val webapps: File get() = File(root, "webapps")
 
     /** Set once per process by [FreedomInit]. */
     internal var appContext: Context? = null
@@ -73,24 +73,8 @@ object FreedomStorage {
     /** Creates the folder layout if we have access. Safe to call often. */
     fun ensureLayout(): Boolean {
         if (!hasAccess()) return false
-        return runCatching { listOf(root, home, themes, wallpapers, config, icons).all { it.isDirectory || it.mkdirs() } }
+        return runCatching { listOf(root, home, themes, wallpapers, config, webapps).all { it.isDirectory || it.mkdirs() } }
             .getOrDefault(false)
-    }
-
-    /**
-     * Copies an image the user picked (a content Uri) into Freedom/icons and returns its path,
-     * or null when there is no storage access or the copy failed. Used for web-app icons.
-     */
-    fun saveIcon(context: Context, uri: Uri, baseName: String): String? {
-        if (!ensureLayout()) return null
-        val safe = baseName.filter { it.isLetterOrDigit() }.take(24).ifEmpty { "icon" }
-        val dest = File(icons, "$safe-${System.currentTimeMillis()}.png")
-        return runCatching {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                dest.outputStream().use { input.copyTo(it) }
-            } ?: return null
-            dest.absolutePath
-        }.getOrNull()
     }
 
     /**

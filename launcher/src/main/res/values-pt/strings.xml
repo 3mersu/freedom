@@ -48,4 +48,16 @@
     <string name="search_settings">Configurações do Freedom</string>
     <string name="search_missing_app">Esse app do Freedom não está instalado.</string>
     <string name="search_backup">Backup e restauração</string>
+    <string name="webapp_add">Novo web app</string>
+    <string name="webapp_edit">Editar web app</string>
+    <string name="webapp_name">Nome</string>
+    <string name="webapp_url">Endereço</string>
+    <string name="webapp_icon">Ícone</string>
+    <string name="webapp_choose_icon">Escolher ícone</string>
+    <string name="webapp_remove_icon">Remover ícone</string>
+    <string name="webapp_invalid">Endereço inválido</string>
+    <string name="webapp_needs_storage">Web apps precisam de acesso ao armazenamento. Permita e tente de novo.</string>
+    <string name="webapp_delete">Apagar</string>
+    <string name="webapp_save">Salvar</string>
+    <string name="webapp_cancel">Cancelar</string>
 </resources>

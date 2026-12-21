@@ -34,6 +34,7 @@ object FreedomContract {
     const val PKG_EDITOR = "com.arend.freedom.tools.editor"
     const val PKG_FIND = "com.arend.freedom.tools.find"
     const val PKG_WEBAPP = "com.arend.freedom.tools.webapp"
+    const val ACT_WEBAPP = "com.arend.freedom.tools.webapp.MainActivity"
 
     /** Deep links used by the launcher's universal search. */
     const val EXTRA_SETTINGS_SCREEN = "com.arend.freedom.settings.SCREEN"

@@ -11,22 +11,16 @@
         android:theme="@style/Theme.Freedom"
         android:supportsRtl="true">
 
+        <!--
+            The WebApp browser is not a menu entry of its own: web apps are created from the
+            launcher's "Web apps +" and each opens this activity by component with the URL.
+            It stays exported so the launcher can start it; no LAUNCHER/APP filter, so it is
+            not listed as an app.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="com.arend.freedom.action.APP" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.arend.freedom.CATEGORY"
-                android:value="web" />
-        </activity>
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>
