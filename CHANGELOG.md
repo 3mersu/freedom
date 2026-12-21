@@ -55,8 +55,14 @@
 - Três perfis de instalação: Mínimo (launcher, configurações e Atualizador), Completo (todos os apps
   oficiais) e Personalizado (você escolhe cada app). Um app obrigatório que não está instalado continua
   marcado em qualquer perfil.
-- Na última tela, botão opcional "Remover o instalador": o Atualizador assume as atualizações, então o
-  instalador pode ser desinstalado para economizar espaço.
+- Nova tela **Sistema instalado com sucesso!**, que também aparece ao abrir o Instalador com o Freedom
+  já instalado:
+  - **Desinstalar instalador**: o Atualizador assume as atualizações. O botão antigo não abria a tela do
+    Android por falta de uma permissão; corrigido.
+  - **Desinstalar sistema**: remove todos os apps do Freedom, um por um, e avisa se há senhas no Cofre.
+    A pasta Freedom fica no aparelho.
+  - **Reinstalar sistema (restaurar padrão)**: salva um backup, limpa as configurações e instala de novo
+    os seus apps. O backup pode ser restaurado em Configurações > Backup e restauração.
 
 ## 0.3.0
 

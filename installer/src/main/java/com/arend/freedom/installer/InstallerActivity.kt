@@ -2,6 +2,7 @@ package com.arend.freedom.installer
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
@@ -13,6 +14,7 @@ import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,6 +83,9 @@ private enum class Step { WELCOME, LICENSE, PERMISSIONS, APPS, THEME, INSTALL, D
 
 private enum class Status { WAITING, DOWNLOADING, CONFIRM, DONE, FAILED }
 
+/** Confirmation dialogs of the last screen. */
+private enum class Confirm { UNINSTALL, RESET }
+
 /** Install profiles the user picks on the apps step. */
 private enum class Profile { MINIMAL, COMPLETE, CUSTOM }
 
@@ -103,6 +108,21 @@ class InstallerActivity : ComponentActivity() {
     private var theme by mutableStateOf(FreedomThemes.Eagle)
     private var installing by mutableStateOf(false)
 
+    // Last screen: manage the installed system.
+    private var systemApps by mutableStateOf<List<String>>(emptyList())
+    private var confirm by mutableStateOf<Confirm?>(null)
+    private var preparingReset by mutableStateOf(false)
+    private var resetting = false
+    private var manageError by mutableStateOf<String?>(null)
+
+    /** Package being removed by "Uninstall system"; null when that is not running. */
+    private var uninstallTarget: String? = null
+    private val uninstaller = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        refreshSystemApps()
+        // A package that is still there means the user cancelled: stop instead of asking for the next one.
+        if (uninstallTarget != null && uninstallTarget !in systemApps) uninstallNext() else uninstallTarget = null
+    }
+
     // ---- language: kept in the installer's own preferences until the Freedom folder exists ----
 
     override fun attachBaseContext(newBase: Context) {
@@ -123,12 +143,19 @@ class InstallerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterImmersive()
+        refreshSystemApps()
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_UPDATES, false)) {
             // Opened from Settings > Check for updates: the license was accepted at install time.
             licenseAccepted = true
             step = Step.PERMISSIONS
+        } else if (savedInstanceState == null && systemInstalled) {
+            // Freedom is already here: open on the screen that manages it.
+            licenseAccepted = true
+            theme = FreedomThemes.active()
+            step = Step.DONE
         }
         savedInstanceState?.let {
+            uninstallTarget = it.getString("uninstalling")
             step = Step.valueOf(it.getString("step", Step.WELCOME.name))
             licenseAccepted = it.getBoolean("license")
             theme = FreedomThemes.load(it.getString("theme", FreedomThemes.Eagle.name))
@@ -143,7 +170,9 @@ class InstallerActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString("step", (if (step == Step.INSTALL) Step.THEME else step).name)
+        val saved = if (step != Step.INSTALL) step else if (resetting) Step.DONE else Step.THEME
+        outState.putString("step", saved.name)
+        outState.putString("uninstalling", uninstallTarget)
         outState.putBoolean("license", licenseAccepted)
         outState.putString("theme", theme.name)
     }
@@ -153,6 +182,19 @@ class InstallerActivity : ComponentActivity() {
         enterImmersive()
         hasStorage = FreedomStorage.hasAccess()
         canInstall = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
+        refreshSystemApps()
+    }
+
+    private val systemInstalled get() = FreedomContract.PKG_LAUNCHER in systemApps
+
+    /** Installed official apps (same prefix and same signing key), without this installer; launcher last. */
+    private fun refreshSystemApps() {
+        systemApps = packageManager.getInstalledPackages(0).map { it.packageName }
+            .filter {
+                it.startsWith(FreedomContract.OFFICIAL_PREFIX) && it != packageName &&
+                    packageManager.checkSignatures(packageName, it) == PackageManager.SIGNATURE_MATCH
+            }
+            .sortedWith(compareBy({ it == FreedomContract.PKG_LAUNCHER }, { it }))
     }
 
     /** Installed versionCode, or -1 when the app is not installed. */
@@ -319,7 +361,7 @@ class InstallerActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun ColumnScope.PermissionsStep() {
+    private fun PermissionsStep() {
         PermissionRow(
             stringResource(R.string.perm_storage),
             stringResource(R.string.perm_storage_text),
@@ -519,7 +561,7 @@ class InstallerActivity : ComponentActivity() {
         )
     }
 
-    private suspend fun loadCatalog() {
+    private suspend fun loadCatalog(withSizes: Boolean = true) {
         catalogError = false
         val fetched = withContext(Dispatchers.IO) {
             runCatching { Catalog.fetchAll(Catalog.parseUrls(FreedomStorage.readConfig(Catalog.CATALOGS_KEY))) }
@@ -538,7 +580,7 @@ class InstallerActivity : ComponentActivity() {
             selected.putIfAbsent(app.id, if (app.isCommunity) state == Catalog.State.UPDATE else state != Catalog.State.CURRENT)
         }
         catalog = apps
-        apps.forEach { app ->
+        if (withSizes) apps.forEach { app ->
             sizes[app.id] = withContext(Dispatchers.IO) { Catalog.sizeOf(app.apkUrl) }
         }
     }
@@ -610,8 +652,9 @@ class InstallerActivity : ComponentActivity() {
         step = Step.INSTALL
         installing = true
         val apps = catalog.orEmpty().filter { selected[it.id] == true && status[it.id] != Status.DONE }
-            // Install the launcher last, so the home-screen prompt comes after everything else.
-            .sortedBy { it.packageName == FreedomContract.PKG_LAUNCHER }
+            // Install the launcher last, so the home-screen prompt comes after everything else. On a
+            // reset it goes first: a launcher left running would save its old desktop again.
+            .sortedBy { (it.packageName == FreedomContract.PKG_LAUNCHER) != resetting }
         val scope = kotlinx.coroutines.MainScope()
         scope.launch {
             for (app in apps) {
@@ -637,29 +680,140 @@ class InstallerActivity : ComponentActivity() {
                 status[app.id] = if (result is PackageInstall.Result.Success) Status.DONE else Status.FAILED
             }
             installing = false
-            if (status.values.all { it == Status.DONE }) step = Step.DONE
+            refreshSystemApps()
+            if (status.values.all { it == Status.DONE }) { resetting = false; step = Step.DONE }
         }
     }
 
     @Composable
     private fun ColumnScope.DoneStep() {
-        Title(stringResource(R.string.done_title))
-        Body(stringResource(R.string.done_text))
-        Spacer(Modifier.height(8.dp))
-        NavButton(stringResource(R.string.set_home), enabled = true, primary = true) {
-            open(Intent(Settings.ACTION_HOME_SETTINGS))
-        }
-        NavButton(stringResource(R.string.open_freedom), enabled = true, primary = false) {
-            packageManager.getLaunchIntentForPackage(FreedomContract.PKG_LAUNCHER)?.let { open(it) }
-            finish()
-        }
-        Spacer(Modifier.height(16.dp))
-        Body(stringResource(R.string.remove_installer_hint))
-        Spacer(Modifier.height(4.dp))
-        NavButton(stringResource(R.string.remove_installer), enabled = true, primary = false) {
-            runCatching {
-                startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName")))
+        if (!systemInstalled) {
+            Title(stringResource(R.string.removed_title))
+            Body(stringResource(R.string.removed_text))
+            if (systemApps.isNotEmpty()) {
+                Body(stringResource(R.string.apps_left, systemApps.size))
+                WideButton(stringResource(R.string.uninstall_system)) { confirm = Confirm.UNINSTALL }
             }
+            WideButton(stringResource(R.string.install_again), primary = true) { startOver() }
+            WideButton(stringResource(R.string.remove_installer)) { removeInstaller() }
+        } else {
+            val ready = !preparingReset
+            Title("✓ " + stringResource(R.string.done_title))
+            Body(stringResource(R.string.done_text))
+            WideButton(stringResource(R.string.open_freedom), primary = true, enabled = ready) {
+                packageManager.getLaunchIntentForPackage(FreedomContract.PKG_LAUNCHER)?.let { open(it) }
+                finish()
+            }
+            WideButton(stringResource(R.string.set_home), enabled = ready) { open(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            WideButton(stringResource(R.string.add_apps), enabled = ready) { startOver() }
+
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.manage_system), color = theme.accent, fontWeight = FontWeight.Bold)
+            WideButton(stringResource(R.string.remove_installer), stringResource(R.string.remove_installer_hint), enabled = ready) {
+                removeInstaller()
+            }
+            WideButton(stringResource(R.string.uninstall_system), stringResource(R.string.uninstall_system_hint), enabled = ready) {
+                confirm = Confirm.UNINSTALL
+            }
+            WideButton(stringResource(R.string.reset_system), stringResource(R.string.reset_system_hint), enabled = ready) {
+                confirm = Confirm.RESET
+            }
+            if (preparingReset) Body(stringResource(R.string.reset_preparing))
+            manageError?.let { Text(it, color = Color(0xFFFF5A5A), fontSize = 14.sp) }
+        }
+        confirm?.let { ConfirmDialog(it) }
+    }
+
+    @Composable
+    private fun ConfirmDialog(what: Confirm) {
+        val c = theme
+        val reset = what == Confirm.RESET
+        val allowed = !reset || (hasStorage && canInstall)
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(if (reset) R.string.reset_system else R.string.uninstall_system)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (reset) {
+                        Body(stringResource(R.string.reset_confirm))
+                        if (!allowed) PermissionsStep()
+                    } else {
+                        Body(stringResource(R.string.uninstall_confirm, systemApps.size))
+                        if (PKG_VAULT in systemApps) {
+                            Text(stringResource(R.string.uninstall_vault_warning), color = Color(0xFFFF5A5A), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = allowed, onClick = { confirm = null; if (reset) resetSystem() else uninstallNext() }) {
+                    Text(
+                        stringResource(if (reset) R.string.reset_action else R.string.uninstall_action),
+                        color = if (allowed) c.accent else c.textDim,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.cancel), color = c.textDim) }
+            },
+            containerColor = c.surface,
+            titleContentColor = c.accent,
+        )
+    }
+
+    /** Back to the app list, for a new install or to add and update apps. */
+    private fun startOver() {
+        status.clear()
+        selected.clear()
+        catalog = null
+        manageError = null
+        step = Step.PERMISSIONS
+    }
+
+    private fun removeInstaller() {
+        open(Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName")))
+    }
+
+    /** Asks Android to remove the next system app; the result callback continues with the following one. */
+    private fun uninstallNext() {
+        val pkg = systemApps.firstOrNull()
+        uninstallTarget = pkg ?: return
+        @Suppress("DEPRECATION") // The only uninstall screen that reports back on every supported Android.
+        val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:$pkg"))
+            .putExtra(Intent.EXTRA_RETURN_RESULT, true)
+        runCatching { uninstaller.launch(intent) }.onFailure { uninstallTarget = null }
+    }
+
+    /** Backs up and clears the settings, then installs the current apps again. */
+    private fun resetSystem() {
+        if (preparingReset || installing) return
+        preparingReset = true
+        manageError = null
+        kotlinx.coroutines.MainScope().launch {
+            // The catalog comes first: without internet nothing is cleared.
+            loadCatalog(withSizes = false)
+            val apps = catalog.takeIf { !catalogError }
+            if (apps == null) {
+                manageError = getString(R.string.catalog_error)
+                preparingReset = false
+                return@launch
+            }
+            val cleared = withContext(Dispatchers.IO) { runCatching { SystemReset.restoreDefaults(FreedomStorage.root) } }
+            preparingReset = false
+            cleared.onFailure {
+                manageError = getString(R.string.reset_failed, it.message ?: it.javaClass.simpleName)
+                return@launch
+            }
+            FreedomLocale.set(language)
+            theme = FreedomThemes.Eagle
+            status.clear()
+            apps.forEach {
+                // Never this installer: replacing it would stop the work halfway.
+                selected[it.id] = !it.isCommunity && it.packageName != packageName &&
+                    (it.required || it.essential || it.packageName in systemApps)
+            }
+            resetting = true
+            startInstall()
         }
     }
 
@@ -671,6 +825,29 @@ class InstallerActivity : ComponentActivity() {
 
     @Composable
     private fun Body(text: String) = Text(text, color = theme.textDim, fontSize = 15.sp)
+
+    @Composable
+    private fun WideButton(
+        label: String,
+        detail: String? = null,
+        primary: Boolean = false,
+        enabled: Boolean = true,
+        onClick: () -> Unit,
+    ) {
+        val c = theme
+        val shape = RoundedCornerShape(4.dp)
+        val fade = if (enabled) 1f else 0.5f
+        Column(
+            Modifier.fillMaxWidth()
+                .background(if (primary) c.accent.copy(alpha = fade) else c.surface, shape)
+                .border(1.dp, c.accent.copy(alpha = fade), shape)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(label, color = (if (primary) c.background else c.text).copy(alpha = fade), fontWeight = FontWeight.Bold)
+            if (detail != null) Text(detail, color = c.textDim.copy(alpha = fade), fontSize = 13.sp)
+        }
+    }
 
     @Composable
     private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -713,6 +890,8 @@ class InstallerActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val PKG_VAULT = "com.arend.freedom.tools.vault"
+
         /** Start at the app list to install updates (used by Settings). */
         const val EXTRA_UPDATES = "com.arend.freedom.installer.UPDATES"
     }
