@@ -62,7 +62,7 @@
     <string name="profile_complete_hint">Every official Freedom app.</string>
     <string name="profile_custom_hint">You choose each app below.</string>
     <string name="remove_installer">Uninstall installer</string>
-    <string name="remove_installer_hint">Saves space. The system keeps working and the Updater keeps your apps up to date.</string>
+    <string name="remove_installer_hint">Saves space. The system keeps working and the Freedom Store keeps your apps up to date.</string>
     <string name="add_apps">Add or update apps</string>
     <string name="manage_system">Manage the system</string>
     <string name="uninstall_system">Uninstall system</string>

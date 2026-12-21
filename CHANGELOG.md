@@ -57,7 +57,7 @@
   marcado em qualquer perfil.
 - Nova tela **Sistema instalado com sucesso!**, que também aparece ao abrir o Instalador com o Freedom
   já instalado:
-  - **Desinstalar instalador**: o Atualizador assume as atualizações. O botão antigo não abria a tela do
+  - **Desinstalar instalador**: a Loja Freedom assume as atualizações. O botão antigo não abria a tela do
     Android por falta de uma permissão; corrigido.
   - **Desinstalar sistema**: remove todos os apps do Freedom, um por um, e avisa se há senhas no Cofre.
     A pasta Freedom fica no aparelho.
