@@ -90,6 +90,7 @@ fun HomeScreen(
     onCloseRunning: (FreedomApp) -> Unit = {},
     desktop: Desktop = Desktop(),
     onDesktopChange: (Desktop) -> Unit = {},
+    desktopFolder: DesktopFolder,
     onCapacity: (Int) -> Unit = {},
     capacity: Int = 16,
     onOpenIntent: (android.content.Intent) -> Unit = {},
@@ -121,13 +122,15 @@ fun HomeScreen(
                     )
                 }
             }
-            DesktopWidgets(desktop, onDesktopChange)
-            DesktopGrid(
+            DesktopArea(
                 desktop = desktop,
                 apps = byPkg,
+                folder = desktopFolder,
                 onChange = onDesktopChange,
                 onLaunch = onLaunch,
                 onCapacity = onCapacity,
+                onOpenIntent = onOpenIntent,
+                onWidgets = { widgetsOpen = true },
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.height(TaskbarHeight))

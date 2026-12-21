@@ -9,6 +9,9 @@ sealed interface DesktopItem {
 
     data class App(val pkg: String, override val cell: Int) : DesktopItem
     data class Folder(val name: String, val pkgs: List<String>, override val cell: Int) : DesktopItem
+
+    /** A real file or folder inside Freedom/Desktop, by name. */
+    data class Entry(val name: String, override val cell: Int) : DesktopItem
 }
 
 /**
@@ -44,6 +47,7 @@ data class Desktop(
         when (it) {
             is DesktopItem.App -> it.pkg == pkg
             is DesktopItem.Folder -> pkg in it.pkgs
+            is DesktopItem.Entry -> false
         }
     }
 
@@ -76,6 +80,27 @@ data class Desktop(
         }
     }
 
+    /**
+     * Matches the desktop to the [names] now in Freedom/Desktop: files that are gone leave the
+     * grid, new ones take the first free cells (the grid scrolls, so there is always room).
+     */
+    fun syncFiles(names: List<String>): Desktop {
+        val present = names.toSet()
+        val kept = items.filter { it !is DesktopItem.Entry || it.name in present }
+        val placed = kept.filterIsInstance<DesktopItem.Entry>().map { it.name }.toSet()
+        val used = kept.map { it.cell }.toMutableSet()
+        var cell = 0
+        val added = names.distinct().filter { it !in placed }.take((MAX_ENTRIES - placed.size).coerceAtLeast(0)).map { name ->
+            while (!used.add(cell)) cell++
+            DesktopItem.Entry(name, cell)
+        }
+        return copy(items = kept + added)
+    }
+
+    /** Keeps a renamed file in the same cell. */
+    fun renameEntry(old: String, new: String): Desktop =
+        copy(items = items.map { if (it is DesktopItem.Entry && it.name == old) it.copy(name = new) else it })
+
     fun removeAt(cell: Int): Desktop = copy(items = items.filter { it.cell != cell })
 
     fun renameFolder(cell: Int, name: String): Desktop =
@@ -100,6 +125,7 @@ data class Desktop(
         val cleaned = items.mapNotNull { item ->
             when (item) {
                 is DesktopItem.App -> item.takeIf { it.pkg in installed }
+                is DesktopItem.Entry -> item
                 is DesktopItem.Folder -> {
                     val left = item.pkgs.filter { it in installed }
                     when (left.size) {
@@ -119,6 +145,7 @@ data class Desktop(
                 is DesktopItem.App -> JSONObject().put("type", "app").put("pkg", item.pkg).put("cell", item.cell)
                 is DesktopItem.Folder -> JSONObject().put("type", "folder").put("name", item.name)
                     .put("pkgs", JSONArray(item.pkgs)).put("cell", item.cell)
+                is DesktopItem.Entry -> JSONObject().put("type", "file").put("name", item.name).put("cell", item.cell)
             }
         }))
         .put("pinned", JSONArray(pinned))
@@ -129,7 +156,10 @@ data class Desktop(
         const val CONFIG_KEY = "desktop.json"
 
         /** Desktop widgets, in the order the picker lists them. */
-        val WIDGETS = listOf("clock", "system", "note")
+        val WIDGETS = listOf("clock", "calendar", "weather", "system", "note")
+
+        /** Most files drawn on the desktop; the rest stay in the folder, reachable in Files. */
+        const val MAX_ENTRIES = 120
 
         /** Parses a saved desktop; returns null when there is none or it is unreadable. */
         fun parse(json: String?): Desktop? {
@@ -148,6 +178,7 @@ data class Desktop(
                             val p = o.optJSONArray("pkgs") ?: JSONArray()
                             DesktopItem.Folder(o.optString("name", "Folder"), (0 until p.length()).map { p.getString(it) }, cell)
                         }
+                        "file" -> DesktopItem.Entry(o.getString("name"), cell)
                         else -> null
                     }
                 }
@@ -166,4 +197,5 @@ data class Desktop(
 private fun DesktopItem.moveTo(cell: Int): DesktopItem = when (this) {
     is DesktopItem.App -> copy(cell = cell)
     is DesktopItem.Folder -> copy(cell = cell)
+    is DesktopItem.Entry -> copy(cell = cell)
 }

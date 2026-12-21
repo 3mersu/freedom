@@ -8,6 +8,19 @@
 - Dá pra escolher um **ícone personalizado** por web app (ao adicionar/editar no WebApp); o ícone
   aparece tanto na lista do WebApp quanto na gaveta. Sem ícone, mostra a inicial do nome.
 
+### Área de trabalho: arquivos, pastas e novos widgets
+- Nova pasta **`Freedom/Desktop`**: tudo que está nela aparece na área de trabalho, e o que você cria,
+  renomeia ou apaga lá muda na pasta de verdade. O Arquivos ganhou um atalho para ela.
+- Segure um espaço vazio pra criar pasta ou arquivo; segure um item pra abrir, renomear ou apagar.
+  Solte um arquivo sobre uma pasta pra movê-lo pra dentro.
+- Pastas abrem no Arquivos, textos no Editor e o resto no app que você escolher.
+- Widget **Calendário**: o mês atual com o dia de hoje marcado; as setas trocam de mês.
+- Widget **Clima**: agora e próximos dias, pela localização aproximada. Os dados são do
+  [Open-Meteo](https://open-meteo.com) (CC BY 4.0, sem conta). A permissão só é pedida quando você toca
+  no widget, e a posição enviada é arredondada para cerca de 1 km.
+- A área de trabalho rola quando widgets e ícones não cabem na tela (antes os ícones sumiam).
+- Corrigido: segurar um ícone com o dedo parado podia abrir o app em vez do menu.
+
 ### Terminal: modo shell do Termux
 - `termux start` (ou `tx start`) entra num modo shell: o prompt vira **freedom@termux** e tudo que
   você digita vai pro Termux. `exit` volta pra **freedom@android**.

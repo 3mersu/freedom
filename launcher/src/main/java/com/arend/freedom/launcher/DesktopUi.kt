@@ -1,20 +1,26 @@
 package com.arend.freedom.launcher
 
+import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,10 +36,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,19 +55,50 @@ import kotlin.math.roundToInt
 
 private val CellHeight = 96.dp
 
+/** Everything between the status bar and the taskbar: widgets, then the icon grid. Scrolls when it does not fit. */
+@Composable
+fun DesktopArea(
+    desktop: Desktop,
+    apps: Map<String, FreedomApp>,
+    folder: DesktopFolder,
+    onChange: (Desktop) -> Unit,
+    onLaunch: (FreedomApp) -> Unit,
+    onCapacity: (Int) -> Unit,
+    onOpenIntent: (Intent) -> Unit,
+    onWidgets: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    var widgetsHeight by remember { mutableStateOf(0) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val left = maxHeight - with(density) { widgetsHeight.toDp() }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Box(Modifier.onSizeChanged { widgetsHeight = it.height }) { DesktopWidgets(desktop, onChange) }
+            DesktopGrid(desktop, apps, folder, left.coerceAtLeast(CellHeight), onChange, onLaunch, onCapacity, onOpenIntent, onWidgets)
+        }
+    }
+}
+
 /**
  * Desktop grid: tap to open, long-press and drag to move. Dropping an app on another app makes
  * a folder; dropping it on a folder puts it inside. Long-press without moving opens the item menu.
  */
 @Composable
-fun DesktopGrid(
+private fun DesktopGrid(
     desktop: Desktop,
     apps: Map<String, FreedomApp>,
+    folder: DesktopFolder,
+    minHeight: Dp,
     onChange: (Desktop) -> Unit,
     onLaunch: (FreedomApp) -> Unit,
     onCapacity: (Int) -> Unit,
+    onOpenIntent: (Intent) -> Unit,
+    onWidgets: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val files = rememberFileActions(folder, desktop, onChange)
+    var desktopMenu by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val folderName = stringResource(R.string.folder_new)
     var dragging by remember { mutableStateOf<Int?>(null) }
@@ -69,13 +109,23 @@ fun DesktopGrid(
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         val cols = if (maxWidth > 600.dp) 6 else 4
         val cellW = maxWidth / cols
-        val rows = (maxHeight / CellHeight).toInt().coerceAtLeast(1)
-        val capacity = cols * rows
-        LaunchedEffect(capacity) { onCapacity(capacity) }
+        // Fill the screen, or grow (and scroll) when there are items further down.
+        val lastRow = (desktop.items.maxOfOrNull { it.cell } ?: 0) / cols
+        val rows = maxOf((minHeight / CellHeight).toInt(), lastRow + 1)
+        // One spare row, so there is always room to add an app.
+        LaunchedEffect(cols, rows) { onCapacity(cols * (rows + 1)) }
         val cellWpx = with(density) { cellW.toPx() }
         val cellHpx = with(density) { CellHeight.toPx() }
 
-        desktop.items.filter { it.cell < capacity }.forEach { item ->
+        Box(
+            Modifier.fillMaxWidth().height(maxOf(minHeight, CellHeight * rows)).pointerInput(desktop, cols) {
+                detectTapGestures(onLongPress = { p ->
+                    val cell = (p.y / cellHpx).toInt() * cols + (p.x / cellWpx).toInt().coerceIn(0, cols - 1)
+                    if (desktop.at(cell) == null) desktopMenu = true
+                })
+            },
+        )
+        desktop.items.forEach { item ->
             val col = item.cell % cols
             val row = item.cell / cols
             val isDragged = dragging == item.cell
@@ -88,6 +138,15 @@ fun DesktopGrid(
                     .size(cellW, CellHeight)
                     .zIndex(if (isDragged) 1f else 0f)
                     .scale(if (isDragged) 1.12f else 1f)
+                    // Outside the drag detector, which then sees the release first: a long press must
+                    // open the menu, never the item.
+                    .clickable {
+                        when (item) {
+                            is DesktopItem.App -> apps[item.pkg]?.let(onLaunch)
+                            is DesktopItem.Folder -> openFolder = item.cell
+                            is DesktopItem.Entry -> folder.files[item.name]?.let { onOpenIntent(desktopFileIntent(context, it)) }
+                        }
+                    }
                     .pointerInput(item.cell, desktop) {
                         detectDragGesturesAfterLongPress(
                             onDragStart = { dragging = item.cell; dragOffset = Offset.Zero },
@@ -99,32 +158,41 @@ fun DesktopGrid(
                                 } else {
                                     val tc = ((col * cellWpx + dragOffset.x + cellWpx / 2) / cellWpx).toInt().coerceIn(0, cols - 1)
                                     val tr = ((row * cellHpx + dragOffset.y + cellHpx / 2) / cellHpx).toInt().coerceIn(0, rows - 1)
-                                    onChange(desktop.drop(item.cell, tr * cols + tc, folderName))
+                                    val to = tr * cols + tc
+                                    val moving = (item as? DesktopItem.Entry)?.let { folder.files[it.name] }
+                                    val target = (desktop.at(to) as? DesktopItem.Entry)?.let { folder.files[it.name] }
+                                    if (moving != null && target != null && moving != target && target.isDirectory) {
+                                        files.moveInto(moving, target)
+                                    } else {
+                                        onChange(desktop.drop(item.cell, to, folderName))
+                                    }
                                 }
                                 dragging = null
                                 dragOffset = Offset.Zero
                             },
                             onDragCancel = { dragging = null; dragOffset = Offset.Zero },
                         )
-                    }
-                    .clickable {
-                        when (item) {
-                            is DesktopItem.App -> apps[item.pkg]?.let(onLaunch)
-                            is DesktopItem.Folder -> openFolder = item.cell
-                        }
                     },
                 contentAlignment = Alignment.TopCenter,
             ) {
                 when (item) {
                     is DesktopItem.App -> apps[item.pkg]?.let { DesktopIcon(it.label) { AppIcon(it.icon, Modifier.size(44.dp)) } }
                     is DesktopItem.Folder -> DesktopIcon(item.name) { FolderIcon(item.pkgs.mapNotNull { apps[it] }) }
+                    is DesktopItem.Entry -> folder.files[item.name]?.let { f -> DesktopIcon(item.name) { FileIcon(f) } }
                 }
             }
         }
     }
 
+    if (desktopMenu) {
+        DesktopMenu(folder, files, onOpenIntent, onWidgets, onDismiss = { desktopMenu = false })
+    }
     menuFor?.let { item ->
-        ItemMenu(item, desktop, apps, onChange = onChange, onDismiss = { menuFor = null })
+        if (item is DesktopItem.Entry) {
+            val file = folder.files[item.name]
+            if (file == null) menuFor = null
+            else FileMenu(file, files, onOpen = { onOpenIntent(desktopFileIntent(context, file)) }, onDismiss = { menuFor = null })
+        } else ItemMenu(item, desktop, apps, onChange = onChange, onDismiss = { menuFor = null })
     }
     openFolder?.let { cell ->
         val folder = desktop.at(cell) as? DesktopItem.Folder
@@ -181,6 +249,7 @@ private fun ItemMenu(
     val title = when (item) {
         is DesktopItem.App -> apps[item.pkg]?.label ?: item.pkg
         is DesktopItem.Folder -> item.name
+        is DesktopItem.Entry -> item.name
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -202,6 +271,7 @@ private fun ItemMenu(
                             MenuLine(stringResource(R.string.folder_rename)) { renaming = true }
                             MenuLine(stringResource(R.string.folder_remove)) { onChange(desktop.removeAt(item.cell)); onDismiss() }
                         }
+                        is DesktopItem.Entry -> Unit // has its own menu: FileMenu
                     }
                 }
             }
@@ -291,7 +361,7 @@ fun AppOptionsDialog(
 }
 
 @Composable
-private fun MenuLine(label: String, onClick: () -> Unit) {
+internal fun MenuLine(label: String, onClick: () -> Unit) {
     Text(
         label,
         color = LocalFreedomColors.current.text,

@@ -56,6 +56,8 @@ fun DesktopWidgets(desktop: Desktop, onChange: (Desktop) -> Unit, modifier: Modi
         desktop.widgets.forEach { id ->
             when (id) {
                 "clock" -> ClockWidget { menuFor = id }
+                "calendar" -> CalendarWidget { menuFor = id }
+                "weather" -> WeatherWidget { menuFor = id }
                 "system" -> SystemWidget { menuFor = id }
                 "note" -> NoteWidget { menuFor = id }
             }
@@ -97,6 +99,8 @@ fun WidgetsDialog(desktop: Desktop, onChange: (Desktop) -> Unit, onDismiss: () -
 private fun widgetName(id: String): String = stringResource(
     when (id) {
         "clock" -> R.string.widget_clock
+        "calendar" -> R.string.widget_calendar
+        "weather" -> R.string.widget_weather
         "system" -> R.string.widget_system
         else -> R.string.widget_note
     },
@@ -104,7 +108,7 @@ private fun widgetName(id: String): String = stringResource(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WidgetCard(onClick: () -> Unit = {}, onLongClick: () -> Unit, content: @Composable () -> Unit) {
+internal fun WidgetCard(onClick: () -> Unit = {}, onLongClick: () -> Unit, content: @Composable () -> Unit) {
     val c = LocalFreedomColors.current
     Box(
         Modifier

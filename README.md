@@ -51,6 +51,9 @@ keystore/   chave de desenvolvimento (pública de propósito; releases oficiais 
 - Segure e arraste um ícone pra mudar de lugar. Solte um app sobre outro pra criar uma pasta, ou sobre uma pasta pra colocar dentro.
 - Segure sem arrastar: fixar na barra de tarefas, tirar da área de trabalho, renomear ou remover pasta.
 - No menu de apps, segure um app pra adicionar à área de trabalho ou fixar na barra.
+- Os arquivos e pastas de `Freedom/Desktop` aparecem na área de trabalho (até 120 itens; o resto fica só na pasta).
+  Segure um espaço vazio pra criar pasta ou arquivo, e solte um arquivo sobre uma pasta pra movê-lo pra dentro.
+- Widgets (menu > Widgets…): relógio, calendário, clima (Open-Meteo, por localização aproximada), monitor do sistema e nota.
 - O layout fica em `Freedom/config/desktop.json`.
 
 ## Menu de aplicativos
