@@ -94,7 +94,7 @@ fun HomeScreen(
     capacity: Int = 16,
     onOpenIntent: (android.content.Intent) -> Unit = {},
 ) {
-    val byPkg = remember(apps) { apps.associateBy { it.packageName } }
+    val byPkg = remember(apps) { apps.associateBy { it.key } }
     var optionsFor by remember { mutableStateOf<FreedomApp?>(null) }
     var widgetsOpen by remember { mutableStateOf(false) }
     val c = LocalFreedomColors.current
@@ -176,6 +176,7 @@ fun HomeScreen(
             menuOpen = menuOpen,
             onMenu = { onMenuOpenChange(!menuOpen) },
             onLaunch = onLaunch,
+            onOptions = { optionsFor = it },
             onClose = onCloseRunning,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -260,8 +261,9 @@ private fun networkLabel(context: android.content.Context): String = runCatching
 }.getOrDefault("")
 
 /**
- * Bottom taskbar: the apps button (eagle) and the apps opened from Freedom.
- * Tap an app to bring it back; long-press to remove it from the bar.
+ * Bottom taskbar: the apps button (eagle) and the favorite apps, plus the open ones when that
+ * is turned on in Settings. Tap opens an app; long-press shows a favorite's options, or takes
+ * an open app off the bar.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -271,6 +273,7 @@ private fun Taskbar(
     menuOpen: Boolean,
     onMenu: () -> Unit,
     onLaunch: (FreedomApp) -> Unit,
+    onOptions: (FreedomApp) -> Unit,
     onClose: (FreedomApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -302,17 +305,17 @@ private fun Taskbar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val runningPkgs = running.map { it.packageName }.toSet()
-            // Pinned apps first (always there), then other open apps.
-            val shown = pinned + running.filter { r -> pinned.none { it.packageName == r.packageName } }
-            items(shown, key = { it.packageName }) { app ->
-                val isPinned = pinned.any { it.packageName == app.packageName }
+            val runningKeys = running.map { it.key }.toSet()
+            // Favorites first (always there), then other open apps.
+            val shown = pinned + running.filter { r -> pinned.none { it.key == r.key } }
+            items(shown, key = { it.key }) { app ->
+                val isPinned = pinned.any { it.key == app.key }
                 Column(
                     Modifier
                         .size(40.dp)
                         .combinedClickable(
                             onClick = { onLaunch(app) },
-                            onLongClick = { if (!isPinned) onClose(app) },
+                            onLongClick = { if (isPinned) onOptions(app) else onClose(app) },
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -321,7 +324,7 @@ private fun Taskbar(
                     // Small line under the icon marks open apps, like desktop taskbars mark open windows.
                     Box(
                         Modifier.padding(top = 3.dp).width(14.dp).height(2.dp)
-                            .background(if (app.packageName in runningPkgs) c.accent else Color.Transparent),
+                            .background(if (app.key in runningKeys) c.accent else Color.Transparent),
                     )
                 }
             }

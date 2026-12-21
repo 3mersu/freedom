@@ -49,8 +49,10 @@ keystore/   chave de desenvolvimento (pública de propósito; releases oficiais 
 ## Área de trabalho
 
 - Segure e arraste um ícone pra mudar de lugar. Solte um app sobre outro pra criar uma pasta, ou sobre uma pasta pra colocar dentro.
-- Segure sem arrastar: fixar na barra de tarefas, tirar da área de trabalho, renomear ou remover pasta.
-- No menu de apps, segure um app pra adicionar à área de trabalho ou fixar na barra.
+- Segure sem arrastar: adicionar à barra de tarefas, tirar da área de trabalho, renomear ou remover pasta.
+- No menu de apps, segure um app pra adicionar à área de trabalho ou à barra de tarefas.
+- A barra de tarefas mostra só os favoritos; segure um deles pra remover. Pra ver também os apps abertos,
+  ligue em Configurações > **Apps abertos na barra de tarefas**.
 - O layout fica em `Freedom/config/desktop.json`.
 
 ## Menu de aplicativos

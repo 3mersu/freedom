@@ -89,6 +89,7 @@ class SettingsActivity : ComponentActivity() {
     private var screen by mutableStateOf(Screen.MAIN)
     private var liteMode by mutableStateOf("auto")
     private var lockOn by mutableStateOf(false)
+    private var runningOn by mutableStateOf(false)
     private var appliedLanguage = FreedomLocale.SYSTEM
 
     override fun attachBaseContext(newBase: Context) {
@@ -139,6 +140,7 @@ class SettingsActivity : ComponentActivity() {
         colors = FreedomThemes.active()
         liteMode = FreedomPerformance.mode()
         lockOn = FreedomStorage.readConfig("lockscreen") == "on"
+        runningOn = FreedomStorage.readConfig("taskbar_running") == "on"
     }
 
     private fun open(intent: Intent) {
@@ -186,6 +188,11 @@ class SettingsActivity : ComponentActivity() {
             item {
                 Entry(stringResource(R.string.lock_screen), stringResource(if (lockOn) R.string.lock_on else R.string.off)) {
                     if (FreedomStorage.writeConfig("lockscreen", if (lockOn) "off" else "on")) lockOn = !lockOn
+                }
+            }
+            item {
+                Entry(stringResource(R.string.taskbar_running), stringResource(if (runningOn) R.string.taskbar_running_on else R.string.taskbar_running_off)) {
+                    if (FreedomStorage.writeConfig("taskbar_running", if (runningOn) "off" else "on")) runningOn = !runningOn
                 }
             }
             section(R.string.system)
@@ -444,6 +451,7 @@ class SettingsActivity : ComponentActivity() {
                     backups = FreedomBackup.list(FreedomStorage.root)
                     colors = FreedomThemes.active()
                     lockOn = FreedomStorage.readConfig("lockscreen") == "on"
+                    runningOn = FreedomStorage.readConfig("taskbar_running") == "on"
                     liteMode = FreedomPerformance.mode()
                     // A restored backup may bring another language.
                     if (FreedomLocale.current() != appliedLanguage) recreate()

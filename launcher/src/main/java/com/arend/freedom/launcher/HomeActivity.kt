@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomCategory
 import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.enterImmersive
@@ -55,10 +56,12 @@ class HomeActivity : ComponentActivity() {
     }
 
     /**
-     * Apps opened from Freedom, shown in the taskbar. Android does not let a normal app see
+     * Apps opened from Freedom, shown in the taskbar only when the user turns that on in
+     * Settings (off by default: just the favorites). Android does not let a normal app see
      * what other apps are running, so Freedom keeps its own list (long-press removes one).
      */
     private var running by mutableStateOf<List<FreedomApp>>(emptyList())
+    private var showRunning by mutableStateOf(false)
     private var desktop by mutableStateOf(Desktop())
     private var capacity by mutableStateOf(16)
     private var desktopLoaded = false
@@ -115,15 +118,15 @@ class HomeActivity : ComponentActivity() {
                         menuOpen = false
                         if (runCatching { startActivity(app.launchIntent()) }.isSuccess) {
                             // Newest first, at most 8 so the bar stays short.
-                            running = (listOf(app) + running.filter { it.packageName != app.packageName }).take(8)
+                            running = (listOf(app) + running.filter { it.key != app.key }).take(8)
                         }
                     },
-                    running = running,
+                    running = if (showRunning) running else emptyList(),
                     desktop = desktop,
                     onDesktopChange = ::saveDesktop,
                     onCapacity = { capacity = it },
                     capacity = capacity,
-                    onCloseRunning = { app -> running = running.filter { it.packageName != app.packageName } },
+                    onCloseRunning = { app -> running = running.filter { it.key != app.key } },
                     onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
                     onNextTheme = ::nextTheme,
@@ -207,8 +210,9 @@ class HomeActivity : ComponentActivity() {
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         // Drop apps that were uninstalled or removed from the menu.
-        val present = apps.map { it.packageName }.toSet()
-        running = running.filter { it.packageName in present }
+        val present = apps.map { it.key }.toSet()
+        running = running.filter { it.key in present }
+        showRunning = FreedomExtras.showRunning()
         loadDesktop(present)
         isDefaultHome = checkDefaultHome()
         refreshKey++
@@ -218,8 +222,8 @@ class HomeActivity : ComponentActivity() {
     /** Loads Freedom/config/desktop.json; the first time, the official apps go on the desktop. */
     private fun loadDesktop(installed: Set<String>) {
         val saved = Desktop.parse(FreedomStorage.readConfig(Desktop.CONFIG_KEY))
-        val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial }
-            .fold(Desktop()) { acc, app -> acc.add(app.packageName, capacity) }
+        val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial && it.category != FreedomCategory.WEBAPPS }
+            .fold(Desktop()) { acc, app -> acc.add(app.key, capacity) }
         desktopLoaded = true
         val pruned = d.prune(installed)
         desktop = pruned
