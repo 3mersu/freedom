@@ -274,24 +274,34 @@ class SettingsActivity : ComponentActivity() {
         }
         Header(stringResource(R.string.wallpaper)) { screen = Screen.MAIN }
         // No "system" vs "user" split: the wallpaper list is simply whatever is in Freedom/wallpapers.
+        // Listing that folder needs storage access, so ask for it instead of looking empty.
         LazyColumn {
-            item {
-                Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
-                    if (hasStorage) picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    else FreedomStorage.requestAccess(this@SettingsActivity)
+            if (!hasStorage) {
+                item {
+                    Column(Modifier.padding(16.dp, 8.dp)) {
+                        Text(stringResource(R.string.wallpaper_need_storage), color = colors.textDim)
+                        Spacer(Modifier.height(8.dp))
+                        ToolButton(stringResource(R.string.not_granted)) { FreedomStorage.requestAccess(this@SettingsActivity) }
+                    }
                 }
-            }
-            if (files.isEmpty()) item {
-                Text(
-                    stringResource(R.string.wallpaper_empty),
-                    color = colors.textDim,
-                    modifier = Modifier.padding(16.dp, 8.dp),
-                )
-            }
-            items(files, key = { it.name }) { f ->
-                WallpaperRow(f, f.name, current == f.name) {
-                    FreedomStorage.writeConfig("wallpaper", f.name)
-                    current = f.name
+            } else {
+                item {
+                    Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                }
+                if (files.isEmpty()) item {
+                    Text(
+                        stringResource(R.string.wallpaper_empty),
+                        color = colors.textDim,
+                        modifier = Modifier.padding(16.dp, 8.dp),
+                    )
+                }
+                items(files, key = { it.name }) { f ->
+                    WallpaperRow(f, f.name, current == f.name) {
+                        FreedomStorage.writeConfig("wallpaper", f.name)
+                        current = f.name
+                    }
                 }
             }
         }

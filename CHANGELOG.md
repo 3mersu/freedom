@@ -2,6 +2,16 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Web apps: tela cheia e correções
+- Os web apps abrem **em tela cheia**, sem a barra do topo. O botão voltar navega pela página e,
+  na primeira página, sai do web app.
+- Corrigido: abrir um web app pela gaveta com outro minimizado trazia o minimizado de volta. Agora
+  cada web app abre no seu próprio "task".
+- Corrigido: a tela de Papel de parede dizia "nenhum wallpaper" quando era só falta de permissão —
+  agora ela pede o acesso aos arquivos.
+- Lista oficial de web apps atualizada (47, com as tags do projeto); links de rastreamento limpos de
+  novo e o endereço do Wappalyzer corrigido.
+
 ### Sistema de arquivos padrão
 - O Freedom agora vem com um sistema de arquivos padrão: **39 web apps** (OSINT, CTF, pentest…),
   com tags, e **11 wallpapers**. Entra nos dois modos de instalação (personalizado e completo).

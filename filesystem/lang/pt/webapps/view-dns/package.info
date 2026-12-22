@@ -1,3 +1,3 @@
 name=View DNS
 url=https://viewdns.info/
-tags=dns, recon, whois, ferramentas
+tags=viewdns, dns, dns_lookup, dns_records, reverse_ip, reverse_whois, whois, ip_history, ip_location, domain, ip, mx, nameserver, port_scan, traceroute, ping, recon, osint, api, tools

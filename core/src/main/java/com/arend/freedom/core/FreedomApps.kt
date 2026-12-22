@@ -23,6 +23,10 @@ data class FreedomApp(
     val tag: String? = null,
     /** Extra words this entry matches in search, besides its label and package (e.g. web-app tags). */
     val keywords: List<String> = emptyList(),
+    /** Distinct intent data, so entries sharing an activity (web apps) get their own task. */
+    private val launchData: String? = null,
+    /** Launch as its own document/task (web apps), so each opens and recents separately. */
+    private val newDocument: Boolean = false,
 ) {
     val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
 
@@ -35,8 +39,13 @@ data class FreedomApp(
     fun launchIntent(): Intent = Intent(action)
         .apply { if (action == Intent.ACTION_MAIN) addCategory(Intent.CATEGORY_LAUNCHER) }
         .setComponent(ComponentName(packageName, activityName))
+        .apply { launchData?.let { setData(android.net.Uri.parse(it)) } }
         .apply { launchExtras.forEach { (k, v) -> putExtra(k, v) } }
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        // A distinct document per data value: opening a web app returns its own task (or starts it)
+        // instead of whatever web app was open last — they all share one activity. No MULTIPLE_TASK,
+        // so reopening the same web app returns its existing task rather than duplicating it.
+        .apply { if (newDocument) addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT) }
 }
 
 /**
@@ -99,6 +108,8 @@ object FreedomApps {
                 launchExtras = mapOf(FreedomContract.EXTRA_WEBAPP_URL to app.url),
                 tag = app.slug,
                 keywords = app.tags + Sites.hostOf(app.url),
+                launchData = "freedomwebapp://${app.slug}",
+                newDocument = true,
             )
         }
     }

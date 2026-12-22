@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,40 +106,20 @@ class MainActivity : FreedomActivity() {
     }
 
     /** Saves the current page as a new web app in the shared Freedom folder. */
-    private fun bookmark(start: String) {
-        val saved = WebAppStore.save(this, pageTitle.take(40), pageUrl.ifEmpty { start }, null)
-        val msg = if (saved != null) R.string.saved else R.string.save_failed
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-    }
-
     @Composable
     private fun Browser() {
         val c = LocalFreedomColors.current
         val start = openUrl ?: return
-        var address by remember(start) { mutableStateOf(start) }
-        var lastPage by remember { mutableStateOf("") }
-        if (pageUrl != lastPage) { lastPage = pageUrl; if (pageUrl.isNotEmpty()) address = pageUrl }
 
+        // No toolbar: the site fills the screen. Back goes back through the page history, then
+        // leaves the web app on the first page.
         BackHandler {
             val wv = webView
             if (wv != null && wv.canGoBack()) wv.goBack() else finish()
         }
 
-        Column(Modifier.fillMaxSize().background(c.background).imePadding()) {
-            Row(
-                Modifier.fillMaxWidth().background(c.panel).padding(horizontal = 6.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BarAction("✕") { finish() }
-                BarAction("‹") { webView?.let { if (it.canGoBack()) it.goBack() } }
-                ToolField(address, { address = it }, "https://", modifier = Modifier.weight(1f))
-                BarAction("→") {
-                    val u = Sites.normalizeUrl(address)
-                    if (u != null) webView?.loadUrl(u)
-                }
-                BarAction("⟳") { webView?.reload() }
-                BarAction("☆") { bookmark(start) }
-            }
+        // statusBarsPadding keeps the page from sliding under the system status bar.
+        Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding().imePadding()) {
             if (loadProgress < 1f) {
                 LinearProgressIndicator(progress = { loadProgress }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.surface)
             }
@@ -148,15 +129,5 @@ class MainActivity : FreedomActivity() {
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
-    }
-
-    @Composable
-    private fun BarAction(label: String, onClick: () -> Unit) {
-        Text(
-            label,
-            color = LocalFreedomColors.current.accent,
-            fontSize = 20.sp,
-            modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 4.dp),
-        )
     }
 }

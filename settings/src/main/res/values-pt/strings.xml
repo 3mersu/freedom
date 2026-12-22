@@ -8,6 +8,7 @@
     <string name="wallpaper_import">Importar imagem…</string>
     <string name="wallpaper_hint">Imagens em Freedom/wallpapers aparecem aqui.</string>
     <string name="wallpaper_empty">Nenhum wallpaper ainda. Importe um, ou adicione imagens em Freedom/wallpapers.</string>
+    <string name="wallpaper_need_storage">Permita o acesso aos arquivos para ver os wallpapers em Freedom/wallpapers.</string>
     <string name="language">Idioma</string>
     <string name="lang_system">Igual ao Android</string>
     <string name="lang_en">English</string>

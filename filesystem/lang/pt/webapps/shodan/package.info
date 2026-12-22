@@ -1,0 +1,3 @@
+name=Shodan
+url=https://shodan.io
+tags=shodan, search, iot, internet, scan, scanning, searchengine, asset, assetdiscovery, ip, ipaddress, port, service, banner, fingerprint, geolocation, location, isp, cpe, os, service_version, tls, ssl, http, ssh, ftp, telnet, camera, printer, router, switch, iot_device, scada, industrial, plc, exposed, vulnerability, vuln, cve, risk, threat, threat_intelligence, malware, botnet, pentest, penetration_test, audit, compliance, monitoring, alerts, dashboard, map, whois, api, query, filters, scripts, snippets, payload, service_discovery, asset_management, inventory, logs, data, download, share, research, security, cybersecurity, offensive, defensive, reverse, tools, examples, tutorial, learn, practice
