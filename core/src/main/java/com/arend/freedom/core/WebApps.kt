@@ -32,10 +32,12 @@ object WebAppStore {
 
     private const val INFO = "package.info"
 
-    /** Seeded into empty installs so the menu is not bare on first run. */
+    /**
+     * Seeded only as a fallback when the installer could not download the default bundle, so the
+     * menu is not completely bare. The real defaults ship as the filesystem bundle.
+     */
     val defaults = listOf(
         WebApp("freedom", "Freedom", "https://github.com/3mersu/freedom"),
-        WebApp("wikipedia", "Wikipedia", "https://www.wikipedia.org"),
     )
 
     /** Every saved web app, in name order. Empty without storage access. */

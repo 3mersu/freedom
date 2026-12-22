@@ -29,7 +29,8 @@ object FreedomStorage {
 
     val root: File get() = File(Environment.getExternalStorageDirectory(), "Freedom")
     val home: File get() = File(root, "home")
-    val desktop: File get() = File(root, "Desktop")
+    /** The desktop lives inside home (Freedom/home/Desktop), next to the terminal's files. */
+    val desktop: File get() = File(home, "Desktop")
     val themes: File get() = File(root, "themes")
     val wallpapers: File get() = File(root, "wallpapers")
     val config: File get() = File(root, "config")
@@ -77,6 +78,26 @@ object FreedomStorage {
         if (!hasAccess()) return false
         return runCatching { listOf(root, home, desktop, themes, wallpapers, config, webapps).all { it.isDirectory || it.mkdirs() } }
             .getOrDefault(false)
+    }
+
+    /**
+     * One-time move of the desktop from the old place (Freedom/Desktop) to the new one
+     * (Freedom/home/Desktop). Existing files in the new place are kept. Safe to call often.
+     */
+    fun migrateDesktop() {
+        if (!hasAccess()) return
+        val old = File(root, "Desktop")
+        if (!old.isDirectory || old.canonicalFile == desktop.canonicalFile) return
+        runCatching {
+            desktop.mkdirs()
+            old.listFiles()?.forEach { src ->
+                val dst = File(desktop, src.name)
+                if (!dst.exists()) {
+                    if (!src.renameTo(dst)) { src.copyRecursively(dst, overwrite = false); src.deleteRecursively() }
+                }
+            }
+            if (old.listFiles()?.isEmpty() != false) old.delete()
+        }
     }
 
     /**

@@ -227,6 +227,7 @@ class HomeActivity : ComponentActivity() {
         FreedomStorage.ensureLayout()
         if (hasStorage) {
             migrateWallpapers()
+            FreedomStorage.migrateDesktop()
             WebAppStore.migrate()
             WebAppStore.seedDefaults()
         }

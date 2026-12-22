@@ -49,6 +49,7 @@ jobs:
             cp "tools/$t/build/outputs/apk/release/$t-release.apk" "dist/freedom-$t.apk"
           done
           python3 .github/scripts/catalog.py
+          bash .github/scripts/filesystem.sh
           ls -la dist
 
       - uses: actions/upload-artifact@v4
@@ -67,7 +68,7 @@ jobs:
           # recreating it used to fail whenever GitHub hiccuped on the delete (HTTP 5xx).
           gh release view nightly >/dev/null 2>&1 || \
             gh release create nightly --prerelease --title "Nightly" --notes "Latest build of main."
-          gh release upload nightly dist/*.apk dist/index.json --clobber
+          gh release upload nightly dist/*.apk dist/index.json dist/*.zip --clobber
           gh release edit nightly --notes "Latest build of main (${GITHUB_SHA::7})."
 
       # A tag push creates the release, or fills it in when it was already made in the
@@ -80,4 +81,4 @@ jobs:
           TAG: ${{ inputs.release || github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --generate-notes
-          gh release upload "$TAG" dist/*.apk dist/index.json --clobber
+          gh release upload "$TAG" dist/*.apk dist/index.json dist/*.zip --clobber

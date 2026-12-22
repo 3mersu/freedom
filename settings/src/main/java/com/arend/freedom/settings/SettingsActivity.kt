@@ -273,20 +273,20 @@ class SettingsActivity : ComponentActivity() {
             }
         }
         Header(stringResource(R.string.wallpaper)) { screen = Screen.MAIN }
-        val selected = current ?: (BuiltinWallpapers.PREFIX + BuiltinWallpapers.DEFAULT)
+        // No "system" vs "user" split: the wallpaper list is simply whatever is in Freedom/wallpapers.
         LazyColumn {
-            // Freedom's own wallpapers: drawn in the theme's colors, no storage access needed.
-            items(BuiltinWallpapers.ids, key = { "b_$it" }) { id ->
-                val value = BuiltinWallpapers.PREFIX + id
-                WallpaperRow(null, wallpaperName(id), selected == value, builtin = id) {
-                    if (FreedomStorage.writeConfig("wallpaper", value)) current = value
-                }
-            }
             item {
                 Entry(stringResource(R.string.wallpaper_import), stringResource(R.string.wallpaper_hint)) {
                     if (hasStorage) picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     else FreedomStorage.requestAccess(this@SettingsActivity)
                 }
+            }
+            if (files.isEmpty()) item {
+                Text(
+                    stringResource(R.string.wallpaper_empty),
+                    color = colors.textDim,
+                    modifier = Modifier.padding(16.dp, 8.dp),
+                )
             }
             items(files, key = { it.name }) { f ->
                 WallpaperRow(f, f.name, current == f.name) {

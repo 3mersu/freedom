@@ -7,6 +7,7 @@
     <string name="wallpaper_default">Eagle (default)</string>
     <string name="wallpaper_import">Import image…</string>
     <string name="wallpaper_hint">Images in Freedom/wallpapers appear here.</string>
+    <string name="wallpaper_empty">No wallpapers yet. Import one, or add images to Freedom/wallpapers.</string>
     <string name="language">Language</string>
     <string name="lang_system">Same as Android</string>
     <string name="lang_en">English</string>
