@@ -38,8 +38,8 @@
     <string name="status_failed">failed</string>
     <string name="install_confirm_hint">Android asks you to confirm each app. Tap \"Install\" on each prompt.</string>
     <string name="step_done">Done</string>
-    <string name="done_title">Freedom is installed</string>
-    <string name="done_text">Last step: choose Freedom as your home screen. You can go back to Android any time with \"Exit Freedom\".</string>
+    <string name="done_title">System installed successfully!</string>
+    <string name="done_text">Choose Freedom as your home screen to start using it. You can go back to Android any time with \"Exit Freedom\".</string>
     <string name="open_freedom">Open Freedom</string>
     <string name="set_home">Set as home screen</string>
     <string name="some_failed">Some apps were not installed. You can try again.</string>
@@ -61,6 +61,24 @@
     <string name="profile_minimal_hint">Only what the system needs: launcher, settings and the installer.</string>
     <string name="profile_complete_hint">Every official Freedom app.</string>
     <string name="profile_custom_hint">You choose each app below.</string>
-    <string name="remove_installer">Remove the installer</string>
-    <string name="remove_installer_hint">The installer is only needed for setup. The Updater keeps your apps up to date and can install more later, so you can remove the installer now to save space.</string>
+    <string name="remove_installer">Uninstall installer</string>
+    <string name="remove_installer_hint">Saves space. The system keeps working and the Freedom Store keeps your apps up to date.</string>
+    <string name="add_apps">Add or update apps</string>
+    <string name="manage_system">Manage the system</string>
+    <string name="uninstall_system">Uninstall system</string>
+    <string name="uninstall_system_hint">Removes every Freedom app. This installer stays.</string>
+    <string name="uninstall_confirm">This removes the %1$d Freedom apps. Android asks you to confirm each one.\n\nThe Freedom folder (settings, wallpapers and files) stays on your phone.</string>
+    <string name="uninstall_vault_warning">Vault is installed: the passwords saved in it will be erased. Export a backup in Vault first.</string>
+    <string name="uninstall_action">Uninstall</string>
+    <string name="reset_system">Reinstall system (restore defaults)</string>
+    <string name="reset_system_hint">Installs your Freedom apps again and restores the default settings.</string>
+    <string name="reset_confirm">This installs your Freedom apps again and clears the settings: theme, desktop, taskbar, widgets, lock screen and menu apps.\n\nA backup is saved first, and you can restore it in Settings &gt; Backup and restore. Your web apps, files, wallpapers and Vault passwords stay.</string>
+    <string name="reset_action">Reinstall</string>
+    <string name="reset_preparing">Preparing the reinstall…</string>
+    <string name="reset_failed">Could not restore the defaults: %1$s</string>
+    <string name="removed_title">System uninstalled</string>
+    <string name="removed_text">The Freedom folder is still on your phone. You can install the system again or remove this installer too.</string>
+    <string name="apps_left">%1$d Freedom app(s) are still installed.</string>
+    <string name="install_again">Install Freedom again</string>
+    <string name="cancel">Cancel</string>
 </resources>

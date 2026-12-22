@@ -38,8 +38,8 @@
     <string name="status_failed">falhou</string>
     <string name="install_confirm_hint">O Android pede confirmação para cada app. Toque em \"Instalar\" em cada aviso.</string>
     <string name="step_done">Pronto</string>
-    <string name="done_title">Freedom instalado</string>
-    <string name="done_text">Último passo: escolha o Freedom como tela inicial. Você pode voltar ao Android quando quiser em \"Sair do Freedom\".</string>
+    <string name="done_title">Sistema instalado com sucesso!</string>
+    <string name="done_text">Escolha o Freedom como tela inicial para começar a usar. Você pode voltar ao Android quando quiser em \"Sair do Freedom\".</string>
     <string name="open_freedom">Abrir o Freedom</string>
     <string name="set_home">Definir como tela inicial</string>
     <string name="some_failed">Alguns apps não foram instalados. Você pode tentar de novo.</string>
@@ -61,6 +61,24 @@
     <string name="profile_minimal_hint">Só o necessário para o sistema: launcher, configurações e o instalador.</string>
     <string name="profile_complete_hint">Todos os apps oficiais do Freedom.</string>
     <string name="profile_custom_hint">Você escolhe cada app abaixo.</string>
-    <string name="remove_installer">Remover o instalador</string>
-    <string name="remove_installer_hint">O instalador só é necessário na configuração inicial. O Atualizador mantém seus apps em dia e pode instalar outros depois, então você já pode remover o instalador para economizar espaço.</string>
+    <string name="remove_installer">Desinstalar instalador</string>
+    <string name="remove_installer_hint">Economiza espaço. O sistema continua funcionando e a Loja Freedom mantém seus apps em dia.</string>
+    <string name="add_apps">Adicionar ou atualizar apps</string>
+    <string name="manage_system">Gerenciar o sistema</string>
+    <string name="uninstall_system">Desinstalar sistema</string>
+    <string name="uninstall_system_hint">Remove todos os apps do Freedom. Este instalador continua.</string>
+    <string name="uninstall_confirm">Isso remove os %1$d apps do Freedom. O Android pede confirmação para cada um.\n\nA pasta Freedom (configurações, papéis de parede e arquivos) continua no aparelho.</string>
+    <string name="uninstall_vault_warning">O Cofre está instalado: as senhas salvas nele serão apagadas. Exporte um backup no Cofre antes.</string>
+    <string name="uninstall_action">Desinstalar</string>
+    <string name="reset_system">Reinstalar sistema (restaurar padrão)</string>
+    <string name="reset_system_hint">Instala de novo os seus apps do Freedom e volta às configurações padrão.</string>
+    <string name="reset_confirm">Isso instala de novo os seus apps do Freedom e limpa as configurações: tema, área de trabalho, barra de tarefas, widgets, tela de bloqueio e apps do menu.\n\nAntes, um backup é salvo, e você pode restaurá-lo em Configurações &gt; Backup e restauração. Seus web apps, arquivos, papéis de parede e senhas do Cofre continuam.</string>
+    <string name="reset_action">Reinstalar</string>
+    <string name="reset_preparing">Preparando a reinstalação…</string>
+    <string name="reset_failed">Não foi possível restaurar o padrão: %1$s</string>
+    <string name="removed_title">Sistema desinstalado</string>
+    <string name="removed_text">A pasta Freedom continua no aparelho. Você pode instalar o sistema de novo ou remover também este instalador.</string>
+    <string name="apps_left">%1$d app(s) do Freedom ainda estão instalados.</string>
+    <string name="install_again">Instalar o Freedom de novo</string>
+    <string name="cancel">Cancelar</string>
 </resources>
