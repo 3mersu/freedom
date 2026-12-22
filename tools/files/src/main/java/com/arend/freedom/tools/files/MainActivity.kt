@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.arend.freedom.core.FileOps
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.theme.TerminalFont
@@ -161,6 +162,7 @@ class MainActivity : FreedomActivity() {
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Link(stringResource(R.string.home)) { go(FreedomStorage.home) }
+                    Link(stringResource(R.string.desktop)) { go(FreedomStorage.desktop) }
                     Link(stringResource(R.string.storage)) { go(storageRoot) }
                     Link(stringResource(R.string.downloads)) {
                         go(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))

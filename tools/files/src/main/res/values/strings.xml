@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Files</string>
     <string name="home">Freedom home</string>
+    <string name="desktop">Desktop</string>
     <string name="storage">Storage</string>
     <string name="downloads">Downloads</string>
     <string name="up">Up</string>

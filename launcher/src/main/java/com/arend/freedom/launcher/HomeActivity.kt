@@ -65,6 +65,7 @@ class HomeActivity : ComponentActivity() {
     private var running by mutableStateOf<List<FreedomApp>>(emptyList())
     private var showRunning by mutableStateOf(false)
     private var desktop by mutableStateOf(Desktop())
+    private val desktopFolder = DesktopFolder(FreedomStorage.desktop)
     private var capacity by mutableStateOf(16)
     private var desktopLoaded = false
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
@@ -132,6 +133,7 @@ class HomeActivity : ComponentActivity() {
                     running = if (showRunning) running else emptyList(),
                     desktop = desktop,
                     onDesktopChange = ::saveDesktop,
+                    desktopFolder = desktopFolder,
                     onCapacity = { capacity = it },
                     capacity = capacity,
                     onCloseRunning = { app -> running = running.filter { it.key != app.key } },
@@ -246,7 +248,8 @@ class HomeActivity : ComponentActivity() {
         val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial && it.category != FreedomCategory.WEBAPPS }
             .fold(Desktop()) { acc, app -> acc.add(app.key, capacity) }
         desktopLoaded = true
-        val pruned = d.prune(installed)
+        desktopFolder.reload()
+        val pruned = desktopFolder.sync(d.prune(installed))
         desktop = pruned
         if (saved == null || pruned != saved) FreedomStorage.writeConfig(Desktop.CONFIG_KEY, pruned.toJson())
     }
