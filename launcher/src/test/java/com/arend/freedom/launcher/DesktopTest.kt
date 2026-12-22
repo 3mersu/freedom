@@ -44,6 +44,14 @@ class DesktopTest {
         assertEquals(listOf("c"), d.pinned)
     }
 
+    @Test fun webAppsArePinnedSeparately() {
+        val wiki = "tool.webapp|wikipedia"
+        val git = "tool.webapp|freedom"
+        val d = Desktop().pin("tool.webapp").pin(wiki).pin(git).unpin(git)
+        assertEquals(listOf("tool.webapp", wiki), Desktop.parse(d.toJson())?.pinned)
+        assertEquals(listOf("tool.webapp"), d.prune(setOf("tool.webapp", git)).pinned)
+    }
+
     @Test fun jsonRoundTrip() {
         val d = base.drop(1, 0, "Tools").pin("c")
         assertEquals(d, Desktop.parse(d.toJson()))

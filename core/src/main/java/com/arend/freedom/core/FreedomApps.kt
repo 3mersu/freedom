@@ -24,6 +24,12 @@ data class FreedomApp(
 ) {
     val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
 
+    /**
+     * Identifies this entry on the desktop and the taskbar. Normally the package name; web apps
+     * all share the WebApp tool's package, so theirs also carries the slug ([tag]).
+     */
+    val key: String get() = tag?.let { "$packageName|$it" } ?: packageName
+
     fun launchIntent(): Intent = Intent(action)
         .apply { if (action == Intent.ACTION_MAIN) addCategory(Intent.CATEGORY_LAUNCHER) }
         .setComponent(ComponentName(packageName, activityName))

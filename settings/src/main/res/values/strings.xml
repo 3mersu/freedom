@@ -44,6 +44,9 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="lock_on">On (a look only: Android\'s PIN or fingerprint still protects the phone)</string>
+    <string name="taskbar_running">Open apps in the taskbar</string>
+    <string name="taskbar_running_on">Shown next to the favorites</string>
+    <string name="taskbar_running_off">Off: favorites only</string>
     <string name="updates">Check for updates</string>
     <string name="updates_summary">Opens the installer with the apps that changed</string>
     <string name="wp_eagle">Eagle</string>

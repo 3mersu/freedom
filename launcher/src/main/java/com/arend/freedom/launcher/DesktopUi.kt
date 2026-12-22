@@ -308,11 +308,11 @@ private fun FolderDialog(
                         Column(
                             Modifier.width(68.dp).combinedClickable(
                                 onClick = { onLaunch(app) },
-                                onLongClick = { confirm = app.packageName },
+                                onLongClick = { confirm = app.key },
                             ).padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            AppIcon(app.icon, Modifier.size(40.dp).alpha(if (confirm == app.packageName) 0.4f else 1f))
+                            AppIcon(app.icon, Modifier.size(40.dp).alpha(if (confirm == app.key) 0.4f else 1f))
                             Text(app.label, color = c.text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -330,13 +330,14 @@ private fun FolderDialog(
     )
 }
 
-/** Long-press on an app in the menu: add it to the desktop or pin it to the taskbar. */
+/** Long-press on an app in the menu or the taskbar: add it to the desktop or pin it to the taskbar. */
 @Composable
 fun AppOptionsDialog(
     app: FreedomApp,
     desktop: Desktop,
     capacity: Int,
     onChange: (Desktop) -> Unit,
+    onEditWebApp: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val c = LocalFreedomColors.current
@@ -345,13 +346,14 @@ fun AppOptionsDialog(
         title = { Text(app.label) },
         text = {
             Column {
-                if (!desktop.contains(app.packageName)) {
-                    MenuLine(stringResource(R.string.add_desktop)) { onChange(desktop.add(app.packageName, capacity)); onDismiss() }
+                if (!desktop.contains(app.key)) {
+                    MenuLine(stringResource(R.string.add_desktop)) { onChange(desktop.add(app.key, capacity)); onDismiss() }
                 }
-                val pinned = app.packageName in desktop.pinned
+                val pinned = app.key in desktop.pinned
                 MenuLine(stringResource(if (pinned) R.string.unpin_taskbar else R.string.pin_taskbar)) {
-                    onChange(if (pinned) desktop.unpin(app.packageName) else desktop.pin(app.packageName)); onDismiss()
+                    onChange(if (pinned) desktop.unpin(app.key) else desktop.pin(app.key)); onDismiss()
                 }
+                onEditWebApp?.let { edit -> MenuLine(stringResource(R.string.webapp_edit)) { onDismiss(); edit() } }
             }
         },
         confirmButton = {},

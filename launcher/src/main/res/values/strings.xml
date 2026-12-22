@@ -21,8 +21,8 @@
     <string name="remove_from_folder">Remove from folder</string>
     <string name="desktop_remove">Remove from desktop</string>
     <string name="add_desktop">Add to desktop</string>
-    <string name="pin_taskbar">Pin to taskbar</string>
-    <string name="unpin_taskbar">Unpin from taskbar</string>
+    <string name="pin_taskbar">Add to taskbar</string>
+    <string name="unpin_taskbar">Remove from taskbar</string>
     <string name="menu_widgets">Widgets…</string>
     <string name="widgets_title">Desktop widgets</string>
     <string name="widgets_hint">Long-press a widget to move it up or remove it.</string>
