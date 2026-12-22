@@ -1,4 +1,4 @@
-package com.arend.freedom.tools.files
+package com.arend.freedom.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Weather widget only: forecast download, and approximate location asked when it is used. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -37,5 +41,15 @@
             android:authorities="com.arend.freedom.config"
             android:exported="true"
             android:permission="com.arend.freedom.permission.CONFIG" />
+        <!-- Opens files from Freedom/Desktop in other apps as content:// URIs. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.arend.freedom.launcher.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/desktop_paths" />
+        </provider>
     </application>
 </manifest>

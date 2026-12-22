@@ -17,6 +17,7 @@ import java.io.File
  * ```
  * Freedom/
  *   home/         terminal home (~)
+ *   Desktop/      files and folders shown on the launcher's desktop
  *   themes/       one folder per theme, each with theme.json
  *   wallpapers/   images; the launcher uses wallpapers/current.* if present
  *   config/       small text settings shared by every app
@@ -28,6 +29,7 @@ object FreedomStorage {
 
     val root: File get() = File(Environment.getExternalStorageDirectory(), "Freedom")
     val home: File get() = File(root, "home")
+    val desktop: File get() = File(root, "Desktop")
     val themes: File get() = File(root, "themes")
     val wallpapers: File get() = File(root, "wallpapers")
     val config: File get() = File(root, "config")
@@ -73,7 +75,7 @@ object FreedomStorage {
     /** Creates the folder layout if we have access. Safe to call often. */
     fun ensureLayout(): Boolean {
         if (!hasAccess()) return false
-        return runCatching { listOf(root, home, themes, wallpapers, config, webapps).all { it.isDirectory || it.mkdirs() } }
+        return runCatching { listOf(root, home, desktop, themes, wallpapers, config, webapps).all { it.isDirectory || it.mkdirs() } }
             .getOrDefault(false)
     }
 
