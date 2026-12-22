@@ -2,7 +2,9 @@
 
 ## 0.4.0 (em desenvolvimento)
 
-### Loja Freedom (antes: Atualizador)
+### Freedom Store (antes: Atualizador)
+- O nome é **Freedom Store** em qualquer idioma. Os outros apps passam a ter nome só em inglês na
+  próxima atualização de cada um.
 - O Atualizador virou uma loja: apps separados por categoria, busca (ignora acentos), filtro por
   categoria e uma página para cada app com descrição, versão, tamanho e origem.
 - Nova aba **Meus apps**: atualizar (um ou todos), abrir e desinstalar. Launcher, Configurações e a
@@ -94,7 +96,7 @@
   marcado em qualquer perfil.
 - Nova tela **Sistema instalado com sucesso!**, que também aparece ao abrir o Instalador com o Freedom
   já instalado:
-  - **Desinstalar instalador**: a Loja Freedom assume as atualizações. O botão antigo não abria a tela do
+  - **Desinstalar instalador**: a Freedom Store assume as atualizações. O botão antigo não abria a tela do
     Android por falta de uma permissão; corrigido.
   - **Desinstalar sistema**: remove todos os apps do Freedom, um por um, e avisa se há senhas no Cofre.
     A pasta Freedom fica no aparelho.

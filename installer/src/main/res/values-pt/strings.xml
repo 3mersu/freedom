@@ -62,7 +62,7 @@
     <string name="profile_complete_hint">Todos os apps oficiais do Freedom.</string>
     <string name="profile_custom_hint">Você escolhe cada app abaixo.</string>
     <string name="remove_installer">Desinstalar instalador</string>
-    <string name="remove_installer_hint">Economiza espaço. O sistema continua funcionando e a Loja Freedom mantém seus apps em dia.</string>
+    <string name="remove_installer_hint">Economiza espaço. O sistema continua funcionando e a Freedom Store mantém seus apps em dia.</string>
     <string name="add_apps">Adicionar ou atualizar apps</string>
     <string name="manage_system">Gerenciar o sistema</string>
     <string name="uninstall_system">Desinstalar sistema</string>

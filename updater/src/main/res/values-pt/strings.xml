@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Loja Freedom</string>
     <string name="subtitle">Apps oficiais e da comunidade</string>
     <string name="tab_store">Loja</string>
     <string name="tab_mine">Meus apps</string>
