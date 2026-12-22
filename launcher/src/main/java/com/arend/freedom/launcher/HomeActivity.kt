@@ -18,8 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
+import com.arend.freedom.core.FreedomCategory
 import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.WebApp
+import com.arend.freedom.core.WebAppStore
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
 import com.arend.freedom.core.theme.FreedomTheme
@@ -55,14 +58,19 @@ class HomeActivity : ComponentActivity() {
     }
 
     /**
-     * Apps opened from Freedom, shown in the taskbar. Android does not let a normal app see
+     * Apps opened from Freedom, shown in the taskbar only when the user turns that on in
+     * Settings (off by default: just the favorites). Android does not let a normal app see
      * what other apps are running, so Freedom keeps its own list (long-press removes one).
      */
     private var running by mutableStateOf<List<FreedomApp>>(emptyList())
+    private var showRunning by mutableStateOf(false)
     private var desktop by mutableStateOf(Desktop())
+    private val desktopFolder = DesktopFolder(FreedomStorage.desktop)
     private var capacity by mutableStateOf(16)
     private var desktopLoaded = false
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
+    /** Web-app add/edit dialog: null = closed, a Pair(open, app) where app is null for a new one. */
+    private var webAppDialog by mutableStateOf<Pair<Boolean, WebApp?>?>(null)
 
     private val roleRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
@@ -87,7 +95,11 @@ class HomeActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (locked) return
-                if (pickerApps != null) pickerApps = null else menuOpen = false
+                when {
+                    webAppDialog != null -> webAppDialog = null
+                    pickerApps != null -> pickerApps = null
+                    else -> menuOpen = false
+                }
             }
         })
 
@@ -115,15 +127,16 @@ class HomeActivity : ComponentActivity() {
                         menuOpen = false
                         if (runCatching { startActivity(app.launchIntent()) }.isSuccess) {
                             // Newest first, at most 8 so the bar stays short.
-                            running = (listOf(app) + running.filter { it.packageName != app.packageName }).take(8)
+                            running = (listOf(app) + running.filter { it.key != app.key }).take(8)
                         }
                     },
-                    running = running,
+                    running = if (showRunning) running else emptyList(),
                     desktop = desktop,
                     onDesktopChange = ::saveDesktop,
+                    desktopFolder = desktopFolder,
                     onCapacity = { capacity = it },
                     capacity = capacity,
-                    onCloseRunning = { app -> running = running.filter { it.packageName != app.packageName } },
+                    onCloseRunning = { app -> running = running.filter { it.key != app.key } },
                     onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
                     onNextTheme = ::nextTheme,
@@ -141,7 +154,16 @@ class HomeActivity : ComponentActivity() {
                         menuOpen = false
                         pickerApps = FreedomApps.allInstalled(this)
                     },
+                    onAddWebApp = { webAppDialog = true to null },
+                    onEditWebApp = { app -> webAppDialog = true to app.tag?.let(WebAppStore::get) },
                 )
+                webAppDialog?.let { (_, app) ->
+                    WebAppDialog(
+                        editing = app,
+                        onDismiss = { webAppDialog = null },
+                        onSaved = { apps = FreedomApps.query(this); refreshKey++ },
+                    )
+                }
                 pickerApps?.let { list ->
                     AddAppsScreen(
                         apps = list,
@@ -203,12 +225,17 @@ class HomeActivity : ComponentActivity() {
     private fun refresh() {
         hasStorage = FreedomStorage.hasAccess()
         FreedomStorage.ensureLayout()
-        if (hasStorage) migrateWallpapers()
+        if (hasStorage) {
+            migrateWallpapers()
+            WebAppStore.migrate()
+            WebAppStore.seedDefaults()
+        }
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         // Drop apps that were uninstalled or removed from the menu.
-        val present = apps.map { it.packageName }.toSet()
-        running = running.filter { it.packageName in present }
+        val present = apps.map { it.key }.toSet()
+        running = running.filter { it.key in present }
+        showRunning = FreedomExtras.showRunning()
         loadDesktop(present)
         isDefaultHome = checkDefaultHome()
         refreshKey++
@@ -218,10 +245,11 @@ class HomeActivity : ComponentActivity() {
     /** Loads Freedom/config/desktop.json; the first time, the official apps go on the desktop. */
     private fun loadDesktop(installed: Set<String>) {
         val saved = Desktop.parse(FreedomStorage.readConfig(Desktop.CONFIG_KEY))
-        val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial }
-            .fold(Desktop()) { acc, app -> acc.add(app.packageName, capacity) }
+        val d = saved ?: if (desktopLoaded) desktop else apps.filter { it.isOfficial && it.category != FreedomCategory.WEBAPPS }
+            .fold(Desktop()) { acc, app -> acc.add(app.key, capacity) }
         desktopLoaded = true
-        val pruned = d.prune(installed)
+        desktopFolder.reload()
+        val pruned = desktopFolder.sync(d.prune(installed))
         desktop = pruned
         if (saved == null || pruned != saved) FreedomStorage.writeConfig(Desktop.CONFIG_KEY, pruned.toJson())
     }

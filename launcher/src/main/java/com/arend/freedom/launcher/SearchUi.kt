@@ -58,7 +58,7 @@ private val shortcuts = listOf(
     Shortcut(R.string.search_about, listOf("about", "sobre", "version", "versao", "system information", "informacoes do sistema")) { settings("about") },
     Shortcut(R.string.search_backup, listOf("backup", "restore", "restaurar", "copia de seguranca", "zip")) { settings("backup") },
     Shortcut(R.string.search_settings, listOf("settings", "configuracoes", "ajustes", "lock screen", "tela de bloqueio", "lite", "modo leve", "updates", "atualizacoes")) { settings("main") },
-    Shortcut(R.string.menu_widgets, listOf("widgets", "clock", "relogio", "note", "nota", "monitor")) { SearchTarget.Widgets },
+    Shortcut(R.string.menu_widgets, listOf("widgets", "clock", "relogio", "note", "nota", "monitor", "calendar", "calendario", "weather", "clima", "tempo")) { SearchTarget.Widgets },
     Shortcut(R.string.menu_add_apps, listOf("add apps", "adicionar apps", "termux")) { SearchTarget.AddApps },
     Shortcut(R.string.menu_android_settings, listOf("android", "wifi", "bluetooth", "configuracoes do android")) { SearchTarget.AndroidSettings },
 )

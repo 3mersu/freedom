@@ -44,6 +44,9 @@
     <string name="on">Ligado</string>
     <string name="off">Desligado</string>
     <string name="lock_on">Ligado (só visual: o PIN ou a digital do Android continua protegendo o celular)</string>
+    <string name="taskbar_running">Apps abertos na barra de tarefas</string>
+    <string name="taskbar_running_on">Mostrados ao lado dos favoritos</string>
+    <string name="taskbar_running_off">Desligado: só os favoritos</string>
     <string name="updates">Verificar atualizações</string>
     <string name="updates_summary">Abre a loja com os apps que mudaram</string>
     <string name="wp_eagle">Águia</string>

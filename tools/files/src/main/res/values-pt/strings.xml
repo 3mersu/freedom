@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Arquivos</string>
     <string name="home">Home do Freedom</string>
+    <string name="desktop">Área de trabalho</string>
     <string name="storage">Armazenamento</string>
     <string name="downloads">Downloads</string>
     <string name="up">Acima</string>

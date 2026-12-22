@@ -13,11 +13,37 @@
 - "Verificar atualizações" nas Configurações abre a loja direto em **Meus apps**.
 - O pacote continua `com.arend.freedom.updater`, então a loja chega como atualização normal.
 
+### Barra de tarefas só com favoritos
+- A barra mostra apenas os apps que você escolheu: segure um app e toque em **Adicionar à barra de tarefas**.
+- Os apps abertos não aparecem mais por padrão; dá pra religar em Configurações.
+- Segurar um favorito na própria barra abre a opção de remover.
+- Segurar um web app na gaveta mostra as opções de favorito e, no mesmo menu, **Editar web app**.
+- Cada web app pode ser favorito (ou atalho na área de trabalho) separadamente.
+
 ### Web apps na gaveta de apps
-- Cada site salvo no WebApp vira um item próprio na gaveta, numa nova categoria **Web apps**
-  posicionada entre **Sistema** e **Outros**. Tocar abre o site direto no WebApp.
-- Dá pra escolher um **ícone personalizado** por web app (ao adicionar/editar no WebApp); o ícone
-  aparece tanto na lista do WebApp quanto na gaveta. Sem ícone, mostra a inicial do nome.
+- Cada web app vira um item próprio na gaveta, numa nova categoria **Web apps** entre **Sistema**
+  e **Outros**. Tocar abre o site direto no navegador do Freedom.
+- Agora cada web app tem sua **própria pasta** em `Freedom/webapps/<nome>/` (estilo Kali), com
+  `package.info` (nome e endereço) e `icon.png` opcional. Outros arquivos do app podem ficar na
+  mesma pasta. O webapps.json antigo é migrado automaticamente (vira `webapps.json.bak`).
+- O **ícone** é lido de `icon.png`; sem ele, mostra a inicial do nome.
+- Em vez de um app separado pra criar web apps, há um **+** na frente de **Web apps** na gaveta
+  (adicionar) e um **+** na frente de **Apps Android** (abrir o seletor). Toque longo num web app
+  abre editar/remover/trocar ícone.
+- O app WebApp virou só o navegador (aberto pela gaveta); deixou de aparecer como app de criação.
+
+### Área de trabalho: arquivos, pastas e novos widgets
+- Nova pasta **`Freedom/Desktop`**: tudo que está nela aparece na área de trabalho, e o que você cria,
+  renomeia ou apaga lá muda na pasta de verdade. O Arquivos ganhou um atalho para ela.
+- Segure um espaço vazio pra criar pasta ou arquivo; segure um item pra abrir, renomear ou apagar.
+  Solte um arquivo sobre uma pasta pra movê-lo pra dentro.
+- Pastas abrem no Arquivos, textos no Editor e o resto no app que você escolher.
+- Widget **Calendário**: o mês atual com o dia de hoje marcado; as setas trocam de mês.
+- Widget **Clima**: agora e próximos dias, pela localização aproximada. Os dados são do
+  [Open-Meteo](https://open-meteo.com) (CC BY 4.0, sem conta). A permissão só é pedida quando você toca
+  no widget, e a posição enviada é arredondada para cerca de 1 km.
+- A área de trabalho rola quando widgets e ícones não cabem na tela (antes os ícones sumiam).
+- Corrigido: segurar um ícone com o dedo parado podia abrir o app em vez do menu.
 
 ### Terminal: modo shell do Termux
 - `termux start` (ou `tx start`) entra num modo shell: o prompt vira **freedom@termux** e tudo que

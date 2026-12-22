@@ -1,4 +1,4 @@
-package com.arend.freedom.tools.files
+package com.arend.freedom.core
 
 import java.io.File
 import java.text.DecimalFormat

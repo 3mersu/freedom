@@ -19,8 +19,16 @@ data class FreedomApp(
     private val action: String = FreedomContract.ACTION_APP,
     /** Extra string values passed to the launched activity (used by web-app entries). */
     private val launchExtras: Map<String, String> = emptyMap(),
+    /** Opaque identifier for special entries (the web app's slug), used by the launcher. */
+    val tag: String? = null,
 ) {
     val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
+
+    /**
+     * Identifies this entry on the desktop and the taskbar. Normally the package name; web apps
+     * all share the WebApp tool's package, so theirs also carries the slug ([tag]).
+     */
+    val key: String get() = tag?.let { "$packageName|$it" } ?: packageName
 
     fun launchIntent(): Intent = Intent(action)
         .apply { if (action == Intent.ACTION_MAIN) addCategory(Intent.CATEGORY_LAUNCHER) }
@@ -66,38 +74,36 @@ object FreedomApps {
             }
             .distinctBy { it.packageName }
 
-        val webApps = contract.firstOrNull { it.packageName == FreedomContract.PKG_WEBAPP }
-            ?.let { webApps(context, it) }
-            .orEmpty()
-
-        return (contract + others + webApps).sortedBy { it.label.lowercase() }
+        return (contract + others + webApps(context)).sortedBy { it.label.lowercase() }
     }
 
     /**
-     * The user's saved web apps (Freedom/config/webapps.json), each as its own menu entry that
-     * opens the WebApp tool straight at that address. Shown under the "Web apps" category.
+     * The user's saved web apps (each a folder under Freedom/webapps), as their own menu entries
+     * that open the WebApp browser straight at that address. Shown under the "Web apps" category.
      */
-    private fun webApps(context: Context, manager: FreedomApp): List<FreedomApp> {
-        val sites = Sites.parse(FreedomStorage.readConfig(Sites.CONFIG_KEY))
-        return sites.map { site ->
+    private fun webApps(context: Context): List<FreedomApp> {
+        val apps = WebAppStore.list()
+        if (apps.isEmpty()) return emptyList()
+        val fallback = runCatching { context.packageManager.getApplicationIcon(FreedomContract.PKG_WEBAPP) }
+            .getOrNull() ?: context.packageManager.defaultActivityIcon
+        return apps.map { app ->
             FreedomApp(
-                label = site.name,
-                packageName = manager.packageName,
-                activityName = manager.activityName,
+                label = app.name,
+                packageName = FreedomContract.PKG_WEBAPP,
+                activityName = FreedomContract.ACT_WEBAPP,
                 category = FreedomCategory.WEBAPPS,
-                icon = siteIcon(context, site) ?: manager.icon,
+                icon = siteIcon(context, app) ?: fallback,
                 action = FreedomContract.ACTION_APP,
-                launchExtras = mapOf(FreedomContract.EXTRA_WEBAPP_URL to site.url),
+                launchExtras = mapOf(FreedomContract.EXTRA_WEBAPP_URL to app.url),
+                tag = app.slug,
             )
         }
     }
 
-    private fun siteIcon(context: Context, site: Site): Drawable? {
-        val path = site.icon?.takeIf { it.isNotBlank() } ?: return null
+    private fun siteIcon(context: Context, app: WebApp): Drawable? {
+        val f = app.icon() ?: return null
         return runCatching {
-            val f = java.io.File(path)
-            if (!f.isFile) return null
-            val bmp = android.graphics.BitmapFactory.decodeFile(path) ?: return null
+            val bmp = android.graphics.BitmapFactory.decodeFile(f.path) ?: return null
             android.graphics.drawable.BitmapDrawable(context.resources, bmp)
         }.getOrNull()
     }
