@@ -102,6 +102,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/hash.png"
     },
     {
+      "id": "bruteforce",
+      "package": "com.arend.freedom.tools.bruteforce",
+      "name": {
+        "en": "Bruteforce",
+        "pt": "Bruteforce"
+      },
+      "description": {
+        "en": "Offline password recovery for your own ZIP (ZipCrypto) and RAR5 archives, by charset brute force.",
+        "pt": "Recuperação de senha offline para seus próprios arquivos ZIP (ZipCrypto) e RAR5, por força bruta de charset."
+      },
+      "category": "passwords",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-bruteforce.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/bruteforce.png"
+    },
+    {
       "id": "find",
       "package": "com.arend.freedom.tools.find",
       "name": {

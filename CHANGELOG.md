@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Bruteforce (Zip/Rar)
+- Recuperação de senha **offline** para seus próprios arquivos **ZIP** (ZipCrypto) e **RAR5**.
+- Leitura binária direta, sem `Runtime.exec` e sem bibliotecas externas: o ZIP é validado pelo
+  *check byte* do cabeçalho local (CRC-32) e confirmado por CRC; o RAR5 é verificado pelo valor
+  de conferência de senha do cabeçalho (PBKDF2-HMAC-SHA256).
+- UI escura com seletor de arquivo, charset, tamanho da senha (1–8) e log em tempo real com
+  tentativas por segundo. Entra no menu na categoria **Ataques de Senha**.
+
 ### Web apps: tela cheia e correções
 - Os web apps abrem **em tela cheia**, sem a barra do topo. O botão voltar navega pela página e,
   na primeira página, sai do web app.
