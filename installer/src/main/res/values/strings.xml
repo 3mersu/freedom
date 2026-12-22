@@ -72,7 +72,7 @@
     <string name="uninstall_action">Uninstall</string>
     <string name="reset_system">Reinstall system (restore defaults)</string>
     <string name="reset_system_hint">Installs your Freedom apps again and restores the default settings.</string>
-    <string name="reset_confirm">This installs your Freedom apps again and clears the settings: theme, desktop, taskbar, widgets, lock screen, menu apps and the saved web app list.\n\nA backup is saved first, and you can restore it in Settings &gt; Backup and restore. Your files, wallpapers and Vault passwords stay.</string>
+    <string name="reset_confirm">This installs your Freedom apps again and clears the settings: theme, desktop, taskbar, widgets, lock screen and menu apps.\n\nA backup is saved first, and you can restore it in Settings &gt; Backup and restore. Your web apps, files, wallpapers and Vault passwords stay.</string>
     <string name="reset_action">Reinstall</string>
     <string name="reset_preparing">Preparing the reinstall…</string>
     <string name="reset_failed">Could not restore the defaults: %1$s</string>

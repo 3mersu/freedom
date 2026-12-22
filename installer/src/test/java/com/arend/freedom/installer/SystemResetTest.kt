@@ -11,24 +11,24 @@ import java.nio.file.Files
 
 class SystemResetTest {
     private fun root() = Files.createTempDirectory("freedom").toFile().apply {
-        listOf("config", "themes/mine", "wallpapers", "home").forEach { File(this, it).mkdirs() }
+        listOf("config", "themes/mine", "wallpapers", "webapps/wiki", "home").forEach { File(this, it).mkdirs() }
         File(this, "config/theme").writeText("Ocean")
         File(this, "config/webapps.json").writeText("[]")
         File(this, "themes/mine/theme.json").writeText("{}")
         File(this, "wallpapers/a.png").writeText("img")
+        File(this, "webapps/wiki/package.info").writeText("name=Wiki")
         File(this, "home/notes.txt").writeText("x")
     }
 
     @Test fun clearsOnlyConfigAndTheBackupBringsItBack() {
         val root = root()
         val backup = SystemReset.restoreDefaults(root)!!
-        assertEquals(0, File(root, "config").list()!!.size)
-        listOf("themes/mine/theme.json", "wallpapers/a.png", "home/notes.txt").forEach {
+        assertEquals(listOf("webapps.json"), File(root, "config").list()!!.toList())
+        listOf("themes/mine/theme.json", "wallpapers/a.png", "webapps/wiki/package.info", "home/notes.txt").forEach {
             assertTrue(it, File(root, it).isFile)
         }
         FreedomBackup.restore(backup, root)
         assertEquals("Ocean", File(root, "config/theme").readText())
-        assertEquals("[]", File(root, "config/webapps.json").readText())
     }
 
     @Test fun nothingToClearMakesNoBackup() {

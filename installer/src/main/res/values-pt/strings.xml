@@ -72,7 +72,7 @@
     <string name="uninstall_action">Desinstalar</string>
     <string name="reset_system">Reinstalar sistema (restaurar padrão)</string>
     <string name="reset_system_hint">Instala de novo os seus apps do Freedom e volta às configurações padrão.</string>
-    <string name="reset_confirm">Isso instala de novo os seus apps do Freedom e limpa as configurações: tema, área de trabalho, barra de tarefas, widgets, tela de bloqueio, apps do menu e a lista de web apps salvos.\n\nAntes, um backup é salvo, e você pode restaurá-lo em Configurações &gt; Backup e restauração. Seus arquivos, papéis de parede e senhas do Cofre continuam.</string>
+    <string name="reset_confirm">Isso instala de novo os seus apps do Freedom e limpa as configurações: tema, área de trabalho, barra de tarefas, widgets, tela de bloqueio e apps do menu.\n\nAntes, um backup é salvo, e você pode restaurá-lo em Configurações &gt; Backup e restauração. Seus web apps, arquivos, papéis de parede e senhas do Cofre continuam.</string>
     <string name="reset_action">Reinstalar</string>
     <string name="reset_preparing">Preparando a reinstalação…</string>
     <string name="reset_failed">Não foi possível restaurar o padrão: %1$s</string>
