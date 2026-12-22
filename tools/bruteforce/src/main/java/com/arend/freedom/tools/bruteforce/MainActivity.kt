@@ -2,6 +2,7 @@ package com.arend.freedom.tools.bruteforce
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,12 +34,14 @@ import com.arend.freedom.core.ui.ToolScreen
 import kotlin.math.max
 
 /**
- * Freedom "Zip/Rar Bruteforce": pick a ZIP/RAR5 the user owns, choose a charset and a maximum
- * length, and recover its password offline. All the cracking lives in [BruteForceEngine];
- * this file is only the dark, minimal UI and the live log. The app joins the Freedom menu
- * through the contract declared in AndroidManifest.xml (no code registration needed).
+ * Freedom "Zip/Rar Bruteforce": pick a ZIP/RAR5 the user owns and recover its password offline,
+ * either by brute-forcing a charset or by trying a bundled wordlist of common passwords. All the
+ * cracking lives in [BruteForceEngine]; this file is only the dark, minimal UI and the live log.
+ * The app joins the Freedom menu through the contract in AndroidManifest.xml (no code registration).
  */
 class MainActivity : FreedomActivity() {
+
+    private enum class Mode { CHARSET, WORDLIST }
 
     // Shared, non-Compose state the worker thread writes to; the UI polls it on a timer.
     @Volatile private var tries = 0L
@@ -46,6 +49,14 @@ class MainActivity : FreedomActivity() {
     @Volatile private var running = false
     @Volatile private var stopRequested = false
     private var prepared: BruteForceEngine.Prepared? = null
+
+    /** The common-passwords list shipped in assets/wordlist.txt, loaded once on first use. */
+    private val wordlist: List<String> by lazy {
+        runCatching { assets.open("wordlist.txt").bufferedReader().use { it.readLines() } }
+            .getOrDefault(emptyList())
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,6 +74,7 @@ class MainActivity : FreedomActivity() {
 
         var fileName by remember { mutableStateOf("") }
         var status by remember { mutableStateOf("") }
+        var mode by remember { mutableStateOf(Mode.CHARSET) }
         var charset by remember { mutableStateOf(CHARSET_ALNUM_LOWER) }
         var maxLen by remember { mutableStateOf(4f) }
         var active by remember { mutableStateOf(false) }
@@ -92,13 +104,29 @@ class MainActivity : FreedomActivity() {
             }.start()
         }
 
-        // Redraw a few times a second while an attack runs so the counters stay live.
+        // Poll the worker's counters a few times a second so the log/rate stay live during an attack.
         LaunchedEffect(active) {
             while (active) {
                 tickTries = tries
-                kotlinx.coroutines.delay(200)
+                kotlinx.coroutines.delay(150)
             }
             tickTries = tries
+        }
+
+        fun onDone(exhausted: Boolean, pw: String?, t: Long) {
+            active = false
+            finished = when {
+                pw != null -> getString(R.string.found, pw)
+                exhausted -> getString(R.string.exhausted, t)
+                else -> getString(R.string.stopped, t)
+            }
+            logLine(finished)
+        }
+
+        fun begin(work: () -> BruteForceEngine.Result) {
+            launch(work) { done, pw, t, _ -> onDone(done, pw, t) }
+            active = true
+            startedAt = System.currentTimeMillis()
         }
 
         ToolScreen(stringResource(R.string.app_name), stringResource(R.string.subtitle)) {
@@ -108,43 +136,52 @@ class MainActivity : FreedomActivity() {
             }
             if (status.isNotEmpty()) Text(status, color = c.textDim, fontSize = 12.sp)
 
-            ToolLabel(stringResource(R.string.charset))
-            ToolField(charset, { charset = it }, CHARSET_ALNUM_LOWER)
+            ToolLabel(stringResource(R.string.mode))
             ToolButtons {
-                ToolButton(stringResource(R.string.cs_digits), primary = false) { charset = CHARSET_DIGITS }
-                ToolButton(stringResource(R.string.cs_lower), primary = false) { charset = CHARSET_LOWER }
-                ToolButton(stringResource(R.string.cs_alnum), primary = false) { charset = CHARSET_ALNUM }
-            }
-            ToolButtons {
-                ToolButton(stringResource(R.string.cs_alnum_lower), primary = false) { charset = CHARSET_ALNUM_LOWER }
-                ToolButton(stringResource(R.string.cs_symbols), primary = false) { charset = CHARSET_ALNUM + CHARSET_SYMBOLS }
+                ToolButton(stringResource(R.string.mode_charset), primary = mode == Mode.CHARSET) { if (!running) mode = Mode.CHARSET }
+                ToolButton(stringResource(R.string.mode_wordlist), primary = mode == Mode.WORDLIST) { if (!running) mode = Mode.WORDLIST }
             }
 
-            ToolLabel(stringResource(R.string.max_length, maxLen.toInt()))
-            Slider(
-                value = maxLen,
-                onValueChange = { if (!running) maxLen = it },
-                valueRange = 1f..8f,
-                steps = 6,
-                colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent),
-            )
+            if (mode == Mode.CHARSET) {
+                ToolLabel(stringResource(R.string.charset))
+                ToolField(charset, { charset = it }, CHARSET_ALNUM_LOWER)
+                ToolButtons {
+                    ToolButton(stringResource(R.string.cs_digits), primary = false) { charset = CHARSET_DIGITS }
+                    ToolButton(stringResource(R.string.cs_lower), primary = false) { charset = CHARSET_LOWER }
+                    ToolButton(stringResource(R.string.cs_alnum), primary = false) { charset = CHARSET_ALNUM }
+                }
+                ToolButtons {
+                    ToolButton(stringResource(R.string.cs_alnum_lower), primary = false) { charset = CHARSET_ALNUM_LOWER }
+                    ToolButton(stringResource(R.string.cs_symbols), primary = false) { charset = CHARSET_ALNUM + CHARSET_SYMBOLS }
+                }
+                ToolLabel(stringResource(R.string.max_length, maxLen.toInt()))
+                Slider(
+                    value = maxLen,
+                    onValueChange = { if (!running) maxLen = it },
+                    valueRange = 1f..8f,
+                    steps = 6,
+                    colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent),
+                )
+            } else {
+                ToolLabel(stringResource(R.string.wordlist))
+                Text(stringResource(R.string.wordlist_count, wordlist.size), color = c.textDim, fontSize = 12.sp)
+            }
 
             Row(Modifier.fillMaxWidth()) {
                 ToolButtons {
                     val canStart = prepared is BruteForceEngine.ZipPrepared || prepared is BruteForceEngine.Rar5Prepared
                     ToolButton(stringResource(R.string.start_attack), enabled = canStart && !running) {
-                        startAttack(charset, maxLen.toInt(), ::logLine) { done, pw, t, ms ->
-                            active = false
-                            finished = when {
-                                pw != null -> getString(R.string.found, pw)
-                                done -> getString(R.string.exhausted, t)
-                                else -> getString(R.string.stopped, t)
-                            }
-                            logLine(finished)
+                        val target = prepared ?: return@ToolButton
+                        if (mode == Mode.WORDLIST) {
+                            val words = wordlist
+                            logLine(getString(R.string.attack_started_wordlist, words.size))
+                            begin { BruteForceEngine.attackWordlist(target, words, { t, last -> tries = t; lastCandidate = last }, { stopRequested }) }
+                        } else {
+                            val cs = charset
+                            val ml = maxLen.toInt()
+                            logLine(getString(R.string.attack_started, cs.length, ml))
+                            begin { BruteForceEngine.attack(target, cs, 1, ml, { t, last -> tries = t; lastCandidate = last }, { stopRequested }) }
                         }
-                        active = true
-                        startedAt = System.currentTimeMillis()
-                        logLine(getString(R.string.attack_started, charset.length, maxLen.toInt()))
                     }
                     ToolButton(stringResource(R.string.stop), primary = false, enabled = running) { stopRequested = true }
                 }
@@ -167,24 +204,17 @@ class MainActivity : FreedomActivity() {
         }
     }
 
-    private fun startAttack(
-        charset: String,
-        maxLen: Int,
-        log: (String) -> Unit,
+    /** Runs [work] on a background thread, keeping the screen on, and reports the result on the UI thread. */
+    private fun launch(
+        work: () -> BruteForceEngine.Result,
         onDone: (exhausted: Boolean, password: String?, tries: Long, ms: Long) -> Unit,
     ) {
-        val target = prepared ?: return
         tries = 0; lastCandidate = ""; stopRequested = false; running = true
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         Thread {
-            val r = BruteForceEngine.attack(
-                prepared = target,
-                charset = charset,
-                minLen = 1,
-                maxLen = maxLen,
-                onProgress = { t, last -> tries = t; lastCandidate = last },
-                shouldStop = { stopRequested },
-            )
+            // Slightly below the UI thread so the live log keeps refreshing smoothly while cracking.
+            Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT + Process.THREAD_PRIORITY_LESS_FAVORABLE)
+            val r = work()
             running = false
             runOnUiThread {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

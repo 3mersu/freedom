@@ -64,6 +64,26 @@ class BruteForceEngineTest {
         assertEquals("z9", r.found)
     }
 
+    @Test fun bruteForcesViaWordlist() {
+        val p = BruteForceEngine.prepare(storedAb12)
+        val r = BruteForceEngine.attackWordlist(p, listOf("123456", "password", "ab12", "qwerty"))
+        assertEquals("ab12", r.found)
+        assertEquals(3L, r.tries)
+    }
+
+    @Test fun wordlistMisses() {
+        val p = BruteForceEngine.prepare(deflateZ9)
+        val r = BruteForceEngine.attackWordlist(p, listOf("123456", "password", "", "  ", "qwerty"))
+        assertNull(r.found)
+    }
+
+    @Test fun reportsProgressEveryAttempt() {
+        val p = BruteForceEngine.prepare(storedAb12)
+        var last = 0L
+        BruteForceEngine.attack(p, "0123456789", minLen = 2, maxLen = 2, onProgress = { t, _ -> last = t })
+        assertTrue("progress should advance even on a short run", last > 0L)
+    }
+
     @Test fun stopsWhenRequested() {
         val p = BruteForceEngine.prepare(storedAb12)
         val r = BruteForceEngine.attack(p, "qwrtyuop", minLen = 4, maxLen = 4, shouldStop = { true })
