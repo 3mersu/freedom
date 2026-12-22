@@ -83,6 +83,7 @@
     <string name="webapp_edit">Editar web app</string>
     <string name="webapp_name">Nome</string>
     <string name="webapp_url">Endereço</string>
+    <string name="webapp_tags">Tags (separadas por vírgula)</string>
     <string name="webapp_icon">Ícone</string>
     <string name="webapp_choose_icon">Escolher ícone</string>
     <string name="webapp_remove_icon">Remover ícone</string>

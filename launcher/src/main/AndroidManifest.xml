@@ -7,6 +7,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!--
+        The WebApp browser has no launcher/APP intent-filter (it is not a menu entry), so on
+        Android 11+ it would be hidden by package visibility and could not be started. Declare it
+        so the launcher can see and open it for each web app.
+    -->
+    <queries>
+        <package android:name="com.arend.freedom.tools.webapp" />
+    </queries>
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"

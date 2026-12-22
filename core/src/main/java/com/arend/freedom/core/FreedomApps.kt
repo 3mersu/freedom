@@ -21,6 +21,8 @@ data class FreedomApp(
     private val launchExtras: Map<String, String> = emptyMap(),
     /** Opaque identifier for special entries (the web app's slug), used by the launcher. */
     val tag: String? = null,
+    /** Extra words this entry matches in search, besides its label and package (e.g. web-app tags). */
+    val keywords: List<String> = emptyList(),
 ) {
     val isOfficial: Boolean get() = packageName.startsWith(FreedomContract.OFFICIAL_PREFIX)
 
@@ -96,6 +98,7 @@ object FreedomApps {
                 action = FreedomContract.ACTION_APP,
                 launchExtras = mapOf(FreedomContract.EXTRA_WEBAPP_URL to app.url),
                 tag = app.slug,
+                keywords = app.tags + Sites.hostOf(app.url),
             )
         }
     }

@@ -364,8 +364,10 @@ private fun AppMenu(
     val alwaysShown = setOf(FreedomCategory.WEBAPPS, FreedomCategory.ANDROID)
     // Browsing: apps by category. Searching: best matches first, then settings, files, terminal.
     val grouped = if (searching) {
-        val ranked = apps.mapNotNull { app -> Search.score(query, app.label)?.let { it to app } }
-            .sortedByDescending { it.first }.map { it.second }
+        // Match the name, the package and any extra keywords (web-app tags, host).
+        val ranked = apps.mapNotNull { app ->
+            Search.scoreAny(query, app.label, listOf(app.packageName) + app.keywords)?.let { it to app }
+        }.sortedByDescending { it.first }.map { it.second }
         if (ranked.isEmpty()) emptyList() else listOf(null to ranked)
     } else {
         FreedomCategory.entries.map { cat -> cat to apps.filter { it.category == cat } }

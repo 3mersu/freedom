@@ -83,6 +83,7 @@
     <string name="webapp_edit">Edit web app</string>
     <string name="webapp_name">Name</string>
     <string name="webapp_url">Address</string>
+    <string name="webapp_tags">Tags (comma-separated)</string>
     <string name="webapp_icon">Icon</string>
     <string name="webapp_choose_icon">Choose icon</string>
     <string name="webapp_remove_icon">Remove icon</string>
