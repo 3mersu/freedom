@@ -3,10 +3,16 @@
 ## 0.4.0 (em desenvolvimento)
 
 ### Web apps na gaveta de apps
-- Cada site salvo no WebApp vira um item próprio na gaveta, numa nova categoria **Web apps**
-  posicionada entre **Sistema** e **Outros**. Tocar abre o site direto no WebApp.
-- Dá pra escolher um **ícone personalizado** por web app (ao adicionar/editar no WebApp); o ícone
-  aparece tanto na lista do WebApp quanto na gaveta. Sem ícone, mostra a inicial do nome.
+- Cada web app vira um item próprio na gaveta, numa nova categoria **Web apps** entre **Sistema**
+  e **Outros**. Tocar abre o site direto no navegador do Freedom.
+- Agora cada web app tem sua **própria pasta** em `Freedom/webapps/<nome>/` (estilo Kali), com
+  `package.info` (nome e endereço) e `icon.png` opcional. Outros arquivos do app podem ficar na
+  mesma pasta. O webapps.json antigo é migrado automaticamente (vira `webapps.json.bak`).
+- O **ícone** é lido de `icon.png`; sem ele, mostra a inicial do nome.
+- Em vez de um app separado pra criar web apps, há um **+** na frente de **Web apps** na gaveta
+  (adicionar) e um **+** na frente de **Apps Android** (abrir o seletor). Toque longo num web app
+  abre editar/remover/trocar ícone.
+- O app WebApp virou só o navegador (aberto pela gaveta); deixou de aparecer como app de criação.
 
 ### Terminal: modo shell do Termux
 - `termux start` (ou `tx start`) entra num modo shell: o prompt vira **freedom@termux** e tudo que
