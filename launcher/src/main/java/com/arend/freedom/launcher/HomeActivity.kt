@@ -20,6 +20,8 @@ import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.FreedomApps
 import com.arend.freedom.core.FreedomPerformance
 import com.arend.freedom.core.FreedomStorage
+import com.arend.freedom.core.WebApp
+import com.arend.freedom.core.WebAppStore
 import com.arend.freedom.core.enterImmersive
 import com.arend.freedom.core.theme.FreedomColors
 import com.arend.freedom.core.theme.FreedomTheme
@@ -64,6 +66,8 @@ class HomeActivity : ComponentActivity() {
     private var capacity by mutableStateOf(16)
     private var desktopLoaded = false
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
+    /** Web-app add/edit dialog: null = closed, a Pair(open, app) where app is null for a new one. */
+    private var webAppDialog by mutableStateOf<Pair<Boolean, WebApp?>?>(null)
 
     private val roleRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
@@ -88,7 +92,11 @@ class HomeActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (locked) return
-                if (pickerApps != null) pickerApps = null else menuOpen = false
+                when {
+                    webAppDialog != null -> webAppDialog = null
+                    pickerApps != null -> pickerApps = null
+                    else -> menuOpen = false
+                }
             }
         })
 
@@ -143,7 +151,16 @@ class HomeActivity : ComponentActivity() {
                         menuOpen = false
                         pickerApps = FreedomApps.allInstalled(this)
                     },
+                    onAddWebApp = { webAppDialog = true to null },
+                    onEditWebApp = { app -> webAppDialog = true to app.tag?.let(WebAppStore::get) },
                 )
+                webAppDialog?.let { (_, app) ->
+                    WebAppDialog(
+                        editing = app,
+                        onDismiss = { webAppDialog = null },
+                        onSaved = { apps = FreedomApps.query(this); refreshKey++ },
+                    )
+                }
                 pickerApps?.let { list ->
                     AddAppsScreen(
                         apps = list,
@@ -205,7 +222,11 @@ class HomeActivity : ComponentActivity() {
     private fun refresh() {
         hasStorage = FreedomStorage.hasAccess()
         FreedomStorage.ensureLayout()
-        if (hasStorage) migrateWallpapers()
+        if (hasStorage) {
+            migrateWallpapers()
+            WebAppStore.migrate()
+            WebAppStore.seedDefaults()
+        }
         colors = FreedomThemes.active()
         apps = FreedomApps.query(this)
         // Drop apps that were uninstalled or removed from the menu.

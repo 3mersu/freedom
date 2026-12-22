@@ -19,4 +19,6 @@
     <string name="icon">Ícone</string>
     <string name="choose_icon">Escolher ícone</string>
     <string name="remove_icon">Remover</string>
+    <string name="saved">Salvo em Web apps</string>
+    <string name="save_failed">Não deu pra salvar (precisa de acesso ao armazenamento)</string>
 </resources>

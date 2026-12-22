@@ -79,4 +79,16 @@
     <string name="file_name_hint">Name</string>
     <string name="file_failed">Could not do that. Check the name and try again.</string>
     <string name="cancel">Cancel</string>
+    <string name="webapp_add">New web app</string>
+    <string name="webapp_edit">Edit web app</string>
+    <string name="webapp_name">Name</string>
+    <string name="webapp_url">Address</string>
+    <string name="webapp_icon">Icon</string>
+    <string name="webapp_choose_icon">Choose icon</string>
+    <string name="webapp_remove_icon">Remove icon</string>
+    <string name="webapp_invalid">Invalid address</string>
+    <string name="webapp_needs_storage">Web apps need storage access. Allow it, then try again.</string>
+    <string name="webapp_delete">Delete</string>
+    <string name="webapp_save">Save</string>
+    <string name="webapp_cancel">Cancel</string>
 </resources>

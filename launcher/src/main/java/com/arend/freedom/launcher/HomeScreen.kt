@@ -85,6 +85,8 @@ fun HomeScreen(
     onAndroidSettings: () -> Unit,
     onExit: () -> Unit,
     onAddApps: () -> Unit,
+    onAddWebApp: () -> Unit = {},
+    onEditWebApp: (FreedomApp) -> Unit = {},
     lite: Boolean = false,
     running: List<FreedomApp> = emptyList(),
     onCloseRunning: (FreedomApp) -> Unit = {},
@@ -158,6 +160,8 @@ fun HomeScreen(
                     onAndroidSettings = onAndroidSettings,
                     onExit = onExit,
                     onAddApps = onAddApps,
+                    onAddWebApp = { onMenuOpenChange(false); onAddWebApp() },
+                    onEditWebApp = { onMenuOpenChange(false); onEditWebApp(it) },
                     onAppOptions = { optionsFor = it },
                     onWidgets = { onMenuOpenChange(false); widgetsOpen = true },
                     onTarget = { target ->
@@ -345,17 +349,22 @@ private fun AppMenu(
     onAppOptions: (FreedomApp) -> Unit = {},
     onWidgets: () -> Unit = {},
     onTarget: (SearchTarget) -> Unit = {},
+    onAddWebApp: () -> Unit = {},
+    onEditWebApp: (FreedomApp) -> Unit = {},
 ) {
     val c = LocalFreedomColors.current
     var query by remember { mutableStateOf("") }
     val searching = query.isNotBlank()
+    // These two categories always show their header (even empty) so their "+" is reachable.
+    val alwaysShown = setOf(FreedomCategory.WEBAPPS, FreedomCategory.ANDROID)
     // Browsing: apps by category. Searching: best matches first, then settings, files, terminal.
     val grouped = if (searching) {
         val ranked = apps.mapNotNull { app -> Search.score(query, app.label)?.let { it to app } }
             .sortedByDescending { it.first }.map { it.second }
         if (ranked.isEmpty()) emptyList() else listOf(null to ranked)
     } else {
-        FreedomCategory.entries.map { cat -> cat to apps.filter { it.category == cat } }.filter { it.second.isNotEmpty() }
+        FreedomCategory.entries.map { cat -> cat to apps.filter { it.category == cat } }
+            .filter { it.second.isNotEmpty() || it.first in alwaysShown }
     }
     val results = rememberSearch(if (searching) query else "")
 
@@ -391,21 +400,45 @@ private fun AppMenu(
         LazyColumn(Modifier.weight(1f, fill = false)) {
             grouped.forEach { (cat, list) ->
                 item(key = "h_${cat?.id}") {
-                    Text(
-                        stringResource(cat?.labelRes() ?: R.string.search_section_apps),
-                        color = c.accent,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 4.dp),
-                    )
+                    // The "+" lets the user add a web app or an Android app right from the drawer.
+                    val onAdd: (() -> Unit)? = when (cat) {
+                        FreedomCategory.WEBAPPS -> onAddWebApp
+                        FreedomCategory.ANDROID -> onAddApps
+                        else -> null
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp, start = 4.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(cat?.labelRes() ?: R.string.search_section_apps),
+                            color = c.accent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                        )
+                        if (onAdd != null) {
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "+",
+                                color = c.accent,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                modifier = Modifier.clickable(onClick = onAdd).padding(horizontal = 8.dp),
+                            )
+                        }
+                    }
                 }
                 // Web apps all share the WebApp tool's package/activity, so key by position
                 // within the category too — otherwise the LazyColumn gets duplicate keys and crashes.
                 itemsIndexed(list, key = { i, app -> "${cat?.id}/$i/${app.packageName}" }) { _, app ->
+                    val webApp = app.category == FreedomCategory.WEBAPPS
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .combinedClickable(onClick = { onLaunch(app) }, onLongClick = { onAppOptions(app) })
+                            .combinedClickable(
+                                onClick = { onLaunch(app) },
+                                onLongClick = { if (webApp) onEditWebApp(app) else onAppOptions(app) },
+                            )
                             .padding(horizontal = 6.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
