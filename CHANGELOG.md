@@ -9,6 +9,9 @@
   de conferência de senha do cabeçalho (PBKDF2-HMAC-SHA256).
 - UI escura com seletor de arquivo, charset, tamanho da senha (1–8) e log em tempo real com
   tentativas por segundo. Entra no menu na categoria **Ataques de Senha**.
+- Modo **wordlist** com lista de senhas comuns embutida no app, além do ataque por charset.
+- Correção: o log de progresso agora atualiza em tempo real durante o ataque (antes ficava
+  parado em 0 até o fim).
 
 ### Web apps: tela cheia e correções
 - Os web apps abrem **em tela cheia**, sem a barra do topo. O botão voltar navega pela página e,

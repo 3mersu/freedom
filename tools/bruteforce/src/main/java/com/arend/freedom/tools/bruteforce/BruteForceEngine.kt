@@ -103,7 +103,9 @@ object BruteForceEngine {
 
     /**
      * Brute-forces every combination of [charset] from [minLen] to [maxLen] characters.
-     * [onProgress] is called periodically with the running count; [shouldStop] lets the UI cancel.
+     * [onProgress] is called on every attempt (it only stores two volatiles, so it's cheap) so
+     * the UI's counter moves from the first try; [shouldStop] lets the UI cancel and is polled
+     * every [STOP_CHECK] attempts to keep the hot loop tight.
      */
     fun attack(
         prepared: Prepared,
@@ -125,14 +127,10 @@ object BruteForceEngine {
                 for (i in 0 until len) buf[i] = chars[idx[i]]
                 val candidate = String(buf)
                 tries++
-                if (verify(prepared, candidate)) {
-                    onProgress(tries, candidate)
-                    return Result(candidate, tries, System.currentTimeMillis() - start)
-                }
-                if (tries % PROGRESS_EVERY == 0L) {
-                    onProgress(tries, candidate)
-                    if (shouldStop()) return Result(null, tries, System.currentTimeMillis() - start)
-                }
+                val hit = verify(prepared, candidate)
+                onProgress(tries, candidate)   // report every attempt so the log stays live
+                if (hit) return Result(candidate, tries, System.currentTimeMillis() - start)
+                if (tries and STOP_CHECK == 0L && shouldStop()) return Result(null, tries, System.currentTimeMillis() - start)
                 // increment odometer; carry from the last digit
                 var pos = len - 1
                 while (pos >= 0) {
@@ -143,6 +141,31 @@ object BruteForceEngine {
                 if (pos < 0) break             // rolled over: this length is exhausted
             }
             if (shouldStop()) return Result(null, tries, System.currentTimeMillis() - start)
+        }
+        return Result(null, tries, System.currentTimeMillis() - start)
+    }
+
+    /**
+     * Tries each entry of a wordlist in order (e.g. the bundled common-passwords file). Blank
+     * lines are skipped. [onProgress] fires on every attempt and [shouldStop] lets the UI cancel.
+     */
+    fun attackWordlist(
+        prepared: Prepared,
+        words: List<String>,
+        onProgress: (tries: Long, lastCandidate: String) -> Unit = { _, _ -> },
+        shouldStop: () -> Boolean = { false },
+    ): Result {
+        val start = System.currentTimeMillis()
+        var tries = 0L
+        if (prepared is Unsupported) return Result(null, 0, 0)
+        for (raw in words) {
+            val w = raw.trim()
+            if (w.isEmpty()) continue
+            tries++
+            val hit = verify(prepared, w)
+            onProgress(tries, w)
+            if (hit) return Result(w, tries, System.currentTimeMillis() - start)
+            if (tries and STOP_CHECK == 0L && shouldStop()) return Result(null, tries, System.currentTimeMillis() - start)
         }
         return Result(null, tries, System.currentTimeMillis() - start)
     }
@@ -372,7 +395,8 @@ object BruteForceEngine {
     // Helpers
     // ---------------------------------------------------------------------------------------
 
-    private const val PROGRESS_EVERY = 25_000L
+    /** Poll the cancel flag this often (power-of-two mask), so the hot loop stays tight. */
+    private const val STOP_CHECK = 0xFFL
     private val RAR5_SIG = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00)
     private val RAR4_SIG = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00)
 

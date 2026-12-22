@@ -4,6 +4,12 @@
     <string name="subtitle">Recupera senhas de ZIP/RAR offline</string>
     <string name="target_file">Arquivo (.zip / .rar)</string>
     <string name="pick_file">Escolher arquivo…</string>
+    <string name="mode">Modo de ataque</string>
+    <string name="mode_charset">Charset</string>
+    <string name="mode_wordlist">Wordlist</string>
+    <string name="wordlist">Lista de senhas interna</string>
+    <string name="wordlist_count">%1$d senhas comuns embutidas no app</string>
+    <string name="attack_started_wordlist">Ataque por wordlist iniciado — %1$d senhas</string>
     <string name="charset">Conjunto de caracteres</string>
     <string name="cs_digits">0-9</string>
     <string name="cs_lower">a-z</string>

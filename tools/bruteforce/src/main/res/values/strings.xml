@@ -4,6 +4,12 @@
     <string name="subtitle">Recover ZIP/RAR passwords offline</string>
     <string name="target_file">Archive (.zip / .rar)</string>
     <string name="pick_file">Choose archive…</string>
+    <string name="mode">Attack mode</string>
+    <string name="mode_charset">Charset</string>
+    <string name="mode_wordlist">Wordlist</string>
+    <string name="wordlist">Built-in wordlist</string>
+    <string name="wordlist_count">%1$d common passwords bundled in the app</string>
+    <string name="attack_started_wordlist">Wordlist attack started — %1$d passwords</string>
     <string name="charset">Charset</string>
     <string name="cs_digits">0-9</string>
     <string name="cs_lower">a-z</string>
