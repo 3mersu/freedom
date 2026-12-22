@@ -2,6 +2,18 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Sistema de arquivos padrão
+- O Freedom agora vem com um sistema de arquivos padrão: **39 web apps** (OSINT, CTF, pentest…),
+  com tags, e **11 wallpapers**. Entra nos dois modos de instalação (personalizado e completo).
+- O instalador **baixa o bundle do idioma escolhido** (inglês ou português) e extrai na pasta
+  Freedom ao final da instalação, sem nunca sobrescrever o que o usuário já tem.
+- Nomes dos apps ficam em inglês nas duas versões; só as tags mudam de idioma.
+- Removida a separação "wallpapers do sistema / do usuário": as Configurações listam simplesmente
+  o que está na pasta `Freedom/wallpapers`.
+- A área de trabalho passou de `Freedom/Desktop` para `Freedom/home/Desktop` (os arquivos antigos
+  são movidos sozinhos).
+- Tirado o lixo de rastreamento de URLs de dois web apps, e a Wikipedia saiu dos padrões.
+
 ### Web apps: abrir, tags e busca
 - Corrigido: os web apps não abriam. O navegador WebApp ficou invisível ao launcher por causa da
   visibilidade de pacotes do Android 11+; o launcher agora o declara e consegue abrir cada web app.

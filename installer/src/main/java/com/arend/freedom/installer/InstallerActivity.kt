@@ -62,6 +62,7 @@ import com.arend.freedom.core.FreedomLocale
 import com.arend.freedom.core.FreedomStorage
 import com.arend.freedom.core.Catalog
 import com.arend.freedom.core.CatalogApp
+import com.arend.freedom.core.FilesystemSeed
 import com.arend.freedom.core.PackageInstall
 import androidx.compose.runtime.remember
 import com.arend.freedom.core.ui.ToolField
@@ -107,6 +108,7 @@ class InstallerActivity : ComponentActivity() {
     private val status = mutableStateMapOf<String, Status>()
     private var theme by mutableStateOf(FreedomThemes.Eagle)
     private var installing by mutableStateOf(false)
+    private var seedingFs by mutableStateOf(false)
 
     // Last screen: manage the installed system.
     private var systemApps by mutableStateOf<List<String>>(emptyList())
@@ -644,6 +646,7 @@ class InstallerActivity : ComponentActivity() {
                 )
             }
         }
+        if (seedingFs) Body(stringResource(R.string.seeding_filesystem))
         if (!installing && status.values.any { it == Status.FAILED }) Body(stringResource(R.string.some_failed))
     }
 
@@ -678,6 +681,13 @@ class InstallerActivity : ComponentActivity() {
                 }.getOrElse { PackageInstall.Result.Failure(it.message ?: "error") }
                 apk.delete()
                 status[app.id] = if (result is PackageInstall.Result.Success) Status.DONE else Status.FAILED
+            }
+            // Seed the default Freedom folder (web apps, wallpapers) for the chosen language. Best
+            // effort: never blocks finishing, and never overwrites files the user already has.
+            if (!resetting && status.values.none { it == Status.FAILED }) {
+                seedingFs = true
+                withContext(Dispatchers.IO) { runCatching { FilesystemSeed.seed(this@InstallerActivity, language) } }
+                seedingFs = false
             }
             installing = false
             refreshSystemApps()
