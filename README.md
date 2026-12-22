@@ -22,7 +22,7 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 | Cofre | `com.arend.freedom.tools.vault` | Cofre de senhas offline (AES-256-GCM + senha mestra), gerador de senhas, backup criptografado |
 | Auditor web | `com.arend.freedom.tools.webaudit` | Verificação passiva de segurança de sites: HTTPS, certificado, cabeçalhos, cookies; nota e correções |
 | Instalador | `com.arend.freedom.installer` | Assistente: idioma, licença, permissões, escolha dos apps do `repo/index.json` com espaço necessário x livre, tema, download e instalação, tela inicial |
-| Loja | `com.arend.freedom.updater` | Loja de apps: catálogo oficial e da comunidade por categoria, com busca; aba "Meus apps" para atualizar e desinstalar |
+| Freedom Store | `com.arend.freedom.updater` | Loja de apps: catálogo oficial e da comunidade por categoria, com busca; aba "Meus apps" para atualizar e desinstalar |
 | Settings | `com.arend.freedom.settings` | Temas, papéis de parede (importar imagem), idioma EN/PT para todos os apps, apps do menu, informações do sistema, sair do Freedom |
 
 ## Instalar
