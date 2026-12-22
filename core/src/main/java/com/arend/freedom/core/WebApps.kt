@@ -16,7 +16,13 @@ import java.io.File
  * Any other files the app needs can sit in the same folder. The icon is read from icon.png;
  * when it is missing the launcher falls back to a default icon.
  */
-data class WebApp(val slug: String, val name: String, val url: String) {
+data class WebApp(
+    val slug: String,
+    val name: String,
+    val url: String,
+    /** Free-form tags, searchable in the launcher (e.g. "capture the flag", "training"). */
+    val tags: List<String> = emptyList(),
+) {
     val dir: File get() = File(FreedomStorage.webapps, slug)
     val iconFile: File get() = File(dir, "icon.png")
     fun icon(): File? = iconFile.takeIf { it.isFile }
@@ -48,26 +54,42 @@ object WebAppStore {
         val props = runCatching { info.readText() }.getOrNull()?.let(::parseInfo) ?: return null
         val url = Sites.normalizeUrl(props["url"].orEmpty()) ?: return null
         val name = props["name"].orEmpty().ifBlank { Sites.hostOf(url) }
-        return WebApp(dir.name, name, url)
+        return WebApp(dir.name, name, url, parseTags(props["tags"]))
     }
+
+    /** "a, b , c" -> ["a", "b", "c"], dropping blanks. */
+    fun parseTags(raw: String?): List<String> =
+        raw.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
     /**
      * Creates or updates a web app. Returns the saved app, or null when it could not be written
      * (no storage access, or a bad URL). When [slug] is null a new folder is created from the name.
      */
-    fun save(context: Context, name: String, url: String, iconUri: Uri?, slug: String? = null): WebApp? {
+    fun save(
+        context: Context,
+        name: String,
+        url: String,
+        iconUri: Uri?,
+        tags: List<String> = emptyList(),
+        slug: String? = null,
+    ): WebApp? {
         if (!FreedomStorage.ensureLayout()) return null
         val cleanUrl = Sites.normalizeUrl(url) ?: return null
         val cleanName = name.trim().ifEmpty { Sites.hostOf(cleanUrl) }
+        val cleanTags = tags.map { it.trim() }.filter { it.isNotEmpty() }
         val useSlug = slug ?: uniqueSlug(cleanName)
         val dir = File(FreedomStorage.webapps, useSlug)
         val ok = runCatching {
             dir.mkdirs()
-            File(dir, INFO).writeText("name=$cleanName\nurl=$cleanUrl\n")
+            File(dir, INFO).writeText(buildString {
+                append("name=$cleanName\n")
+                append("url=$cleanUrl\n")
+                if (cleanTags.isNotEmpty()) append("tags=${cleanTags.joinToString(", ")}\n")
+            })
         }.isSuccess
         if (!ok) return null
         if (iconUri != null) copyIcon(context, dir, iconUri)
-        return WebApp(useSlug, cleanName, cleanUrl)
+        return WebApp(useSlug, cleanName, cleanUrl, cleanTags)
     }
 
     fun remove(slug: String): Boolean {

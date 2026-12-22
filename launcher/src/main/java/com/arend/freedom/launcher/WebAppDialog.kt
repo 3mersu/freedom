@@ -47,6 +47,7 @@ fun WebAppDialog(editing: WebApp?, onDismiss: () -> Unit, onSaved: () -> Unit) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(editing?.name ?: "") }
     var url by remember { mutableStateOf(editing?.url ?: "") }
+    var tags by remember { mutableStateOf(editing?.tags?.joinToString(", ") ?: "") }
     var iconUri by remember { mutableStateOf<Uri?>(null) }
     var keepIcon by remember { mutableStateOf(editing?.icon() != null) }
     var error by remember { mutableStateOf<Int?>(null) }
@@ -77,6 +78,9 @@ fun WebAppDialog(editing: WebApp?, onDismiss: () -> Unit, onSaved: () -> Unit) {
                 ToolField(url, { url = it; error = null }, "example.com")
                 error?.let { Text(stringResource(it), color = c.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
                 Spacer(Modifier.padding(4.dp))
+                ToolLabel(stringResource(R.string.webapp_tags))
+                ToolField(tags, { tags = it }, "ctf, training, hacker")
+                Spacer(Modifier.padding(4.dp))
                 ToolLabel(stringResource(R.string.webapp_icon))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (preview != null) {
@@ -104,7 +108,8 @@ fun WebAppDialog(editing: WebApp?, onDismiss: () -> Unit, onSaved: () -> Unit) {
         confirmButton = {
             TextButton(onClick = {
                 if (Sites.normalizeUrl(url) == null) { error = R.string.webapp_invalid; return@TextButton }
-                val saved = WebAppStore.save(context, name, url, iconUri, slug = editing?.slug)
+                val tagList = WebAppStore.parseTags(tags)
+                val saved = WebAppStore.save(context, name, url, iconUri, tagList, slug = editing?.slug)
                 if (saved == null) { error = R.string.webapp_needs_storage; return@TextButton }
                 // Edit where the user cleared the icon: drop the file too.
                 if (editing != null && iconUri == null && !keepIcon) WebAppStore.clearIcon(saved.slug)

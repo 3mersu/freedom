@@ -15,4 +15,10 @@ class SitesTest {
     }
 
     @Test fun host() = assertEquals("example.com", Sites.hostOf("https://user@example.com:8080/p?q"))
+
+    @Test fun tags() {
+        assertEquals(listOf("capture the flag", "hacker", "training"), WebAppStore.parseTags("capture the flag, hacker ,  training"))
+        assertEquals(emptyList<String>(), WebAppStore.parseTags(null))
+        assertEquals(emptyList<String>(), WebAppStore.parseTags("  , ,"))
+    }
 }

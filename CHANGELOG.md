@@ -2,6 +2,13 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Web apps: abrir, tags e busca
+- Corrigido: os web apps não abriam. O navegador WebApp ficou invisível ao launcher por causa da
+  visibilidade de pacotes do Android 11+; o launcher agora o declara e consegue abrir cada web app.
+- Cada web app aceita **tags** no `package.info` (linha `tags=capture the flag, hacker, training`).
+- A busca da gaveta agora acha apps por **nome, tags e pacote** (não só pelo nome).
+- No diálogo de adicionar/editar web app há um campo de **tags** (separadas por vírgula).
+
 ### Freedom Store (antes: Atualizador)
 - O nome é **Freedom Store** em qualquer idioma. Os outros apps passam a ter nome só em inglês na
   próxima atualização de cada um.
