@@ -14,8 +14,8 @@ filesystem/
     home/Desktop/        empty (the desktop lives here)
     themes/              empty
   lang/
-    en/webapps/<slug>/package.info   name, url, tags (English)
-    pt/webapps/<slug>/package.info   name, url, tags (Portuguese)
+    en/webapps/<slug>/package.info   name, url, tags
+    pt/webapps/<slug>/package.info   name, url, tags
 ```
 
 Each `package.info` is plain `key=value` lines:
@@ -23,8 +23,10 @@ Each `package.info` is plain `key=value` lines:
 ```
 name=CTF Time
 url=https://ctftime.org/
-tags=ctf, capture the flag, training, events
+tags=ctftime, ctf, capture_the_flag, ...
 ```
 
-App **names stay in English** in both languages; only the tags differ. Build the bundles locally
-with `bash .github/scripts/filesystem.sh` (writes `dist/freedom-fs-en.zip` and `dist/freedom-fs-pt.zip`).
+App **names stay in English** in both languages. Tags are the project's own curated set and are the
+same in both builds for now; the Portuguese build may add translations later without removing any.
+Build the bundles locally with `bash .github/scripts/filesystem.sh` (writes
+`dist/freedom-fs-en.zip` and `dist/freedom-fs-pt.zip`).

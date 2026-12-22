@@ -1,3 +1,3 @@
 name=Full Hunt
 url=https://fullhunt.io/
-tags=attack surface, recon, osint, domains
+tags=fullhunt, attack_surface, attack_surface_management, asm, asset_discovery, asset, subdomain, domain, host, port, exposed, vulnerability, scan, monitoring, recon, enumeration, osint, api, security, cybersecurity

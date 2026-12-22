@@ -1,0 +1,3 @@
+name=SSL Labs
+url=https://ssllabs.com
+tags=ssllabs, qualys, ssl, tls, https, certificate, certificado, chain, root, intermediate, public_key, private_key, rsa, ecdsa, ecdh, dh, key_size, key_length, cipher, cipher_suites, protocol, tls1_3, tls1_2, tls1_1, tls1_0, sslv3, handshake, ocsp, ocsp_stapling, crl, certificate_transparency, sni, hsts, hpkp, http2, http, server_test, assessment, grade, score, a_plus, a, b, c, vulnerability, heartbleed, poodle, beast, freak, drown, robot, renegotiation, forward_secrecy, pfs, compliance, pci, nist, best_practices, configuration, hardening, apache, nginx, iis, lighttpd, openssl, governance, audit, monitoring, report, logs, client_support, plugins, scan_history, auto_renew, letsencrypt, ca, trust
