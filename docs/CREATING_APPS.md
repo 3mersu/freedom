@@ -70,6 +70,7 @@ release, GitHub Pages, any static host):
       "description": { "en": "Quick notes", "pt": "Notas rápidas" },
       "category": "utilities",
       "version": 3,
+      "icon": "https://github.com/ana/notes/raw/main/icon.png",
       "apk": "https://github.com/ana/notes/releases/download/v3/notes.apk"
     }
   ]
@@ -77,6 +78,8 @@ release, GitHub Pages, any static host):
 ```
 
 - `version` is your APK's `versionCode`; when it goes up, the installer offers the update.
+- `icon` (optional) is an `https://` link to a square PNG (192×192 is enough), at most 1 MB. The
+  store shows it before the app is installed; without it, the app gets a tile with its initial.
 - `category` uses the menu ids: `info_gathering`, `web`, `passwords`, `wireless`, `network`,
   `utilities`, `system`, `other`.
 - Rules the installer enforces: APK links must be `https://`; package names starting with

@@ -48,7 +48,7 @@
     <string name="taskbar_running_on">Shown next to the favorites</string>
     <string name="taskbar_running_off">Off: favorites only</string>
     <string name="updates">Check for updates</string>
-    <string name="updates_summary">Opens the installer with the apps that changed</string>
+    <string name="updates_summary">Opens the store with the apps that changed</string>
     <string name="wp_eagle">Eagle</string>
     <string name="wp_grid">Grid</string>
     <string name="wp_circuit">Circuit</string>

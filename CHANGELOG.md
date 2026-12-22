@@ -2,6 +2,17 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Loja Freedom (antes: Atualizador)
+- O Atualizador virou uma loja: apps separados por categoria, busca (ignora acentos), filtro por
+  categoria e uma página para cada app com descrição, versão, tamanho e origem.
+- Nova aba **Meus apps**: atualizar (um ou todos), abrir e desinstalar. Launcher, Configurações e a
+  própria loja são do sistema e não têm o botão de desinstalar.
+- Dá pra tocar em vários apps: eles entram numa fila, com o progresso do download.
+- Os catálogos aceitam `icon` (PNG por https), mostrado antes de instalar.
+- Antes de instalar, a loja confere se o APK baixado é mesmo do pacote anunciado no catálogo.
+- "Verificar atualizações" nas Configurações abre a loja direto em **Meus apps**.
+- O pacote continua `com.arend.freedom.updater`, então a loja chega como atualização normal.
+
 ### Barra de tarefas só com favoritos
 - A barra mostra apenas os apps que você escolheu: segure um app e toque em **Adicionar à barra de tarefas**.
 - Os apps abertos não aparecem mais por padrão; dá pra religar em Configurações.

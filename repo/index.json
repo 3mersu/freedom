@@ -16,7 +16,8 @@
       "category": "system",
       "required": true,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-launcher.apk",
-      "essential": true
+      "essential": true,
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/launcher.png"
     },
     {
       "id": "terminal",
@@ -31,7 +32,8 @@
       },
       "category": "system",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-terminal.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-terminal.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/terminal.png"
     },
     {
       "id": "settings",
@@ -47,7 +49,8 @@
       "category": "system",
       "required": true,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-settings.apk",
-      "essential": true
+      "essential": true,
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/settings.png"
     },
     {
       "id": "installer",
@@ -62,23 +65,25 @@
       },
       "category": "system",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/installer.png"
     },
     {
       "id": "updater",
       "package": "com.arend.freedom.updater",
       "name": {
-        "en": "Freedom Updater",
-        "pt": "Atualizador Freedom"
+        "en": "Freedom Store",
+        "pt": "Loja Freedom"
       },
       "description": {
-        "en": "Keeps the Freedom apps up to date and installs official and community apps.",
-        "pt": "Mantém os apps do Freedom atualizados e instala apps oficiais e da comunidade."
+        "en": "App store: install Freedom and community apps by category, update and uninstall.",
+        "pt": "Loja de apps: instala apps do Freedom e da comunidade por categoria, atualiza e desinstala."
       },
       "category": "system",
       "required": false,
       "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-updater.apk",
-      "essential": true
+      "essential": true,
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/updater.png"
     },
     {
       "id": "hash",
@@ -93,7 +98,8 @@
       },
       "category": "utilities",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-hash.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-hash.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/hash.png"
     },
     {
       "id": "find",
@@ -108,7 +114,8 @@
       },
       "category": "utilities",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-find.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-find.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/find.png"
     },
     {
       "id": "editor",
@@ -123,7 +130,8 @@
       },
       "category": "utilities",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-editor.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-editor.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/editor.png"
     },
     {
       "id": "files",
@@ -138,7 +146,8 @@
       },
       "category": "utilities",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-files.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-files.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/files.png"
     },
     {
       "id": "webapp",
@@ -153,7 +162,8 @@
       },
       "category": "web",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webapp.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webapp.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/webapp.png"
     },
     {
       "id": "devweb",
@@ -168,7 +178,8 @@
       },
       "category": "web",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-devweb.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-devweb.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/devweb.png"
     },
     {
       "id": "usbwriter",
@@ -183,7 +194,8 @@
       },
       "category": "utilities",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-usbwriter.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-usbwriter.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/usbwriter.png"
     },
     {
       "id": "scanner",
@@ -198,7 +210,8 @@
       },
       "category": "system",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-scanner.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-scanner.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/scanner.png"
     },
     {
       "id": "vault",
@@ -213,7 +226,8 @@
       },
       "category": "passwords",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-vault.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-vault.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/vault.png"
     },
     {
       "id": "webaudit",
@@ -228,7 +242,8 @@
       },
       "category": "web",
       "required": false,
-      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webaudit.apk"
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-webaudit.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/webaudit.png"
     }
   ]
 }
