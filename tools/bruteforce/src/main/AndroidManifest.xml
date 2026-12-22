@@ -2,13 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        Read-only storage access. On Android 13+ the archive is opened through the Storage
-        Access Framework (ActivityResultContracts.OpenDocument), which needs no permission;
-        these cover older versions where READ_EXTERNAL_STORAGE is still required.
+        Storage read access is inherited from :core (READ_EXTERNAL_STORAGE up to API 29,
+        plus MANAGE_EXTERNAL_STORAGE), so it isn't redeclared here. On Android 13+ the archive
+        is opened through the Storage Access Framework (ActivityResultContracts.OpenDocument),
+        which needs no permission at all.
     -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
 
     <application
         android:label="@string/app_name"
