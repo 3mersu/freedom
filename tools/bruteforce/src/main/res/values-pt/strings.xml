@@ -9,6 +9,10 @@
     <string name="mode_wordlist">Wordlist</string>
     <string name="wordlist">Lista de senhas interna</string>
     <string name="wordlist_count">%1$d senhas comuns embutidas no app</string>
+    <string name="wordlist_custom">%1$s · %2$d senhas</string>
+    <string name="choose_wordlist">Escolher wordlist…</string>
+    <string name="use_builtin">Usar a interna</string>
+    <string name="wordlist_loaded">Wordlist %1$s carregada (%2$d senhas)</string>
     <string name="attack_started_wordlist">Ataque por wordlist iniciado — %1$d senhas</string>
     <string name="charset">Conjunto de caracteres</string>
     <string name="cs_digits">0-9</string>

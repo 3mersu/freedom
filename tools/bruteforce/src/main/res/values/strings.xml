@@ -9,6 +9,10 @@
     <string name="mode_wordlist">Wordlist</string>
     <string name="wordlist">Built-in wordlist</string>
     <string name="wordlist_count">%1$d common passwords bundled in the app</string>
+    <string name="wordlist_custom">%1$s · %2$d passwords</string>
+    <string name="choose_wordlist">Choose wordlist…</string>
+    <string name="use_builtin">Use built-in</string>
+    <string name="wordlist_loaded">Loaded wordlist %1$s (%2$d passwords)</string>
     <string name="attack_started_wordlist">Wordlist attack started — %1$d passwords</string>
     <string name="charset">Charset</string>
     <string name="cs_digits">0-9</string>
