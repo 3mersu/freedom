@@ -75,6 +75,8 @@ class MainActivity : FreedomActivity() {
         var fileName by remember { mutableStateOf("") }
         var status by remember { mutableStateOf("") }
         var mode by remember { mutableStateOf(Mode.CHARSET) }
+        var customWords by remember { mutableStateOf<List<String>>(emptyList()) }
+        var customWordsName by remember { mutableStateOf("") }
         var charset by remember { mutableStateOf(CHARSET_ALNUM_LOWER) }
         var maxLen by remember { mutableStateOf(4f) }
         var active by remember { mutableStateOf(false) }
@@ -100,6 +102,21 @@ class MainActivity : FreedomActivity() {
                 runOnUiThread {
                     status = describe(p)
                     logLine(status)
+                }
+            }.start()
+        }
+
+        val wordlistPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            val name = uri.lastPathSegment?.substringAfterLast('/').orEmpty()
+            Thread {
+                val lines = runCatching {
+                    contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readLines() }
+                }.getOrDefault(emptyList()).map { it.trim() }.filter { it.isNotEmpty() }
+                runOnUiThread {
+                    customWords = lines
+                    customWordsName = name
+                    logLine(getString(R.string.wordlist_loaded, name, lines.size))
                 }
             }.start()
         }
@@ -164,7 +181,21 @@ class MainActivity : FreedomActivity() {
                 )
             } else {
                 ToolLabel(stringResource(R.string.wordlist))
-                Text(stringResource(R.string.wordlist_count, wordlist.size), color = c.textDim, fontSize = 12.sp)
+                if (customWords.isEmpty()) {
+                    Text(stringResource(R.string.wordlist_count, wordlist.size), color = c.textDim, fontSize = 12.sp)
+                } else {
+                    Text(stringResource(R.string.wordlist_custom, customWordsName, customWords.size), color = c.accent, fontSize = 12.sp)
+                }
+                ToolButtons {
+                    ToolButton(stringResource(R.string.choose_wordlist), primary = false) {
+                        if (!running) wordlistPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*"))
+                    }
+                    if (customWords.isNotEmpty()) {
+                        ToolButton(stringResource(R.string.use_builtin), primary = false) {
+                            if (!running) { customWords = emptyList(); customWordsName = "" }
+                        }
+                    }
+                }
             }
 
             Row(Modifier.fillMaxWidth()) {
@@ -173,7 +204,7 @@ class MainActivity : FreedomActivity() {
                     ToolButton(stringResource(R.string.start_attack), enabled = canStart && !running) {
                         val target = prepared ?: return@ToolButton
                         if (mode == Mode.WORDLIST) {
-                            val words = wordlist
+                            val words = if (customWords.isNotEmpty()) customWords else wordlist
                             logLine(getString(R.string.attack_started_wordlist, words.size))
                             begin { BruteForceEngine.attackWordlist(target, words, { t, last -> tries = t; lastCandidate = last }, { stopRequested }) }
                         } else {
