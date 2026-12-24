@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Port Scanner</string>
+    <string name="subtitle">Find open TCP and UDP ports on a host</string>
+    <string name="host">Host or IP</string>
+    <string name="host_hint">192.168.0.1 or example.com</string>
+    <string name="protocol">Protocol</string>
+    <string name="ports">Ports</string>
+    <string name="ports_invalid">Use ports from 1 to 65535, like 22,80,8000-8100</string>
+    <string name="preset_common">Common</string>
+    <string name="preset_all">All</string>
+    <string name="concurrency">Simultaneous connections: %1$d</string>
+    <string name="timeout">Timeout per port: %1$d ms</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="resolving">Resolving %1$s…</string>
+    <string name="progress">%1$d/%2$d (%3$d%%) · port %4$d · open: %5$d</string>
+    <string name="log">Log</string>
+    <string name="log_start">Scanning %1$s — %2$d %3$s ports</string>
+    <string name="log_open">✓ %1$s open  %2$s</string>
+    <string name="unknown_service">unknown</string>
+    <string name="log_done">Finished in %1$s s\n%2$d open, %3$d closed, %4$d no response</string>
+    <string name="log_stopped">Stopped after %1$s s\n%2$d open, %3$d closed, %4$d no response</string>
+    <string name="log_more">… and %1$d more open ports</string>
+    <string name="log_unreachable">%1$d ports could not be tested: network or host unreachable</string>
+    <string name="error_host">✗ Could not find the host %1$s</string>
+    <string name="udp_note">UDP only confirms a port when the service replies. \"No response\" can mean open or filtered.</string>
+    <string name="disclaimer">Only scan devices and servers that are yours or that you have permission to test.</string>
+</resources>

@@ -2,6 +2,15 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Port Scanner
+- Encontra portas **TCP e UDP** abertas em um host ou IP, com sockets diretos em Kotlin: sem root,
+  sem `Runtime.exec` e sem binários externos.
+- Portas comuns, 1-1000, todas ou uma lista própria (`22,80,8000-8100`), com ajuste de conexões
+  simultâneas e de tempo limite.
+- Progresso e log em tempo real, com o serviço comum de cada porta aberta. **Parar** interrompe na
+  hora, e girar a tela não cancela o scan.
+- Entra no menu na categoria **Coleta de Informações**.
+
 ### Novo app: Bruteforce (Zip/Rar)
 - Recuperação de senha **offline** para seus próprios arquivos **ZIP** (ZipCrypto) e **RAR5**.
 - Leitura binária direta, sem `Runtime.exec` e sem bibliotecas externas: o ZIP é validado pelo
