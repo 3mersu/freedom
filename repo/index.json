@@ -118,6 +118,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/bruteforce.png"
     },
     {
+      "id": "portscanner",
+      "package": "com.arend.freedom.tools.portscanner",
+      "name": {
+        "en": "Port Scanner",
+        "pt": "Port Scanner"
+      },
+      "description": {
+        "en": "Finds open TCP and UDP ports on a host and names the usual service of each one.",
+        "pt": "Encontra portas TCP e UDP abertas em um host e mostra o serviço comum de cada uma."
+      },
+      "category": "info_gathering",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-portscanner.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/portscanner.png"
+    },
+    {
       "id": "find",
       "package": "com.arend.freedom.tools.find",
       "name": {
