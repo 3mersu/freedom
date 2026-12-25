@@ -134,6 +134,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/portscanner.png"
     },
     {
+      "id": "wordlist",
+      "package": "com.arend.freedom.tools.wordlist",
+      "name": {
+        "en": "Wordlist Generator",
+        "pt": "Wordlist Generator"
+      },
+      "description": {
+        "en": "Builds password/word lists (charset combos, CUPP/John word mangling, list transform) and saves them for the Bruteforce tool.",
+        "pt": "Cria listas de senhas/palavras (charset, mangling de palavras estilo CUPP/John e transformação de lista) e salva para o Bruteforce."
+      },
+      "category": "passwords",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-wordlist.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/wordlist.png"
+    },
+    {
       "id": "find",
       "package": "com.arend.freedom.tools.find",
       "name": {
