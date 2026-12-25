@@ -102,6 +102,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/hash.png"
     },
     {
+      "id": "encoder",
+      "package": "com.arend.freedom.tools.encoder",
+      "name": {
+        "en": "Encoder/Decoder",
+        "pt": "Encoder/Decoder"
+      },
+      "description": {
+        "en": "Encodes and decodes Base64, Hex, URL and ROT13, and reads JWT tokens, offline.",
+        "pt": "Codifica e decodifica Base64, Hex, URL e ROT13, e lê tokens JWT, offline."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-encoder.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/encoder.png"
+    },
+    {
       "id": "bruteforce",
       "package": "com.arend.freedom.tools.bruteforce",
       "name": {
