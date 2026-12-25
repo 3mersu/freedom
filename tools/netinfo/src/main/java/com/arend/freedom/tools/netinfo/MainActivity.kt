@@ -157,10 +157,19 @@ private fun HostSearch(
     val subnet = Subnet.parse(range)
 
     ToolLabel(stringResource(R.string.hosts))
-    ToolField(range, { typed = it }, "192.168.0.0/24")
-    if (range.isEmpty()) Text(stringResource(R.string.no_lan), color = c.textDim, fontSize = 12.sp)
+    // A pasted box may bring several lines, and the field would only show the first one.
+    ToolField(range, { typed = it.lineSequence().first() }, "192.168.0.0/24")
+    if (range.isEmpty() && suggested.isEmpty()) Text(stringResource(R.string.no_lan), color = c.textDim, fontSize = 12.sp)
     else if (subnet == null) {
         Text(stringResource(R.string.range_invalid, Subnet.MIN_PREFIX), color = c.textDim, fontSize = 12.sp)
+    }
+    if (suggested.isNotEmpty() && range != suggested) {
+        ToolButtons {
+            ToolButton(stringResource(R.string.use_my_network, suggested), primary = false) {
+                focus.clearFocus()
+                typed = null
+            }
+        }
     }
     ToolButtons {
         ToolButton(stringResource(R.string.search), enabled = !s.running && subnet != null) {
