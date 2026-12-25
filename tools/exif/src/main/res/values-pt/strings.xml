@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EXIF Metadata Viewer</string>
-    <string name="subtitle">O que uma foto revela: local, data, câmera e mais, offline</string>
-    <string name="pick">Escolher fotos</string>
+    <string name="app_name">Metadata Viewer</string>
+    <string name="subtitle">O que um arquivo revela: autor, datas, local, câmera e mais, offline</string>
+    <string name="pick">Escolher arquivos</string>
     <string name="file">Arquivo</string>
     <string name="name">Nome</string>
     <string name="size">Tamanho</string>
-    <string name="type">Tipo</string>
+    <string name="type">Tipo declarado</string>
     <string name="dimensions">Dimensões</string>
     <string name="location">Localização</string>
     <string name="coordinates">Coordenadas</string>
@@ -14,13 +14,13 @@
     <string name="direction">Direção</string>
     <string name="open_map">Abrir no mapa</string>
     <string name="copy_coordinates">Copiar</string>
-    <string name="no_location">Esta foto não tem posição de GPS.</string>
+    <string name="no_location">Este arquivo não tem posição de GPS.</string>
     <string name="location_hidden">Nenhuma posição de GPS encontrada, mas o Android a esconde de apps sem permissão. Permita para ter certeza.</string>
     <string name="allow_location">Permitir localização das fotos</string>
     <string name="summary">Resumo</string>
-    <string name="no_metadata">Sem dados de câmera, data ou autor. Eles podem ter sido removidos: redes sociais e apps de mensagem costumam fazer isso.</string>
+    <string name="no_metadata">Sem dados de autor, data ou aparelho. Eles podem ter sido removidos: redes sociais e apps de mensagem costumam fazer isso.</string>
     <string name="taken">Tirada em</string>
-    <string name="modified">Modificada em</string>
+    <string name="modified">Modificado em</string>
     <string name="gps_time">Hora do GPS</string>
     <string name="camera">Câmera</string>
     <string name="lens">Lente</string>
@@ -34,7 +34,24 @@
     <string name="show_all">Ver todos os dados</string>
     <string name="hide_all">Ocultar dados</string>
     <string name="copy_report">Copiar relatório</string>
-    <string name="open_failed">Não foi possível abrir esta foto.</string>
-    <string name="unsupported">Este formato não é suportado ou o arquivo está danificado.</string>
-    <string name="disclaimer">Toque em uma caixa para copiar. As fotos não saem do seu aparelho. Metadados podem ser editados ou falsificados, então confirme com outras fontes.</string>
+    <string name="open_failed">Não foi possível abrir este arquivo.</string>
+    <string name="unsupported">Nada mais a ler: este formato não tem metadados conhecidos ou o arquivo está danificado.</string>
+    <string name="disclaimer">Toque em uma caixa para copiar. Os arquivos não saem do seu aparelho. Metadados podem ser editados ou falsificados, então confirme com outras fontes.</string>
+    <string name="kind">Tipo real</string>
+    <string name="unknown">não identificado</string>
+    <string name="file_date">Data do arquivo</string>
+    <string name="disguised">A extensão não combina com o conteúdo. Tipo real: %1$s</string>
+    <string name="too_large">Este PDF é grande demais para ser examinado no celular.</string>
+    <string name="title">Título</string>
+    <string name="subject">Assunto</string>
+    <string name="keywords">Palavras-chave</string>
+    <string name="last_author">Salvo por último por</string>
+    <string name="company">Empresa</string>
+    <string name="created">Criado em</string>
+    <string name="printed">Impresso em</string>
+    <string name="album">Álbum</string>
+    <string name="duration">Duração</string>
+    <string name="pages">Páginas</string>
+    <string name="revisions">Revisões</string>
+    <string name="template">Modelo</string>
 </resources>

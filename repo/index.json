@@ -153,12 +153,12 @@
       "id": "exif",
       "package": "com.arend.freedom.tools.exif",
       "name": {
-        "en": "EXIF Metadata Viewer",
-        "pt": "EXIF Metadata Viewer"
+        "en": "Metadata Viewer",
+        "pt": "Metadata Viewer"
       },
       "description": {
-        "en": "Shows what a photo reveals: GPS position, date, camera, software and every hidden tag, offline.",
-        "pt": "Mostra o que uma foto revela: posição de GPS, data, câmera, programa e todos os dados ocultos, offline."
+        "en": "Shows what any file reveals: real type, hashes, author, dates, GPS and hidden tags of photos, PDFs, documents, audio and video, offline.",
+        "pt": "Mostra o que qualquer arquivo revela: tipo real, hashes, autor, datas, GPS e dados ocultos de fotos, PDFs, documentos, áudio e vídeo, offline."
       },
       "category": "info_gathering",
       "required": false,

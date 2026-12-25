@@ -1,15 +1,14 @@
 package com.arend.freedom.tools.exif
 
-import com.arend.freedom.tools.exif.PhotoReport.Companion.clean
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class PhotoReportTest {
+class PhotoReaderTest {
     private fun open(name: String) =
-        PhotoReport.read(checkNotNull(javaClass.getResourceAsStream("/$name")) { name })
+        PhotoReader.read(checkNotNull(javaClass.getResourceAsStream("/$name")) { name })
 
     @Test
     fun readsPositionWithHemispheres() {
@@ -47,25 +46,25 @@ class PhotoReportTest {
 
     @Test
     fun rejectsFilesThatAreNotImages() {
-        assertThrows(Exception::class.java) { PhotoReport.read("just some text, not a photo".byteInputStream()) }
+        assertThrows(Exception::class.java) { PhotoReader.read("just some text, not a photo".byteInputStream()) }
     }
 
     @Test
     fun joinsMakeAndModel() {
-        assertEquals("samsung SM-S918B", PhotoReport.camera("samsung", "SM-S918B"))
-        assertEquals("Canon", PhotoReport.camera("Canon", null))
-        assertNull(PhotoReport.camera(null, null))
+        assertEquals("samsung SM-S918B", PhotoReader.camera("samsung", "SM-S918B"))
+        assertEquals("Canon", PhotoReader.camera("Canon", null))
+        assertNull(PhotoReader.camera(null, null))
     }
 
     @Test
     fun ignoresUnsetDates() {
-        assertNull(PhotoReport.formatDate("0000:00:00 00:00:00"))
-        assertNull(PhotoReport.formatDate("    :  :     :  :  "))
+        assertNull(PhotoReader.formatDate("0000:00:00 00:00:00"))
+        assertNull(PhotoReader.formatDate("    :  :     :  :  "))
     }
 
     @Test
     fun cleansAndCutsValues() {
         assertNull("\u0000 ".clean())
-        assertEquals(PhotoReport.MAX_VALUE + 1, "x".repeat(5000).clean()!!.length)
+        assertEquals(MAX_VALUE + 1, "x".repeat(5000).clean()!!.length)
     }
 }

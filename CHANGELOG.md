@@ -11,6 +11,13 @@
 - Formato próprio: não abre arquivos do steghide, nem o steghide abre os dele.
 - Entra no menu na categoria **Coleta de Informações** e na Freedom Store.
 
+### Metadata Viewer (antes EXIF Metadata Viewer)
+- Agora examina **qualquer arquivo**, não só imagens, pelo botão ou pelo **Compartilhar** de outros apps.
+- Para todos: **tipo real** pelo conteúdo, com aviso quando a extensão não combina, data, **MD5**, **SHA-1** e SHA-256.
+- **PDF:** autor, programa, datas, páginas, criptografia, JavaScript, arquivos embutidos e versões salvas.
+- **Word, Excel, PowerPoint, LibreOffice e EPUB:** autor, quem salvou por último, empresa, revisões e datas.
+- **Áudio e vídeo:** título, artista, duração, data e localização. **ZIP e APK:** lista de arquivos com datas.
+
 ### Novo app: EXIF Metadata Viewer
 - Lê os metadados de uma ou mais fotos (JPEG, HEIC, PNG, WebP, TIFF e RAW), **offline**: o app nem tem
   permissão de internet. Também aparece no **Compartilhar** da galeria.
