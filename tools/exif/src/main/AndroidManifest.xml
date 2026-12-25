@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        No INTERNET permission on purpose: photos are only read on the device.
+        No INTERNET permission on purpose: files are only read on the device.
         Android 10+ hides the GPS position of photos from apps without ACCESS_MEDIA_LOCATION;
         Android 13+ grants it together with READ_MEDIA_IMAGES.
     -->
@@ -34,7 +34,7 @@
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
+                <data android:mimeType="*/*" />
             </intent-filter>
             <meta-data
                 android:name="com.arend.freedom.CATEGORY"

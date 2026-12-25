@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EXIF Metadata Viewer</string>
-    <string name="subtitle">What a photo reveals: place, date, camera and more, offline</string>
-    <string name="pick">Choose photos</string>
+    <string name="app_name">Metadata Viewer</string>
+    <string name="subtitle">What a file reveals: author, dates, place, camera and more, offline</string>
+    <string name="pick">Choose files</string>
     <string name="file">File</string>
     <string name="name">Name</string>
     <string name="size">Size</string>
-    <string name="type">Type</string>
+    <string name="type">Declared type</string>
     <string name="dimensions">Dimensions</string>
     <string name="location">Location</string>
     <string name="coordinates">Coordinates</string>
@@ -14,11 +14,11 @@
     <string name="direction">Facing</string>
     <string name="open_map">Open map</string>
     <string name="copy_coordinates">Copy</string>
-    <string name="no_location">This photo has no GPS position.</string>
+    <string name="no_location">No GPS position in this file.</string>
     <string name="location_hidden">No GPS position found, but Android hides it from apps without permission. Allow it to be sure.</string>
     <string name="allow_location">Allow photo location</string>
     <string name="summary">Summary</string>
-    <string name="no_metadata">No camera, date or author data. It may have been removed: social networks and messaging apps usually do that.</string>
+    <string name="no_metadata">No author, date or device data. It may have been removed: social networks and messaging apps usually do that.</string>
     <string name="taken">Taken</string>
     <string name="modified">Modified</string>
     <string name="gps_time">GPS time</string>
@@ -34,7 +34,24 @@
     <string name="show_all">Show all tags</string>
     <string name="hide_all">Hide tags</string>
     <string name="copy_report">Copy report</string>
-    <string name="open_failed">Couldn\'t open this photo.</string>
-    <string name="unsupported">This format is not supported, or the file is damaged.</string>
-    <string name="disclaimer">Tap a box to copy it. Photos never leave your device. Metadata can be edited or forged, so confirm it with other sources.</string>
+    <string name="open_failed">Couldn\'t open this file.</string>
+    <string name="unsupported">Nothing else to read: this format has no known metadata, or the file is damaged.</string>
+    <string name="disclaimer">Tap a box to copy it. Files never leave your device. Metadata can be edited or forged, so confirm it with other sources.</string>
+    <string name="kind">Real type</string>
+    <string name="unknown">not identified</string>
+    <string name="file_date">File date</string>
+    <string name="disguised">The extension does not match the content. Real type: %1$s</string>
+    <string name="too_large">This PDF is too large to be examined on the phone.</string>
+    <string name="title">Title</string>
+    <string name="subject">Subject</string>
+    <string name="keywords">Keywords</string>
+    <string name="last_author">Last saved by</string>
+    <string name="company">Company</string>
+    <string name="created">Created</string>
+    <string name="printed">Printed</string>
+    <string name="album">Album</string>
+    <string name="duration">Duration</string>
+    <string name="pages">Pages</string>
+    <string name="revisions">Revisions</string>
+    <string name="template">Template</string>
 </resources>
