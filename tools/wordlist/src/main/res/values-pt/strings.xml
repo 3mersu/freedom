@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wordlist Generator</string>
+    <string name="subtitle">Cria listas de senhas para alimentar o Bruteforce</string>
+
+    <string name="mode">Modo</string>
+    <string name="mode_charset">Charset</string>
+    <string name="mode_profile">Palavras-alvo</string>
+    <string name="mode_transform">Transformar lista</string>
+
+    <string name="charset">Conjuntos de caracteres</string>
+    <string name="cs_lower">Minúsculas (a-z)</string>
+    <string name="cs_upper">Maiúsculas (A-Z)</string>
+    <string name="cs_digits">Dígitos (0-9)</string>
+    <string name="cs_special">Símbolos (!@#…)</string>
+    <string name="min_length">Tamanho mínimo: %1$d</string>
+    <string name="max_length">Tamanho máximo: %1$d</string>
+
+    <string name="target_words">Palavras-chave (nome, apelido, datas, time, pet…)</string>
+    <string name="target_words_hint">joao maria 1990 corinthians rex</string>
+
+    <string name="source_list">Wordlist de origem (.txt)</string>
+    <string name="pick_list">Escolher wordlist…</string>
+    <string name="list_loaded">%1$s · %2$d linhas</string>
+
+    <string name="rules">Regras</string>
+    <string name="rule_leet">Leetspeak (a→\@, e→3, o→0, i→1, s→$)</string>
+    <string name="rule_capitalize">Primeira letra maiúscula</string>
+    <string name="rule_upper">MAIÚSCULAS</string>
+    <string name="rule_numbers">Anexar números (0-99, 123, 007…)</string>
+    <string name="rule_years">Anexar anos</string>
+    <string name="rule_special">Anexar símbolos (!, @, #…)</string>
+    <string name="rule_combine">Combinar palavras (juntar pares)</string>
+
+    <string name="output_name">Nome do arquivo de saída</string>
+    <string name="estimate">Estimativa: %1$s linhas</string>
+    <string name="estimate_huge">Estimativa: grande demais para contar — vai ficar enorme</string>
+    <string name="big_warning">⚠ Lista grande: as combinações de charset crescem rápido. Use Parar quando quiser; o que já foi escrito é mantido.</string>
+
+    <string name="generate">Gerar</string>
+    <string name="stop">Parar</string>
+    <string name="progress">%1$s linhas escritas…</string>
+    <string name="preview">Prévia</string>
+
+    <string name="done">✓ Concluído — %1$s linhas\nSalvo em %2$s</string>
+    <string name="stopped">Parado — %1$s linhas\nSalvo em %2$s</string>
+    <string name="error">✗ Erro: %1$s</string>
+    <string name="needs_storage">É preciso acesso ao armazenamento para salvar a wordlist na pasta Freedom.</string>
+    <string name="grant_storage">Conceder acesso ao armazenamento</string>
+
+    <string name="disclaimer">Gere wordlists apenas para testar contas, arquivos e sistemas seus ou que você tenha permissão para testar.</string>
+</resources>

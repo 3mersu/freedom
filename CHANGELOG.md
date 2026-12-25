@@ -2,6 +2,23 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Wordlist Generator
+- Gera listas de senhas/palavras e salva em `Freedom/wordlists/<nome>.txt`, prontas para o seletor
+  de wordlist do **Bruteforce**. Mostra o caminho completo do arquivo salvo.
+- **Três modos:**
+  - **Charset combinatório:** escolha minúsculas, maiúsculas, dígitos e símbolos, com tamanho
+    mínimo e máximo; gera todas as combinações. A estimativa de linhas é mostrada **antes** de gerar
+    (ou "grande demais") e **Parar** interrompe na hora, mantendo o que já foi escrito.
+  - **Palavras-alvo (perfil):** a partir de palavras-chave (nome, apelido, datas, time, pet…), aplica
+    regras comuns de *mangling* estilo CUPP/John: capitalização, `MAIÚSCULAS`, leetspeak
+    (`a→@, e→3, o→0, i→1, s→$`), anexar anos/números/símbolos e concatenar pares de palavras.
+  - **Transformar wordlist:** carrega um `.txt` (via `ActivityResultContracts.OpenDocument`) e aplica
+    as mesmas regras, expandindo a lista.
+- UI escura com prévia das primeiras linhas, contador de linhas estimado e progresso **em tempo real**
+  via *coroutine* em `Dispatchers.IO` com `StateFlow` — a geração nunca roda na *UI thread* (sem o
+  antigo bug de progresso travado em 0). Saída deduplicada e transmitida direto para o arquivo.
+- Entra no menu na categoria **Ataques de Senha**, junto do Bruteforce.
+
 ### Novo app: Port Scanner
 - Encontra portas **TCP e UDP** abertas em um host ou IP, com sockets diretos em Kotlin: sem root,
   sem `Runtime.exec` e sem binários externos.

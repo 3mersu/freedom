@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wordlist Generator</string>
+    <string name="subtitle">Build password lists to feed the Bruteforce tool</string>
+
+    <string name="mode">Mode</string>
+    <string name="mode_charset">Charset</string>
+    <string name="mode_profile">Target words</string>
+    <string name="mode_transform">Transform list</string>
+
+    <string name="charset">Character sets</string>
+    <string name="cs_lower">Lowercase (a-z)</string>
+    <string name="cs_upper">Uppercase (A-Z)</string>
+    <string name="cs_digits">Digits (0-9)</string>
+    <string name="cs_special">Symbols (!@#…)</string>
+    <string name="min_length">Minimum length: %1$d</string>
+    <string name="max_length">Maximum length: %1$d</string>
+
+    <string name="target_words">Keywords (name, nickname, dates, team, pet…)</string>
+    <string name="target_words_hint">john maria 1990 corinthians rex</string>
+
+    <string name="source_list">Source wordlist (.txt)</string>
+    <string name="pick_list">Choose wordlist…</string>
+    <string name="list_loaded">%1$s · %2$d lines</string>
+
+    <string name="rules">Rules</string>
+    <string name="rule_leet">Leetspeak (a→\@, e→3, o→0, i→1, s→$)</string>
+    <string name="rule_capitalize">Capitalize first letter</string>
+    <string name="rule_upper">UPPERCASE</string>
+    <string name="rule_numbers">Append numbers (0-99, 123, 007…)</string>
+    <string name="rule_years">Append years</string>
+    <string name="rule_special">Append symbols (!, @, #…)</string>
+    <string name="rule_combine">Combine keywords (join pairs)</string>
+
+    <string name="output_name">Output file name</string>
+    <string name="estimate">Estimated: %1$s lines</string>
+    <string name="estimate_huge">Estimated: too many to count — this will be huge</string>
+    <string name="big_warning">⚠ Large list: charset combos grow fast. Use Stop any time; what was written is kept.</string>
+
+    <string name="generate">Generate</string>
+    <string name="stop">Stop</string>
+    <string name="progress">%1$s lines written…</string>
+    <string name="preview">Preview</string>
+
+    <string name="done">✓ Done — %1$s lines\nSaved to %2$s</string>
+    <string name="stopped">Stopped — %1$s lines\nSaved to %2$s</string>
+    <string name="error">✗ Error: %1$s</string>
+    <string name="needs_storage">Storage access is needed to save the wordlist in the Freedom folder.</string>
+    <string name="grant_storage">Grant storage access</string>
+
+    <string name="disclaimer">Generate wordlists only to test accounts, files and systems that are yours or that you have permission to test.</string>
+</resources>
