@@ -23,6 +23,7 @@
     <string name="hosts">Devices on the network</string>
     <string name="no_lan">Connect to Wi-Fi, or type a range such as 192.168.0.0/24</string>
     <string name="range_invalid">Use a range such as 192.168.0.0/24, no larger than /%1$d</string>
+    <string name="use_my_network">Use my network (%1$s)</string>
     <string name="search">Search</string>
     <string name="stop">Stop</string>
     <string name="search_running">%1$s · %2$d/%3$d · found: %4$d</string>
