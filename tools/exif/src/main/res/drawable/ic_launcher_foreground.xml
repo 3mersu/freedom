@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A camera whose lens is a map pin: what a photo tells about where it was taken. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2F9BFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M33,39 L41,39 L46,31 L62,31 L67,39 L75,39 A5,5 0 0,1 80,44 L80,73 A5,5 0 0,1 75,78 L33,78 A5,5 0 0,1 28,73 L28,44 A5,5 0 0,1 33,39 Z" />
+    <path
+        android:fillColor="#FF2F9BFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,72 C48,64 43,60 43,54 A11,11 0 1,1 65,54 C65,60 60,64 54,72 Z M50,54 A4,4 0 1,0 58,54 A4,4 0 1,0 50,54 Z" />
+</vector>

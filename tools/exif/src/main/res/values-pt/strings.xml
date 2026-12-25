@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EXIF Metadata Viewer</string>
+    <string name="subtitle">O que uma foto revela: local, data, câmera e mais, offline</string>
+    <string name="pick">Escolher fotos</string>
+    <string name="file">Arquivo</string>
+    <string name="name">Nome</string>
+    <string name="size">Tamanho</string>
+    <string name="type">Tipo</string>
+    <string name="dimensions">Dimensões</string>
+    <string name="location">Localização</string>
+    <string name="coordinates">Coordenadas</string>
+    <string name="altitude">Altitude</string>
+    <string name="direction">Direção</string>
+    <string name="open_map">Abrir no mapa</string>
+    <string name="copy_coordinates">Copiar</string>
+    <string name="no_location">Esta foto não tem posição de GPS.</string>
+    <string name="location_hidden">Nenhuma posição de GPS encontrada, mas o Android a esconde de apps sem permissão. Permita para ter certeza.</string>
+    <string name="allow_location">Permitir localização das fotos</string>
+    <string name="summary">Resumo</string>
+    <string name="no_metadata">Sem dados de câmera, data ou autor. Eles podem ter sido removidos: redes sociais e apps de mensagem costumam fazer isso.</string>
+    <string name="taken">Tirada em</string>
+    <string name="modified">Modificada em</string>
+    <string name="gps_time">Hora do GPS</string>
+    <string name="camera">Câmera</string>
+    <string name="lens">Lente</string>
+    <string name="serial">Nº de série</string>
+    <string name="software">Software</string>
+    <string name="exposure">Exposição</string>
+    <string name="author">Autor</string>
+    <string name="copyright">Copyright</string>
+    <string name="description">Descrição</string>
+    <string name="comment">Comentário</string>
+    <string name="show_all">Ver todos os dados</string>
+    <string name="hide_all">Ocultar dados</string>
+    <string name="copy_report">Copiar relatório</string>
+    <string name="open_failed">Não foi possível abrir esta foto.</string>
+    <string name="unsupported">Este formato não é suportado ou o arquivo está danificado.</string>
+    <string name="disclaimer">Toque em uma caixa para copiar. As fotos não saem do seu aparelho. Metadados podem ser editados ou falsificados, então confirme com outras fontes.</string>
+</resources>
