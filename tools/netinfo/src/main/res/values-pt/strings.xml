@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Network Info</string>
+    <string name="subtitle">IP local e público, gateway, DNS e aparelhos na rede</string>
+    <string name="no_network">Nenhuma rede conectada</string>
+    <string name="network">%1$s · %2$s</string>
+    <string name="network_active">%1$s · %2$s (em uso)</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="mobile">Dados móveis</string>
+    <string name="ethernet">Ethernet</string>
+    <string name="vpn">VPN</string>
+    <string name="other">Outra rede</string>
+    <string name="local_ip">IP local</string>
+    <string name="private_dns">DNS privado</string>
+    <string name="domain">Domínio</string>
+    <string name="refresh">Atualizar</string>
+    <string name="public_ip">IP público</string>
+    <string name="public_ip_note">Consulta o ipify.org (ou icanhazip.com) por HTTPS, só quando você toca.</string>
+    <string name="show_public_ip">Ver IP público</string>
+    <string name="public_ip_failed">Não foi possível obter o IP público. Verifique a conexão com a internet.</string>
+    <string name="unavailable">indisponível</string>
+    <string name="loading">Consultando…</string>
+    <string name="hosts">Aparelhos na rede</string>
+    <string name="no_lan">Conecte-se ao Wi-Fi ou digite uma faixa, como 192.168.0.0/24</string>
+    <string name="range_invalid">Use uma faixa como 192.168.0.0/24, no máximo /%1$d</string>
+    <string name="search">Procurar</string>
+    <string name="stop">Parar</string>
+    <string name="search_running">%1$s · %2$d/%3$d · encontrados: %4$d</string>
+    <string name="search_done">%1$s · concluído · encontrados: %4$d</string>
+    <string name="search_stopped">%1$s · parado em %2$d/%3$d · encontrados: %4$d</string>
+    <string name="this_device">este aparelho</string>
+    <string name="disclaimer">Toque em uma caixa para copiar. Aparelhos que bloqueiam ping e conexões podem não aparecer. Procure apenas em redes suas ou que você tenha permissão para testar.</string>
+</resources>

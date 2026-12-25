@@ -22,6 +22,7 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 | Cofre | `com.arend.freedom.tools.vault` | Cofre de senhas offline (AES-256-GCM + senha mestra), gerador de senhas, backup criptografado |
 | Auditor web | `com.arend.freedom.tools.webaudit` | Verificação passiva de segurança de sites: HTTPS, certificado, cabeçalhos, cookies; nota e correções |
 | Port Scanner | `com.arend.freedom.tools.portscanner` | Portas TCP e UDP abertas em um host, com o serviço comum de cada uma e progresso em tempo real |
+| Network Info | `com.arend.freedom.tools.netinfo` | IP local e público, gateway, DNS e descoberta dos aparelhos na rede local |
 | Wordlist Generator | `com.arend.freedom.tools.wordlist` | Gera listas de senhas (charset combinatório, mangling de palavras-alvo estilo CUPP/John e transformação de wordlist) e salva em `Freedom/wordlists/` para o Bruteforce |
 | Instalador | `com.arend.freedom.installer` | Assistente: idioma, licença, permissões, escolha dos apps do `repo/index.json` com espaço necessário x livre, tema, download e instalação, tela inicial |
 | Freedom Store | `com.arend.freedom.updater` | Loja de apps: catálogo oficial e da comunidade por categoria, com busca; aba "Meus apps" para atualizar e desinstalar |

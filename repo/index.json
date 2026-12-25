@@ -134,6 +134,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/portscanner.png"
     },
     {
+      "id": "netinfo",
+      "package": "com.arend.freedom.tools.netinfo",
+      "name": {
+        "en": "Network Info",
+        "pt": "Network Info"
+      },
+      "description": {
+        "en": "Shows local and public IP, gateway and DNS, and finds the devices on your network.",
+        "pt": "Mostra IP local e público, gateway e DNS, e encontra os aparelhos na sua rede."
+      },
+      "category": "info_gathering",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-netinfo.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/netinfo.png"
+    },
+    {
       "id": "wordlist",
       "package": "com.arend.freedom.tools.wordlist",
       "name": {
