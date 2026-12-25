@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Steganography</string>
+    <string name="subtitle">Hide files and messages in pictures and audio, offline</string>
+    <string name="hide">Hide</string>
+    <string name="extract">Extract</string>
+    <string name="carrier_hide">1. Picture or WAV audio that will carry the secret</string>
+    <string name="carrier_extract">1. PNG or WAV with something hidden</string>
+    <string name="pick_carrier">Choose picture or audio</string>
+    <string name="capacity">Holds up to about %1$s</string>
+    <string name="secret">2. What to hide</string>
+    <string name="message">Message</string>
+    <string name="file">File</string>
+    <string name="message_hint">Write the secret message</string>
+    <string name="pick_file">Choose file</string>
+    <string name="password">Password</string>
+    <string name="password_hint">Without it, nobody can extract</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_now">Hide with password</string>
+    <string name="extract_now">Extract with password</string>
+    <string name="hidden_done">Done. Save the new file. To send it, attach it as a document or file: sending it as a photo or voice message recompresses it and destroys the secret.</string>
+    <string name="message_found">Hidden message</string>
+    <string name="file_found">Hidden file: %1$s</string>
+    <string name="save">Save…</string>
+    <string name="saved">Saved.</string>
+    <string name="open_failed">Couldn\'t open this file.</string>
+    <string name="unsupported">This format is not supported. Use a picture or uncompressed (PCM) WAV audio.</string>
+    <string name="not_lossless">Only PNG and WAV files can hold a secret made by this app. If this picture was one, it was converted on the way and the secret is lost.</string>
+    <string name="damaged">The file is damaged or incomplete.</string>
+    <string name="nothing_found">Nothing found: the password is wrong, or this file has nothing hidden by this app.</string>
+    <string name="carrier_full">It doesn\'t fit: the secret needs %1$s and this file holds %2$s. Choose a larger picture or a longer audio.</string>
+    <string name="secret_too_big">The secret can have at most %1$s.</string>
+    <string name="memory">This file is too large for this phone\'s memory. Try a smaller one.</string>
+    <string name="save_failed">Couldn\'t save. Check the free space and try again.</string>
+    <string name="compatibility">Compatibility</string>
+    <string name="compatibility_text">Hide in: any picture Android opens (JPEG, PNG, WebP, HEIC…), always saved as PNG, or PCM WAV audio, saved as WAV. Animated pictures keep only the first frame.\n\nExtract from: PNG and WAV files made by this app. It uses its own format, so it does not open files made by steghide, and steghide does not open these.\n\nThe secret is compressed, encrypted (AES-256-GCM) and spread over the lowest bits of the pixels or samples. A forgotten password cannot be recovered. Specialized analysis may still suspect that something is hidden. Your original file is not changed.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Esteganografia</string>
+    <string name="subtitle">Esconda arquivos e mensagens em imagens e áudio, offline</string>
+    <string name="hide">Esconder</string>
+    <string name="extract">Extrair</string>
+    <string name="carrier_hide">1. Imagem ou áudio WAV que vai levar o segredo</string>
+    <string name="carrier_extract">1. PNG ou WAV com algo escondido</string>
+    <string name="pick_carrier">Escolher imagem ou áudio</string>
+    <string name="capacity">Cabem até cerca de %1$s</string>
+    <string name="secret">2. O que esconder</string>
+    <string name="message">Mensagem</string>
+    <string name="file">Arquivo</string>
+    <string name="message_hint">Escreva a mensagem secreta</string>
+    <string name="pick_file">Escolher arquivo</string>
+    <string name="password">Senha</string>
+    <string name="password_hint">Sem ela, ninguém extrai</string>
+    <string name="show_password">Mostrar senha</string>
+    <string name="hide_now">Esconder com senha</string>
+    <string name="extract_now">Extrair com senha</string>
+    <string name="hidden_done">Pronto. Salve o novo arquivo. Para enviar, anexe como documento ou arquivo: enviar como foto ou áudio recomprime e destrói o segredo.</string>
+    <string name="message_found">Mensagem escondida</string>
+    <string name="file_found">Arquivo escondido: %1$s</string>
+    <string name="save">Salvar…</string>
+    <string name="saved">Salvo.</string>
+    <string name="open_failed">Não foi possível abrir este arquivo.</string>
+    <string name="unsupported">Este formato não é compatível. Use uma imagem ou um áudio WAV sem compressão (PCM).</string>
+    <string name="not_lossless">Só arquivos PNG e WAV guardam um segredo feito por este app. Se esta imagem era um deles, ela foi convertida no caminho e o segredo se perdeu.</string>
+    <string name="damaged">O arquivo está danificado ou incompleto.</string>
+    <string name="nothing_found">Nada encontrado: a senha está errada ou este arquivo não tem nada escondido por este app.</string>
+    <string name="carrier_full">Não cabe: o segredo precisa de %1$s e este arquivo comporta %2$s. Escolha uma imagem maior ou um áudio mais longo.</string>
+    <string name="secret_too_big">O segredo pode ter no máximo %1$s.</string>
+    <string name="memory">Este arquivo é grande demais para a memória deste celular. Tente um menor.</string>
+    <string name="save_failed">Não foi possível salvar. Verifique o espaço livre e tente de novo.</string>
+    <string name="compatibility">Compatibilidade</string>
+    <string name="compatibility_text">Esconde em: qualquer imagem que o Android abre (JPEG, PNG, WebP, HEIC…), sempre salva como PNG, ou áudio WAV PCM, salvo como WAV. Imagens animadas ficam só com o primeiro quadro.\n\nExtrai de: arquivos PNG e WAV feitos por este app. Ele usa um formato próprio, então não abre arquivos feitos pelo steghide, e o steghide não abre estes.\n\nO segredo é comprimido, criptografado (AES-256-GCM) e espalhado pelos bits menos importantes dos pixels ou amostras. Senha esquecida não tem recuperação. Uma análise especializada ainda pode suspeitar que há algo escondido. O arquivo original não é alterado.</string>
+</resources>

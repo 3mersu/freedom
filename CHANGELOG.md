@@ -2,6 +2,15 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Esteganografia
+- **Esconde** um arquivo ou uma mensagem dentro de uma imagem (JPEG, PNG, WebP, HEIC…, salva como PNG) ou de um
+  áudio WAV, e **extrai** de volta com a senha. **Offline**, sem permissão de internet.
+- O segredo é comprimido, criptografado (AES-256-GCM, chave por PBKDF2) e espalhado pelos bits menos
+  importantes dos pixels ou amostras. O app mostra quanto cabe em cada arquivo.
+- Também aparece no **Compartilhar** da galeria, pronto para extrair.
+- Formato próprio: não abre arquivos do steghide, nem o steghide abre os dele.
+- Entra no menu na categoria **Coleta de Informações** e na Freedom Store.
+
 ### Metadata Viewer (antes EXIF Metadata Viewer)
 - Agora examina **qualquer arquivo**, não só imagens, pelo botão ou pelo **Compartilhar** de outros apps.
 - Para todos: **tipo real** pelo conteúdo, com aviso quando a extensão não combina, data, **MD5**, **SHA-1** e SHA-256.

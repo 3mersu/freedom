@@ -166,6 +166,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/exif.png"
     },
     {
+      "id": "stego",
+      "package": "com.arend.freedom.tools.stego",
+      "name": {
+        "en": "Steganography",
+        "pt": "Esteganografia"
+      },
+      "description": {
+        "en": "Hides files and messages inside pictures and WAV audio, with a password, and extracts them, offline.",
+        "pt": "Esconde arquivos e mensagens dentro de imagens e áudios WAV, com senha, e os extrai, offline."
+      },
+      "category": "info_gathering",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-stego.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/stego.png"
+    },
+    {
       "id": "wordlist",
       "package": "com.arend.freedom.tools.wordlist",
       "name": {
