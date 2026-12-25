@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Network Info</string>
+    <string name="subtitle">Local and public IP, gateway, DNS and devices on the network</string>
+    <string name="no_network">No network connected</string>
+    <string name="network">%1$s · %2$s</string>
+    <string name="network_active">%1$s · %2$s (in use)</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="mobile">Mobile data</string>
+    <string name="ethernet">Ethernet</string>
+    <string name="vpn">VPN</string>
+    <string name="other">Other network</string>
+    <string name="local_ip">Local IP</string>
+    <string name="private_dns">Private DNS</string>
+    <string name="domain">Domain</string>
+    <string name="refresh">Refresh</string>
+    <string name="public_ip">Public IP</string>
+    <string name="public_ip_note">Asks ipify.org (or icanhazip.com) over HTTPS, only when you tap.</string>
+    <string name="show_public_ip">Show public IP</string>
+    <string name="public_ip_failed">Couldn\'t get the public IP. Check the internet connection.</string>
+    <string name="unavailable">unavailable</string>
+    <string name="loading">Checking…</string>
+    <string name="hosts">Devices on the network</string>
+    <string name="no_lan">Connect to Wi-Fi, or type a range such as 192.168.0.0/24</string>
+    <string name="range_invalid">Use a range such as 192.168.0.0/24, no larger than /%1$d</string>
+    <string name="search">Search</string>
+    <string name="stop">Stop</string>
+    <string name="search_running">%1$s · %2$d/%3$d · found: %4$d</string>
+    <string name="search_done">%1$s · done · found: %4$d</string>
+    <string name="search_stopped">%1$s · stopped at %2$d/%3$d · found: %4$d</string>
+    <string name="this_device">this device</string>
+    <string name="disclaimer">Tap a box to copy it. Devices that block ping and connections may not show up. Only search networks that are yours or that you are allowed to test.</string>
+</resources>

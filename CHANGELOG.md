@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Network Info
+- Mostra **IP local**, IPv6, **gateway**, **DNS**, DNS privado, domínio e MTU de cada rede conectada
+  (Wi-Fi, dados móveis, Ethernet e VPN) e se atualiza sozinho quando a rede muda.
+- **IP público** (IPv4 e IPv6) por HTTPS, consultado só quando você toca no botão.
+- **Aparelhos na rede:** procura quem responde na faixa local (ping e conexões TCP, sem root), com
+  progresso em tempo real, o nome quando a rede informa um, e botão **Parar** imediato.
+- Entra no menu na categoria **Coleta de Informações** e na Freedom Store.
+
 ### Novo app: Wordlist Generator
 - Gera listas de senhas/palavras e salva em `Freedom/wordlists/<nome>.txt`, prontas para o seletor
   de wordlist do **Bruteforce**. Mostra o caminho completo do arquivo salvo.
