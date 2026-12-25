@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: EXIF Metadata Viewer
+- Lê os metadados de uma ou mais fotos (JPEG, HEIC, PNG, WebP, TIFF e RAW), **offline**: o app nem tem
+  permissão de internet. Também aparece no **Compartilhar** da galeria.
+- **Localização:** coordenadas, altitude e direção, com botão para abrir no mapa.
+- **Resumo:** data com fuso, hora do GPS, câmera, lente, número de série, programa, autor e comentários.
+- **Todos os dados** EXIF, notas do fabricante, IPTC, XMP e ICC, mais o SHA-256, com **Copiar relatório**.
+- Entra no menu na categoria **Coleta de Informações** e na Freedom Store.
+
 ### Novo app: Network Info
 - Mostra **IP local**, IPv6, **gateway**, **DNS**, DNS privado, domínio e MTU de cada rede conectada
   (Wi-Fi, dados móveis, Ethernet e VPN) e se atualiza sozinho quando a rede muda.

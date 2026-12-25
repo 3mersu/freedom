@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EXIF Metadata Viewer</string>
+    <string name="subtitle">What a photo reveals: place, date, camera and more, offline</string>
+    <string name="pick">Choose photos</string>
+    <string name="file">File</string>
+    <string name="name">Name</string>
+    <string name="size">Size</string>
+    <string name="type">Type</string>
+    <string name="dimensions">Dimensions</string>
+    <string name="location">Location</string>
+    <string name="coordinates">Coordinates</string>
+    <string name="altitude">Altitude</string>
+    <string name="direction">Facing</string>
+    <string name="open_map">Open map</string>
+    <string name="copy_coordinates">Copy</string>
+    <string name="no_location">This photo has no GPS position.</string>
+    <string name="location_hidden">No GPS position found, but Android hides it from apps without permission. Allow it to be sure.</string>
+    <string name="allow_location">Allow photo location</string>
+    <string name="summary">Summary</string>
+    <string name="no_metadata">No camera, date or author data. It may have been removed: social networks and messaging apps usually do that.</string>
+    <string name="taken">Taken</string>
+    <string name="modified">Modified</string>
+    <string name="gps_time">GPS time</string>
+    <string name="camera">Camera</string>
+    <string name="lens">Lens</string>
+    <string name="serial">Serial no.</string>
+    <string name="software">Software</string>
+    <string name="exposure">Exposure</string>
+    <string name="author">Author</string>
+    <string name="copyright">Copyright</string>
+    <string name="description">Description</string>
+    <string name="comment">Comment</string>
+    <string name="show_all">Show all tags</string>
+    <string name="hide_all">Hide tags</string>
+    <string name="copy_report">Copy report</string>
+    <string name="open_failed">Couldn\'t open this photo.</string>
+    <string name="unsupported">This format is not supported, or the file is damaged.</string>
+    <string name="disclaimer">Tap a box to copy it. Photos never leave your device. Metadata can be edited or forged, so confirm it with other sources.</string>
+</resources>
