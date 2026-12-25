@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Encoder/Decoder</string>
+    <string name="subtitle">Base64, Hex, URL, ROT13 e JWT, offline</string>
+    <string name="encode">Codificar</string>
+    <string name="decode">Decodificar</string>
+    <string name="input">Entrada</string>
+    <string name="input_hint">Digite ou cole aqui</string>
+    <string name="jwt_hint">Cole o token (eyJ…)</string>
+    <string name="url_safe">Seguro para URL (- e _, sem =)</string>
+    <string name="plus_space">Ler + como espaço (formulários e consultas)</string>
+    <string name="shift">Letras a deslocar (13 = ROT13)</string>
+    <string name="result">Resultado</string>
+    <string name="binary">O resultado não é texto, por isso aparece em hex.</string>
+    <string name="copy">Copiar</string>
+    <string name="use_as_input">Usar como entrada</string>
+    <string name="clear">Limpar</string>
+    <string name="bad_base64">Isto não é um Base64 válido.</string>
+    <string name="bad_hex">Isto não é um hex válido: são necessários pares de 0-9 e a-f.</string>
+    <string name="bad_shift">Use um número de 1 a 25.</string>
+    <string name="bad_jwt">Isto não é um JWT válido. Ele deve ter três partes separadas por pontos.</string>
+    <string name="header">Cabeçalho</string>
+    <string name="payload">Conteúdo</string>
+    <string name="signature">Assinatura</string>
+    <string name="dates">Datas</string>
+    <string name="issued">Emitido (iat): %1$s</string>
+    <string name="not_before">Válido a partir de (nbf): %1$s</string>
+    <string name="expires">Expira (exp): %1$s</string>
+    <string name="expired">Expirado (exp): %1$s</string>
+    <string name="no_signature">Este token não tem assinatura.</string>
+    <string name="not_verified">A assinatura não é verificada: qualquer pessoa pode escrever um token com este conteúdo.</string>
+    <string name="encrypted">Este token é criptografado (JWE). Sem a chave, só dá para ler o cabeçalho.</string>
+</resources>

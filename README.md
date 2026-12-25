@@ -14,6 +14,7 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 | Launcher | `com.arend.freedom.launcher` | MVP: tela inicial, painel superior, menu por categorias, temas, modo imersivo, "Sair do Freedom" |
 | Terminal | `com.arend.freedom.terminal` | MVP: `cd ls l la ll pwd mkdir rm rmdir touch cat echo cp mv clear history whoami uname date exit apps open theme edit nano sh` |
 | Hash | `com.arend.freedom.tools.hash` | MD5/SHA-1/SHA-256/SHA-512 de texto e arquivos |
+| Encoder/Decoder | `com.arend.freedom.tools.encoder` | Codifica e decodifica Base64, Hex, URL e ROT13 e lê tokens JWT (sem verificar a assinatura); offline |
 | Editor | `com.arend.freedom.tools.editor` | Editor de textos (abrir, salvar, salvar como, buscar); `edit arquivo` ou `nano arquivo` no Terminal |
 | Arquivos | `com.arend.freedom.tools.files` | Gerenciador de arquivos: atalhos, nova pasta/arquivo, renomear, copiar, recortar, colar, apagar, compartilhar; textos abrem no Editor |
 | WebApp | `com.arend.freedom.tools.webapp` | Sites salvos (em `Freedom/config/webapps.json`) que abrem num navegador interno |

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Encoder/Decoder</string>
+    <string name="subtitle">Base64, Hex, URL, ROT13 and JWT, offline</string>
+    <string name="encode">Encode</string>
+    <string name="decode">Decode</string>
+    <string name="input">Input</string>
+    <string name="input_hint">Type or paste here</string>
+    <string name="jwt_hint">Paste the token (eyJ…)</string>
+    <string name="url_safe">URL-safe (- and _, no =)</string>
+    <string name="plus_space">Read + as a space (forms and queries)</string>
+    <string name="shift">Letters to shift (13 = ROT13)</string>
+    <string name="result">Result</string>
+    <string name="binary">The result is not text, so it is shown in hex.</string>
+    <string name="copy">Copy</string>
+    <string name="use_as_input">Use as input</string>
+    <string name="clear">Clear</string>
+    <string name="bad_base64">This is not valid Base64.</string>
+    <string name="bad_hex">This is not valid hex: it needs pairs of 0-9 and a-f.</string>
+    <string name="bad_shift">Use a number from 1 to 25.</string>
+    <string name="bad_jwt">This is not a valid JWT. It should have three parts separated by dots.</string>
+    <string name="header">Header</string>
+    <string name="payload">Payload</string>
+    <string name="signature">Signature</string>
+    <string name="dates">Dates</string>
+    <string name="issued">Issued (iat): %1$s</string>
+    <string name="not_before">Valid from (nbf): %1$s</string>
+    <string name="expires">Expires (exp): %1$s</string>
+    <string name="expired">Expired (exp): %1$s</string>
+    <string name="no_signature">This token has no signature.</string>
+    <string name="not_verified">The signature is not checked: anyone can write a token with this content.</string>
+    <string name="encrypted">This token is encrypted (JWE). Only the header can be read without the key.</string>
+</resources>

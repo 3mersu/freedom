@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Encoder/Decoder
+- Codifica e decodifica **Base64** (normal e seguro para URL), **Hex**, **URL** e **ROT13** (ou qualquer
+  deslocamento de 1 a 25), com o resultado na hora. **Offline**, sem permissão de internet.
+- **JWT:** mostra cabeçalho, conteúdo, datas e assinatura do token. Não verifica a assinatura.
+- **Usar como entrada** desfaz várias camadas em sequência. O que não é texto aparece em hex.
+- Também aparece no **Compartilhar** de texto de outros apps.
+- Entra no menu na categoria **Utilitários** e na Freedom Store.
+
 ### Novo app: Esteganografia
 - **Esconde** um arquivo ou uma mensagem dentro de uma imagem (JPEG, PNG, WebP, HEIC…, salva como PNG) ou de um
   áudio WAV, e **extrai** de volta com a senha. **Offline**, sem permissão de internet.
