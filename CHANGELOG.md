@@ -9,6 +9,10 @@
 - O **README** foi enxugado: agora traz só a descrição, o link da wiki e o link do Instalador.
 - Novo web app padrão **Freedom Wiki**, que já vem na lista oficial ao instalar o sistema.
 
+### Download mais fácil
+- Botão **Baixar o Instalador** no topo da página do projeto: baixa direto o único arquivo necessário.
+- A página de downloads agora começa com o link do Instalador e explica que os outros APKs são opcionais.
+
 ### Novo app: Encoder/Decoder
 - Codifica e decodifica **Base64** (normal e seguro para URL), **Hex**, **URL** e **ROT13** (ou qualquer
   deslocamento de 1 a 25), com o resultado na hora. **Offline**, sem permissão de internet.

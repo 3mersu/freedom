@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="92" viewBox="0 0 440 92" role="img" aria-label="Baixar o Instalador">
+  <rect x="2" y="2" width="436" height="88" rx="14" fill="#0b1a24" stroke="#22d3ee" stroke-width="3"/>
+  <g fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 24v30M39 42l13 13 13-13M32 68h40"/>
+  </g>
+  <g font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+    <text x="96" y="45" font-size="27" font-weight="700" fill="#ffffff">Baixar o Instalador</text>
+    <text x="96" y="70" font-size="15" fill="#a5e8f5">Download the installer · Android 7.0+</text>
+  </g>
+</svg>

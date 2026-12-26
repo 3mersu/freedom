@@ -69,7 +69,9 @@ jobs:
           gh release view nightly >/dev/null 2>&1 || \
             gh release create nightly --prerelease --title "Nightly" --notes "Latest build of main."
           gh release upload nightly dist/*.apk dist/index.json dist/*.zip --clobber
-          gh release edit nightly --notes "Latest build of main (${GITHUB_SHA::7})."
+          sed "s/@TAG@/nightly/g" .github/release-notes.md > notes.md
+          printf '\nLatest build of main (%s).\n' "${GITHUB_SHA::7}" >> notes.md
+          gh release edit nightly --notes-file notes.md
 
       # A tag push creates the release, or fills it in when it was already made in the
       # GitHub UI (publishing a release there creates the tag first). Running the workflow
@@ -82,3 +84,9 @@ jobs:
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --generate-notes
           gh release upload "$TAG" dist/*.apk dist/index.json dist/*.zip --clobber
+          # Put the "only download the installer" notice above whatever notes the release has.
+          gh release view "$TAG" --json body --jq .body > body.md
+          if ! grep -q "freedom-installer.apk" body.md; then
+            { sed "s|@TAG@|$TAG|g" .github/release-notes.md; printf '\n---\n\n'; cat body.md; } > notes.md
+            gh release edit "$TAG" --notes-file notes.md
+          fi

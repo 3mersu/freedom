@@ -1,5 +1,10 @@
 # Freedom
 
+<a href="https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"><img src="docs/download-installer.svg" alt="Baixar o Instalador do Freedom" width="440"></a>
+
+**Baixe só o Instalador.** Ele baixa e instala o Launcher, o Terminal e os outros apps pra você.
+*Only download the installer: it gets the launcher and all the other apps for you.*
+
 **Freedom** transforma o Android num sistema próprio, inspirado nas distros Linux de pentest, **sem root**.
 Ele é dividido em apps separados que se encaixam: launcher, terminal, instalador, temas e ferramentas.
 
@@ -11,19 +16,20 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 
 A ajuda completa — todos os apps, instalação, personalização e como criar um app — está na **wiki**:
 
-### 👉 **[freedom Wiki](https://3mersu.github.io/freedom/)**
+### 👉 **[Freedom Wiki](https://3mersu.github.io/freedom/)**
 
 ## ⬇️ Baixar
 
-A forma mais fácil é pelo **Instalador**, que monta o sistema do seu jeito:
+1. No celular, baixe o **[Instalador](https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk)**. É o único arquivo que você precisa baixar.
+2. Abra o arquivo baixado. Se o Android avisar, permita instalar apps dessa fonte.
+3. Siga o Instalador: ele baixa e instala o Launcher e os apps que você escolher.
+4. No fim, escolha **Freedom** como tela inicial.
 
-### 👉 **[Baixar o Instalador](https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk)**
+Pra voltar ao Android, abra o menu (águia no canto) > **Sair do Freedom**. O passo a passo completo está
+em **[Instalação](https://3mersu.github.io/freedom/instalacao/)**.
 
-Abra o APK, siga o assistente e escolha o Freedom como tela inicial. O passo a passo completo está em
-**[Instalação](https://3mersu.github.io/freedom/instalacao/)**.
-
-Todos os APKs ficam na release **[Nightly](https://github.com/3mersu/freedom/releases/tag/nightly)**,
-atualizada a cada push na `main`.
+Os APKs separados de cada app ficam na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly),
+pra quem quiser um app específico.
 
 ## Básico
 
