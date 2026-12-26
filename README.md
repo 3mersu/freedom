@@ -1,5 +1,10 @@
 # Freedom
 
+<a href="https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk"><img src="docs/download-installer.svg" alt="Baixar o Instalador do Freedom" width="440"></a>
+
+**Baixe só o Instalador.** Ele baixa e instala o Launcher, o Terminal e os outros apps pra você.
+*Only download the installer: it gets the launcher and all the other apps for you.*
+
 **Freedom** transforma o Android num sistema próprio, inspirado nas distros Linux de pentest, **sem root**.
 Ele é dividido em apps separados que se encaixam: launcher, terminal, instalador, temas e ferramentas.
 
@@ -33,8 +38,14 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 
 ## Instalar
 
-Baixe os APKs na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly), instale o Launcher, o Terminal e o Settings
-e escolha **Freedom** como tela inicial. Pra voltar ao Android, abra o menu (águia no canto) > **Sair do Freedom**.
+1. No celular, baixe o **[Instalador](https://github.com/3mersu/freedom/releases/download/nightly/freedom-installer.apk)**. É o único arquivo que você precisa baixar.
+2. Abra o arquivo baixado. Se o Android avisar, permita instalar apps dessa fonte.
+3. Siga o Instalador: ele baixa e instala o Launcher e os apps que você escolher.
+4. No fim, escolha **Freedom** como tela inicial.
+
+Pra voltar ao Android, abra o menu (águia no canto) > **Sair do Freedom**.
+
+Os APKs separados de cada app ficam na release [Nightly](https://github.com/3mersu/freedom/releases/tag/nightly), pra quem quiser um app específico.
 
 ## Compilar
 
