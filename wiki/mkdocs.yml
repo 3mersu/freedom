@@ -1,0 +1,101 @@
+site_name: Freedom Wiki
+site_description: Documentação do Freedom — um sistema Android de código aberto, sem root, inspirado nas distros Linux de pentest.
+site_url: https://3mersu.github.io/freedom/
+repo_url: https://github.com/3mersu/freedom
+repo_name: 3mersu/freedom
+edit_uri: edit/main/wiki/docs/
+copyright: GPL-3.0 — a arte é própria; o visual é apenas inspirado nas distros de pentest.
+
+docs_dir: docs
+
+theme:
+  name: material
+  language: pt
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: cyan
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Tema claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: cyan
+      accent: cyan
+      toggle:
+        icon: material/weather-night
+        name: Tema escuro
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+    - content.code.copy
+    - toc.follow
+
+nav:
+  - Início: index.md
+  - Instalação: instalacao.md
+  - Apps:
+      - Todos os apps: apps/index.md
+      - Sistema:
+          - Launcher: apps/launcher.md
+          - Terminal: apps/terminal.md
+          - Settings: apps/settings.md
+          - Instalador: apps/installer.md
+          - Freedom Store: apps/updater.md
+          - Freedom Scan: apps/scanner.md
+      - Coleta de informações:
+          - Port Scanner: apps/portscanner.md
+          - Network Info: apps/netinfo.md
+          - Metadata Viewer: apps/exif.md
+          - Steganography: apps/stego.md
+      - Ataques de senha:
+          - Bruteforce: apps/bruteforce.md
+          - Wordlist Generator: apps/wordlist.md
+          - Vault: apps/vault.md
+      - Web:
+          - WebApp: apps/webapp.md
+          - Dev Browser: apps/devweb.md
+          - Web Audit: apps/webaudit.md
+      - Utilitários:
+          - Hash: apps/hash.md
+          - Encoder/Decoder: apps/encoder.md
+          - Editor: apps/editor.md
+          - Files: apps/files.md
+          - Find: apps/find.md
+          - USB Writer: apps/usbwriter.md
+  - A pasta Freedom: pasta-freedom.md
+  - Temas e personalização: temas.md
+  - Criar um app Freedom: criar-app.md
+  - Compilar e contribuir: compilar.md
+  - Perguntas frequentes: faq.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search:
+      lang: pt
