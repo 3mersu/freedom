@@ -2,6 +2,13 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Wiki
+- Nova **wiki** em site próprio (GitHub Pages, a partir da pasta `wiki/`): uma página de ajuda para cada
+  app, além de instalação, personalização, como criar um app, como compilar e FAQ. Publicada
+  automaticamente a cada push na `main`.
+- O **README** foi enxugado: agora traz só a descrição, o link da wiki e o link do Instalador.
+- Novo web app padrão **Freedom Wiki**, que já vem na lista oficial ao instalar o sistema.
+
 ### Novo app: Encoder/Decoder
 - Codifica e decodifica **Base64** (normal e seguro para URL), **Hex**, **URL** e **ROT13** (ou qualquer
   deslocamento de 1 a 25), com o resultado na hora. **Offline**, sem permissão de internet.
