@@ -2,6 +2,13 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Wiki
+- Nova **wiki** em site próprio (GitHub Pages, a partir da pasta `wiki/`): uma página de ajuda para cada
+  app, além de instalação, personalização, como criar um app, como compilar e FAQ. Publicada
+  automaticamente a cada push na `main`.
+- O **README** foi enxugado: agora traz só a descrição, o link da wiki e o link do Instalador.
+- Novo web app padrão **Freedom Wiki**, que já vem na lista oficial ao instalar o sistema.
+
 ### Download mais fácil
 - Botão **Baixar o Instalador** no topo da página do projeto: baixa direto o único arquivo necessário.
 - A página de downloads agora começa com o link do Instalador e explica que os outros APKs são opcionais.

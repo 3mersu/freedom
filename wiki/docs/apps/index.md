@@ -1,0 +1,54 @@
+# Apps
+
+O Freedom é feito de apps separados que se encaixam. Cada um tem a sua própria página de ajuda aqui na
+wiki — o endereço segue sempre o padrão `/apps/<id>/`, o mesmo id do catálogo (ex.:
+[`/apps/netinfo/`](netinfo.md)).
+
+Instale e atualize todos pela [Freedom Store](updater.md).
+
+## Sistema
+
+| App | Para que serve |
+|---|---|
+| [Launcher](launcher.md) | tela inicial, barras, menu e área de trabalho |
+| [Terminal](terminal.md) | shell com comandos próprios e ponte para o Termux |
+| [Settings](settings.md) | temas, idioma, apps do menu, informações do sistema |
+| [Instalador](installer.md) | instala o Freedom do jeito que você escolher |
+| [Freedom Store](updater.md) | loja de apps: instalar, atualizar e desinstalar |
+| [Freedom Scan](scanner.md) | antivírus: procura malware e arquivos suspeitos |
+
+## Coleta de informações
+
+| App | Para que serve |
+|---|---|
+| [Port Scanner](portscanner.md) | portas TCP/UDP abertas em um host |
+| [Network Info](netinfo.md) | IP, gateway, DNS e aparelhos na rede |
+| [Metadata Viewer](exif.md) | o que qualquer arquivo revela (metadados, GPS, hashes) |
+| [Steganography](stego.md) | esconde e extrai dados de imagens e áudio |
+
+## Ataques de senha
+
+| App | Para que serve |
+|---|---|
+| [Bruteforce](bruteforce.md) | senha de ZIP/RAR seus, offline |
+| [Wordlist Generator](wordlist.md) | gera listas de senhas para o Bruteforce |
+| [Vault](vault.md) | cofre de senhas offline |
+
+## Web
+
+| App | Para que serve |
+|---|---|
+| [WebApp](webapp.md) | sites salvos que abrem dentro do Freedom |
+| [Dev Browser](devweb.md) | navegador de inspeção (console, fonte, tráfego) |
+| [Web Audit](webaudit.md) | verificação de segurança de sites |
+
+## Utilitários
+
+| App | Para que serve |
+|---|---|
+| [Hash](hash.md) | MD5/SHA de textos e arquivos |
+| [Encoder/Decoder](encoder.md) | Base64, Hex, URL, ROT13 e JWT |
+| [Editor](editor.md) | editor de textos |
+| [Files](files.md) | gerenciador de arquivos |
+| [Find](find.md) | procura texto ou arquivos |
+| [USB Writer](usbwriter.md) | pendrive bootável a partir de uma ISO |
