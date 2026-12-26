@@ -2,6 +2,7 @@ name: Wiki (GitHub Pages)
 
 # Publishes the MkDocs site in wiki/ to GitHub Pages on every push to main
 # that touches the wiki. Enable Pages once in Settings > Pages > Source: GitHub Actions.
+# Site: https://3mersu.github.io/freedom/
 
 on:
   push:
