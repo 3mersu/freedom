@@ -61,6 +61,7 @@ nav:
           - Steganography: apps/stego.md
       - Redes sem fio:
           - NFC Tools: apps/nfc.md
+          - Bluetooth Scanner: apps/bluetooth.md
       - Ataques de senha:
           - Bruteforce: apps/bruteforce.md
           - Wordlist Generator: apps/wordlist.md
