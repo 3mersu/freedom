@@ -10,6 +10,7 @@
     <string name="search">Consultar</string>
     <string name="loading">Consultando %1$s…</string>
     <string name="failed">Não foi possível consultar %1$s. Verifique a internet e tente de novo.</string>
+    <string name="whois_failed">Não foi possível consultar %1$s. Verifique a internet ou espere um pouco: os registros limitam consultas seguidas.</string>
     <string name="dns_of">Registros DNS de %1$s</string>
     <string name="no_domain">%1$s não existe no DNS.</string>
     <string name="no_records">Sem registros: %1$s</string>
