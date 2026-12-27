@@ -139,7 +139,7 @@ private fun WhoisResult(state: WhoisState) {
     when (state) {
         WhoisState.Idle -> Unit
         is WhoisState.Loading -> Status(stringResource(R.string.loading, state.domain))
-        is WhoisState.Failed -> Status(stringResource(R.string.failed, state.domain))
+        is WhoisState.Failed -> Status(stringResource(R.string.whois_failed, state.domain))
         is WhoisState.Done -> when (val result = state.result) {
             RegistryResult.NotRegistered -> Status(stringResource(R.string.not_registered, state.domain))
             RegistryResult.Unsupported -> Status(stringResource(R.string.unsupported, state.domain.substringAfterLast('.')))

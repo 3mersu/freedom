@@ -10,6 +10,7 @@
     <string name="search">Look up</string>
     <string name="loading">Looking up %1$s…</string>
     <string name="failed">Could not look up %1$s. Check the internet connection and try again.</string>
+    <string name="whois_failed">Could not look up %1$s. Check the internet connection, or wait a little: registries limit how many queries you can make in a row.</string>
     <string name="dns_of">DNS records of %1$s</string>
     <string name="no_domain">%1$s does not exist in the DNS.</string>
     <string name="no_records">No records: %1$s</string>

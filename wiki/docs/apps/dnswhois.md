@@ -48,4 +48,8 @@ As consultas vão por **HTTPS** para a Cloudflare (1.1.1.1) ou, se ela não resp
     **não é público**. Algumas terminações de países não têm consulta pública nenhuma.
 
 !!! note
+    Os registros limitam consultas seguidas. Se o WHOIS falhar com a internet funcionando, espere um
+    pouco e tente de novo.
+
+!!! note
     O WHOIS clássico não é criptografado: quem controla a rede pode ver o domínio consultado.
