@@ -82,6 +82,11 @@ class BluetoothTest {
         assertEquals(AddressKind.RESOLVABLE, ble("4A:00:00:00:00:01", random = true).addressKind(true))
         assertEquals(AddressKind.PUBLIC, ble("4A:00:00:00:00:01", random = false).addressKind(false))
         assertEquals(AddressKind.PUBLIC, Nearby("4A:00:00:00:00:01", seenClassic = true).addressKind(false))
+        // A phone that Android calls dual, and that the search for classic devices reported too.
+        val phone = Nearby("71:00:00:00:00:01", seenClassic = true, seenBle = true, androidKind = Kind.DUAL)
+        assertEquals(AddressKind.RESOLVABLE, phone.addressKind(false))
+        assertEquals(AddressKind.PUBLIC, phone.addressKind(true))
+        assertEquals(AddressKind.RESOLVABLE, phone.plus(Nearby(phone.mac, randomAddress = true)).addressKind(true))
     }
 
     @Test fun joinsWhatEachRadioHeard() {

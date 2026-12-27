@@ -67,9 +67,10 @@ class Nearby(
     /**
      * The kind of address, given whether its prefix has a registered owner. Before Android 15 the system
      * doesn't tell random addresses apart, so a prefix that nobody registered is what gives them away.
+     * Being dual proves nothing: Android says that of phones that announce themselves with a random address.
      */
     fun addressKind(hasMaker: Boolean): AddressKind? = when {
-        randomAddress == false || kind == Kind.CLASSIC || kind == Kind.DUAL -> AddressKind.PUBLIC
+        randomAddress == false || kind == Kind.CLASSIC -> AddressKind.PUBLIC
         kind == Kind.UNKNOWN -> null
         randomAddress == null && hasMaker -> AddressKind.PUBLIC
         else -> when (mac.substringBefore(':').toInt(16) shr 6) {
