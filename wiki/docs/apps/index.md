@@ -32,6 +32,7 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | App | Para que serve |
 |---|---|
 | [NFC Tools](nfc.md) | lê, grava, apaga e bloqueia tags NFC |
+| [Bluetooth Scanner](bluetooth.md) | aparelhos Bluetooth clássicos e BLE por perto |
 
 ## Ataques de senha
 

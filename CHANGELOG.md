@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Bluetooth Scanner
+- Procura ao mesmo tempo os aparelhos **BLE** e **Bluetooth clássico** por perto, do sinal mais forte para o
+  mais fraco, com o **sinal ao vivo**.
+- De cada um: nome, MAC, tipo, fabricante pelo MAC, classe, serviços e o **anúncio BLE** completo, já
+  interpretado e em bytes. Avisa quando o endereço é **aleatório**.
+- **Só escuta:** não conecta nem pareia. Sem permissão de internet. Entra no menu na categoria **Redes Sem
+  Fio** e na Freedom Store.
+
 ### Novo app: NFC Tools
 - **Ler:** modelo, UID, tecnologias, espaço, se a tag é gravável e bloqueável, e cada registro NDEF (texto,
   link, contato, Wi-Fi, app…), já interpretado e em bytes. Opcionalmente, a **memória bruta** de NTAG,
