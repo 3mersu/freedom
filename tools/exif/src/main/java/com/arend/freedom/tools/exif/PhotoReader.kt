@@ -5,6 +5,9 @@ import com.drew.metadata.Directory
 import com.drew.metadata.Metadata
 import com.drew.metadata.exif.ExifDirectoryBase
 import com.drew.metadata.exif.GpsDirectory
+import com.drew.metadata.gif.GifCommentDirectory
+import com.drew.metadata.gif.GifControlDirectory
+import com.drew.metadata.gif.GifImageDirectory
 import com.drew.metadata.jpeg.HuffmanTablesDirectory
 import com.drew.metadata.xmp.XmpDirectory
 import java.io.InputStream
@@ -19,14 +22,15 @@ object PhotoReader {
     fun read(input: InputStream): FileReport = of(ImageMetadataReader.readMetadata(input))
 
     /**
-     * Same, for a photo already in memory: the library has to go back in HEIC files, and
-     * loses their EXIF when Android's stream does not let it.
+     * Same, for a photo already in memory, which the library reads better: it has to go back in HEIC
+     * files. When it fails, [onFailure] is told and what can be found without it is returned.
      */
-    fun read(bytes: ByteArray): FileReport {
-        val metadata = ImageMetadataReader.readMetadata(bytes.inputStream())
+    fun read(bytes: ByteArray, onFailure: ((Throwable) -> Unit)? = null): FileReport {
+        val metadata = if (onFailure == null) ImageMetadataReader.readMetadata(bytes.inputStream())
+        else attempt(onFailure) { ImageMetadataReader.readMetadata(bytes.inputStream()) } ?: Metadata()
         val hasExif = metadata.getDirectoriesOfType(ExifDirectoryBase::class.java).isNotEmpty()
         if (!hasExif && FileKind.detect(bytes.copyOf(minOf(bytes.size, FileKind.HEAD))) == FileKind.HEIF) {
-            HeifExif.addTo(metadata, bytes)
+            attempt(onFailure ?: {}) { HeifExif.addTo(metadata, bytes) }
         }
         return of(metadata)
     }
@@ -62,15 +66,39 @@ object PhotoReader {
             Fact.AUTHOR to (text(ExifDirectoryBase.TAG_ARTIST) ?: described(ExifDirectoryBase.TAG_WIN_AUTHOR)),
             Fact.COPYRIGHT to text(ExifDirectoryBase.TAG_COPYRIGHT),
             Fact.DESCRIPTION to text(ExifDirectoryBase.TAG_IMAGE_DESCRIPTION),
-            Fact.COMMENT to described(ExifDirectoryBase.TAG_USER_COMMENT),
+            Fact.COMMENT to (
+                described(ExifDirectoryBase.TAG_USER_COMMENT)
+                    ?: metadata.getFirstDirectoryOfType(GifCommentDirectory::class.java)?.getString(GifCommentDirectory.TAG_COMMENT)
+                ),
         )
         return FileReport(
             facts = facts,
             position = gps.firstNotNullOfOrNull(::position),
-            groups = metadata.directories
-                .filter { it !is HuffmanTablesDirectory }
+            groups = frames(metadata) + metadata.directories
+                .filter { it !is HuffmanTablesDirectory && it !is GifControlDirectory && it !is GifImageDirectory }
                 .map { TagGroup(it.name, tags(it)) }
-                .filter { it.tags.isNotEmpty() },
+                .filter { it.tags.isNotEmpty() }
+                // Repeated parts (e.g. the blocks of some files) are shown once.
+                .groupingBy { it }.eachCount().map { (group, n) -> if (n == 1) group else group.copy(name = "${group.name} (×$n)") },
+        )
+    }
+
+    /** An animated GIF describes each of its frames, hundreds of times the same; this sums them up. */
+    private fun frames(metadata: Metadata): List<TagGroup> {
+        val images = metadata.getDirectoriesOfType(GifImageDirectory::class.java)
+        if (images.isEmpty()) return emptyList()
+        val delays = metadata.getDirectoriesOfType(GifControlDirectory::class.java).mapNotNull { it.getInteger(GifControlDirectory.TAG_DELAY) }
+        // The delays are in hundredths of a second.
+        val seconds = delays.sum() / 100.0
+        return listOf(
+            TagGroup(
+                "GIF Frames",
+                listOfNotNull(
+                    "Frames" to images.size.toString(),
+                    if (images.size > 1 && seconds > 0) "Duration" to "%.2f s".format(Locale.ROOT, seconds) else null,
+                    if (images.size > 1 && seconds > 0) "Frames per second" to "%.1f".format(Locale.ROOT, delays.size / seconds) else null,
+                ),
+            ),
         )
     }
 

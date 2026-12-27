@@ -55,4 +55,5 @@
     <string name="revisions">Revisões</string>
     <string name="template">Modelo</string>
     <string name="location_uncertain">Nenhuma posição de GPS encontrada, mas o app que entregou este arquivo pode tê-la removido. Tente abrir pela pasta da câmera.</string>
+    <string name="hash_changed">Sem a permissão de localização das fotos, o Android pode entregar uma cópia alterada, e os hashes não batem com os do original.</string>
 </resources>

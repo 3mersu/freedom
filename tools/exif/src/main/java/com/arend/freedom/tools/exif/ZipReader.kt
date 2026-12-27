@@ -80,7 +80,7 @@ object ZipReader {
             Fact.CREATED to tag("dcterms:created", "meta:creation-date"),
             Fact.MODIFIED to (tag("dcterms:modified") ?: if (openDocument) tag("dc:date") else null),
             Fact.PRINTED to tag("cp:lastPrinted", "meta:print-date"),
-            Fact.SOFTWARE to (listOfNotNull(tag("Application"), tag("AppVersion")).joinToString(" ").ifEmpty { null } ?: tag("meta:generator")),
+            Fact.SOFTWARE to (tag("meta:generator") ?: listOfNotNull(tag("Application"), tag("AppVersion")).joinToString(" ")),
             Fact.PAGES to tag("Pages", "Slides", "meta:page-count"),
             Fact.REVISIONS to tag("cp:revision", "meta:editing-cycles"),
             Fact.TEMPLATE to tag("Template"),

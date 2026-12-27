@@ -40,7 +40,7 @@ data class FileDetails(
     val sha256: String,
 ) {
     val disguised: Boolean get() = FileKind.disguised(name, kind)
-    val tooLarge: Boolean get() = kind == FileKind.PDF && size > PdfReader.MAX_SIZE
+    val tooLarge: Boolean get() = kind == FileKind.PDF && size > Examiner.MAX_IN_MEMORY
 }
 
 /** [file] is null when the file could not be opened; [report] when its format has nothing else to read. */
@@ -103,38 +103,28 @@ class ExifViewModel(app: Application) : AndroidViewModel(app) {
         return Examined(file, report(uri, file), preview, bounds.outWidth, bounds.outHeight, untouched(uri))
     }
 
-    private fun report(uri: Uri, file: FileDetails): FileReport? = when (file.kind?.reader) {
-        Reader.PHOTO -> photo(uri, file.size)
-        Reader.MEDIA -> {
-            val media = attempt { openOriginal(uri).use(MediaReader::read) }
-            val tags = photo(uri, file.size)
-            if (media != null && tags != null) media + tags else media ?: tags
+    private fun report(uri: Uri, file: FileDetails): FileReport? {
+        val found = mutableListOf<FileReport>()
+        if (file.kind?.reader == Reader.MEDIA) attempt { openOriginal(uri).use(MediaReader::read) }?.let { found += it }
+        if (file.kind == FileKind.ZIP && file.name.endsWith(".apk", ignoreCase = true) && file.size <= MAX_APK) {
+            attempt { openOriginal(uri).use { ApkReader.read(getApplication(), it.createInputStream()) } }?.let { found += it }
         }
-        Reader.PDF -> if (file.tooLarge) null else attempt { PdfReader.read(openOriginal(uri).use { it.createInputStream().readBytes() }) }
-        Reader.ZIP -> attempt { openOriginal(uri).use { ZipReader.read(it.createInputStream().buffered()) } }
-        // Some photo formats have no known signature (e.g. a few RAW ones).
-        null -> photo(uri, file.size)
-        Reader.NONE -> null
-    }
-
-    private fun photo(uri: Uri, size: Long): FileReport? = attempt {
-        openOriginal(uri).use {
-            val input = it.createInputStream()
-            if (size <= MAX_IN_MEMORY) PhotoReader.read(input.readBytes()) else PhotoReader.read(input.buffered())
+        if (file.size <= Examiner.MAX_IN_MEMORY) {
+            attempt { Examiner.examine(openOriginal(uri).use { it.createInputStream().readBytes() }, file.kind) }?.let { found += it }
+        } else {
+            // Too large for the memory of a phone: only what can be read from start to end.
+            attempt {
+                openOriginal(uri).use {
+                    val input = it.createInputStream().buffered()
+                    when (file.kind?.reader) {
+                        Reader.ZIP -> ZipReader.read(input)
+                        Reader.PHOTO, Reader.MEDIA, null -> PhotoReader.read(input)
+                        else -> null
+                    }
+                }
+            }?.let { found += it }
         }
-    }
-
-    /** Files come from anywhere and may be broken or hostile: a bad one must not close the app. */
-    private fun <T> attempt(block: () -> T): T? = try {
-        block()
-    } catch (e: InterruptedException) {
-        throw e // Another file was chosen meanwhile.
-    } catch (e: Exception) {
-        null
-    } catch (e: OutOfMemoryError) {
-        null
-    } catch (e: StackOverflowError) {
-        null
+        return found.reduceOrNull(FileReport::plus)
     }
 
     /** The untouched file, with its GPS position, when Android lets us; otherwise what the picker gives. */
@@ -204,6 +194,6 @@ class ExifViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val PREVIEW_PX = 800
-        const val MAX_IN_MEMORY = 64L * 1024 * 1024
+        const val MAX_APK = 500L * 1024 * 1024
     }
 }
