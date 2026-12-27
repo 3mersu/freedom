@@ -2,6 +2,15 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Hash Toolkit (antes Hash)
+- **Gerar:** além de **MD5, SHA-1, SHA-256 e SHA-512**, agora também **bcrypt**, com custo de 4 a 16. O
+  resultado aparece na hora e inteiro, e dá para comparar o texto com um hash, inclusive bcrypt.
+- **Identificar:** cole um hash e o app diz o tipo pelo formato (bcrypt, Argon2, sha512crypt, MySQL…) ou dá
+  um palpite pelo tamanho, com as outras possibilidades.
+- **Verificar arquivo:** compara com o valor esperado e mostra ✓ ou ✗. Aceita também uma linha ou uma lista
+  inteira de `SHA256SUMS`. Arquivos grandes mostram o progresso.
+- Botão **Ajuda**, que abre a página do app na wiki. **Offline**, sem permissão de internet.
+
 ### Novo app: DNS/WHOIS Lookup
 - **DNS:** registros **A, AAAA, CNAME, MX, NS, TXT e SOA** de um domínio, todos de uma vez ou um só, por
   HTTPS (Cloudflare, com o Google de reserva).

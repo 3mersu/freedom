@@ -1,13 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hash</string>
-    <string name="subtitle">Checksums de texto e arquivos</string>
+    <string name="app_name">Hash Toolkit</string>
+    <string name="subtitle">Gera, identifica e confere hashes, offline</string>
+    <string name="mode_text">Gerar</string>
+    <string name="mode_identify">Identificar</string>
+    <string name="mode_file">Verificar arquivo</string>
     <string name="text">Texto</string>
-    <string name="file">Arquivo</string>
-    <string name="pick_file">Escolher arquivo…</string>
+    <string name="text_hint">Digite ou cole aqui</string>
+    <string name="copy_hint">Toque numa caixa para copiar.</string>
+    <string name="cost">Custo, de %1$d a %2$d (cada passo dobra o tempo)</string>
+    <string name="make_bcrypt">Gerar bcrypt</string>
+    <string name="working">Calculando…</string>
+    <string name="bcrypt_salt">O salt é aleatório, por isso cada bcrypt do mesmo texto sai diferente. Para conferir um, cole-o abaixo.</string>
+    <string name="bcrypt_truncates">O bcrypt só usa os primeiros %1$d bytes: o resto deste texto é ignorado.</string>
+    <string name="bcrypt_unsupported">Este bcrypt não pode ser conferido aqui: só custos até %1$d, e não a versão antiga $2x$.</string>
+    <string name="check_bcrypt">Conferir bcrypt</string>
     <string name="compare">Comparar com (opcional)</string>
-    <string name="match">✓ confere</string>
-    <string name="no_match">✗ não confere</string>
-    <string name="calc">Calcular</string>
-    <string name="copy_hint">Toque no resultado para copiar</string>
+    <string name="compare_text_hint">Hash MD5, SHA ou bcrypt</string>
+    <string name="pasted">Hash</string>
+    <string name="pasted_hint">Cole um hash</string>
+    <string name="recognized">Reconhecido pelo formato</string>
+    <string name="likely">Mais provável</string>
+    <string name="possible">Também possível</string>
+    <string name="hex_size">%1$d dígitos hexadecimais (%2$d bits)</string>
+    <string name="bcrypt_parts">Custo %1$d (%2$d rodadas) · salt %3$s</string>
+    <string name="guess_note">É um palpite pelo tamanho: algoritmos diferentes geram hashes do mesmo tamanho.</string>
+    <string name="unknown">Formato desconhecido (%1$d caracteres). Veja se o hash está completo.</string>
+    <string name="expected">Hash esperado</string>
+    <string name="expected_hint">Cole o hash divulgado pelo autor</string>
+    <string name="pick_file">Escolher arquivo…</string>
+    <string name="reading">Lendo… %1$s</string>
+    <string name="reading_of">Lendo… %1$s de %2$s</string>
+    <string name="read_failed">Não foi possível ler este arquivo.</string>
+    <string name="match">✓ Confere (%1$s)</string>
+    <string name="no_match">✗ Não confere (%1$s)</string>
+    <string name="not_comparable">Não há um MD5, SHA-1, SHA-256 ou SHA-512 completo para comparar.</string>
 </resources>

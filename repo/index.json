@@ -89,12 +89,12 @@
       "id": "hash",
       "package": "com.arend.freedom.tools.hash",
       "name": {
-        "en": "Hash",
-        "pt": "Hash"
+        "en": "Hash Toolkit",
+        "pt": "Hash Toolkit"
       },
       "description": {
-        "en": "MD5, SHA-1, SHA-256 and SHA-512 of text and files; compare checksums.",
-        "pt": "MD5, SHA-1, SHA-256 e SHA-512 de textos e arquivos; compara checksums."
+        "en": "Generates MD5, SHA and bcrypt, guesses the type of a hash and checks files against the expected one, offline.",
+        "pt": "Gera MD5, SHA e bcrypt, identifica o tipo de um hash e confere arquivos com o valor esperado, offline."
       },
       "category": "utilities",
       "required": false,

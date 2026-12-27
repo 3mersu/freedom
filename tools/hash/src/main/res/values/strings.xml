@@ -1,13 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hash</string>
-    <string name="subtitle">Checksums of text and files</string>
+    <string name="app_name">Hash Toolkit</string>
+    <string name="subtitle">Generate, identify and check hashes, offline</string>
+    <string name="mode_text">Generate</string>
+    <string name="mode_identify">Identify</string>
+    <string name="mode_file">Check file</string>
     <string name="text">Text</string>
-    <string name="file">File</string>
-    <string name="pick_file">Choose file…</string>
+    <string name="text_hint">Type or paste here</string>
+    <string name="copy_hint">Tap a box to copy it.</string>
+    <string name="cost">Cost, from %1$d to %2$d (each step doubles the time)</string>
+    <string name="make_bcrypt">Generate bcrypt</string>
+    <string name="working">Calculating…</string>
+    <string name="bcrypt_salt">The salt is random, so each bcrypt of the same text is different. To check one, paste it below.</string>
+    <string name="bcrypt_truncates">bcrypt only uses the first %1$d bytes: the rest of this text is ignored.</string>
+    <string name="bcrypt_unsupported">This bcrypt can\'t be checked here: only costs up to %1$d, and not the old $2x$ version.</string>
+    <string name="check_bcrypt">Check bcrypt</string>
     <string name="compare">Compare with (optional)</string>
-    <string name="match">✓ match</string>
-    <string name="no_match">✗ no match</string>
-    <string name="calc">Calculate</string>
-    <string name="copy_hint">Tap the result to copy</string>
+    <string name="compare_text_hint">MD5, SHA or bcrypt hash</string>
+    <string name="pasted">Hash</string>
+    <string name="pasted_hint">Paste one hash</string>
+    <string name="recognized">Recognized by its format</string>
+    <string name="likely">Most likely</string>
+    <string name="possible">Also possible</string>
+    <string name="hex_size">%1$d hexadecimal digits (%2$d bits)</string>
+    <string name="bcrypt_parts">Cost %1$d (%2$d rounds) · salt %3$s</string>
+    <string name="guess_note">This is a guess from the size: different algorithms give hashes of the same size.</string>
+    <string name="unknown">Unknown format (%1$d characters). Check that the hash is complete.</string>
+    <string name="expected">Expected hash</string>
+    <string name="expected_hint">Paste the hash given by the author</string>
+    <string name="pick_file">Choose file…</string>
+    <string name="reading">Reading… %1$s</string>
+    <string name="reading_of">Reading… %1$s of %2$s</string>
+    <string name="read_failed">Could not read this file.</string>
+    <string name="match">✓ Matches (%1$s)</string>
+    <string name="no_match">✗ Does not match (%1$s)</string>
+    <string name="not_comparable">There is no complete MD5, SHA-1, SHA-256 or SHA-512 to compare.</string>
 </resources>
