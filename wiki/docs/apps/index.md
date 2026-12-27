@@ -47,7 +47,7 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 
 | App | Para que serve |
 |---|---|
-| [Hash](hash.md) | MD5/SHA de textos e arquivos |
+| [Hash Toolkit](hash.md) | gera, identifica e confere hashes de textos e arquivos |
 | [Encoder/Decoder](encoder.md) | Base64, Hex, URL, ROT13 e JWT |
 | [Editor](editor.md) | editor de textos |
 | [Files](files.md) | gerenciador de arquivos |

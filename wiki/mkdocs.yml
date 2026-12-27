@@ -68,7 +68,7 @@ nav:
           - Dev Browser: apps/devweb.md
           - Web Audit: apps/webaudit.md
       - Utilitários:
-          - Hash: apps/hash.md
+          - Hash Toolkit: apps/hash.md
           - Encoder/Decoder: apps/encoder.md
           - Editor: apps/editor.md
           - Files: apps/files.md

@@ -64,5 +64,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    // Android has no bcrypt of its own.
+    implementation("at.favre.lib:bcrypt:0.10.2")
     testImplementation("junit:junit:4.13.2")
 }
