@@ -24,14 +24,15 @@ object HostFinder {
     private val TCP_PORTS = listOf(80, 443, 445, 22, 62078)
 
     /**
-     * Probes every address and calls [onResult] after each one, from background threads.
+     * Probes every address and calls [onResult] after each one, from background threads, with how long
+     * the device took to answer, or null if nothing did.
      * [prepare] runs on each new socket, to tie it to the network being searched.
      * Cancelling the caller closes the sockets in flight, so it stops right away.
      */
     suspend fun find(
         hosts: List<Int>,
         prepare: (Socket) -> Unit = {},
-        onResult: (ip: Int, alive: Boolean) -> Unit,
+        onResult: (ip: Int, ms: Int?) -> Unit,
     ) = coroutineScope {
         val inFlight = ConcurrentHashMap.newKeySet<Socket>()
         // Blocking connects ignore cancellation; closing their sockets is what wakes them up.
@@ -49,25 +50,31 @@ object HostFinder {
                 while (true) {
                     val ip = hosts.getOrNull(next.getAndIncrement()) ?: break
                     val address = Subnet.address(ip)
-                    val alive = answersPing(address) || TCP_PORTS.any { port ->
+                    val ms = timed { answersPing(address) } ?: TCP_PORTS.firstNotNullOfOrNull { port ->
                         val socket = Socket()
                         inFlight += socket
                         try {
                             // Checked after registering, so the closer can't miss this socket.
                             ensureActive()
                             prepare(socket)
-                            answersTcp(socket, InetSocketAddress(address, port))
+                            timed { answersTcp(socket, InetSocketAddress(address, port)) }
                         } finally {
                             inFlight -= socket
                             runCatching { socket.close() }
                         }
                     }
                     ensureActive()
-                    onResult(ip, alive)
+                    onResult(ip, ms)
                 }
             }
         }.joinAll()
         closer.cancel()
+    }
+
+    /** How long [probe] took, or null if it failed. */
+    private inline fun timed(probe: () -> Boolean): Int? {
+        val start = System.nanoTime()
+        return if (probe()) ((System.nanoTime() - start) / 1_000_000).toInt() else null
     }
 
     private fun answersPing(address: InetAddress) = try {

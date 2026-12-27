@@ -22,7 +22,9 @@ android {
     defaultConfig {
         applicationId = "com.arend.freedom.tools.netinfo"
         minSdk = 24
-        targetSdk = 36
+        // Not 36 like the other apps: from Android 13 on, only apps that target 31 or less can read the MAC
+        // addresses of the devices on the network (see Neighbours.kt). Raising it takes those away.
+        targetSdk = 31
         // Set by CI (number of commits that changed this app or core), so the installer
         // only updates apps that really changed. Local builds use 1.
         val build = freedomVersion("tools/netinfo")
@@ -59,6 +61,16 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // makers.txt, who owns each MAC prefix, is shared with the Bluetooth Scanner, which has the script
+    // that updates it. The other lists there are only about Bluetooth.
+    sourceSets["main"].assets.directories += "../bluetooth/src/main/assets"
+    androidResources {
+        ignoreAssetsPatterns += listOf("!companies.txt", "!uuids.txt")
+    }
+    lint {
+        // Only matters on Google Play; see targetSdk.
+        disable += "ExpiredTargetSdkVersion"
     }
 }
 

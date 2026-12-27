@@ -41,17 +41,20 @@ class MainActivity : FreedomActivity() {
             val networks by info.networks.collectAsState()
             val public by info.public.collectAsState()
             val search by info.search.collectAsState()
+            val makers by info.makers.collectAsState()
+            val nicknames by info.nicknames.collectAsState()
 
             LaunchedEffect(search.running) {
                 val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if (search.running) window.addFlags(flag) else window.clearFlags(flag)
             }
             NetInfoScreen(
-                networks.orEmpty(), public, search,
+                networks.orEmpty(), public, search, makers, nicknames,
                 onRefresh = info::refresh,
                 onPublicIp = info::loadPublicIp,
                 onSearch = info::startSearch,
                 onStop = info::stopSearch,
+                onRename = info::rename,
             )
         }
     }
@@ -67,25 +70,28 @@ internal fun NetInfoScreen(
     networks: List<NetworkDetails>,
     public: PublicState,
     search: SearchState,
+    makers: Makers?,
+    nicknames: Map<String, String>,
     onRefresh: () -> Unit,
     onPublicIp: () -> Unit,
     onSearch: (Subnet) -> Unit,
     onStop: () -> Unit,
+    onRename: (List<String>, String) -> Unit,
 ) {
     val c = LocalFreedomColors.current
-    ToolScreen(stringResource(R.string.app_name), stringResource(R.string.subtitle)) {
+    ToolScreen(stringResource(R.string.app_name), stringResource(R.string.subtitle), helpId = "netinfo") {
         if (networks.isEmpty()) Text(stringResource(R.string.no_network), color = c.textDim, fontSize = 13.sp)
         networks.forEach { NetworkCard(it) }
         ToolButtons { ToolButton(stringResource(R.string.refresh), primary = false, onClick = onRefresh) }
 
         PublicAddress(public, enabled = networks.isNotEmpty(), onPublicIp)
-        HostSearch(networks, search, onSearch, onStop)
+        HostSearch(networks, search, makers, nicknames, onSearch, onStop, onRename)
         Text(stringResource(R.string.disclaimer), color = c.textDim, fontSize = 11.sp)
     }
 }
 
 /** Label and value columns; more values of the same kind go on their own lines. */
-private fun table(rows: List<Pair<String, List<String>>>): String {
+internal fun table(rows: List<Pair<String, List<String>>>): String {
     val width = rows.maxOf { it.first.length } + 2
     return rows.flatMap { (label, values) ->
         values.mapIndexed { i, value -> (if (i == 0) label else "").padEnd(width) + value }
@@ -145,8 +151,11 @@ private fun PublicAddress(public: PublicState, enabled: Boolean, onLoad: () -> U
 private fun HostSearch(
     networks: List<NetworkDetails>,
     s: SearchState,
+    makers: Makers?,
+    nicknames: Map<String, String>,
     onSearch: (Subnet) -> Unit,
     onStop: () -> Unit,
+    onRename: (List<String>, String) -> Unit,
 ) {
     val c = LocalFreedomColors.current
     val focus = LocalFocusManager.current
@@ -196,18 +205,8 @@ private fun HostSearch(
         color = c.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
     )
 
-    val own = networks.flatMap { it.ipv4 }.map { it.substringBefore('/') }.toSet()
-    val gateways = networks.flatMap { it.gateways }.toSet()
-    val thisDevice = stringResource(R.string.this_device)
-    ToolOutput(
-        s.sorted.joinToString("\n") { (ip, name) ->
-            val address = Subnet.text(ip)
-            val notes = listOfNotNull(
-                name,
-                thisDevice.takeIf { address in own },
-                "gateway".takeIf { address in gateways },
-            )
-            address.padEnd(17) + notes.joinToString(" · ")
-        },
-    )
+    if (s.hosts.isEmpty()) return
+    if (s.noMacs) Text(stringResource(R.string.no_macs), color = c.textDim, fontSize = 12.sp)
+    if (s.hosts.values.any { it.randomMac }) Text(stringResource(R.string.random_note), color = c.textDim, fontSize = 12.sp)
+    DeviceList(s.sorted, networks, makers, nicknames, onRename)
 }

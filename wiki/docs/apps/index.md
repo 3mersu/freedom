@@ -22,7 +22,7 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | App | Para que serve |
 |---|---|
 | [Port Scanner](portscanner.md) | portas TCP/UDP abertas em um host |
-| [Network Info](netinfo.md) | IP, gateway, DNS e aparelhos na rede |
+| [Network Info](netinfo.md) | IP, gateway, DNS e os aparelhos na rede, com fabricante e apelido |
 | [DNS/WHOIS Lookup](dnswhois.md) | registros DNS e dados de registro de um domínio |
 | [Metadata Viewer](exif.md) | o que qualquer arquivo revela (metadados, GPS, hashes) |
 | [Steganography](stego.md) | esconde e extrai dados de imagens e áudio |
