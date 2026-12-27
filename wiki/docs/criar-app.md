@@ -68,4 +68,5 @@ as pessoas adicionam o link em **Instalador → Catálogos da comunidade…**:
 
 Os apps oficiais seguem a convenção de ter a própria página de ajuda nesta wiki em
 `/apps/<id>/` (o mesmo `id` do catálogo). É esse endereço que o botão de **Ajuda** dentro de cada app
-abre. Ao criar um app oficial, crie também a página dele em `wiki/docs/apps/<id>.md`.
+abre: passe `helpId = "<id>"` ao `ToolScreen` e o botão aparece no topo da tela. Ao criar um app oficial,
+crie também a página dele em `wiki/docs/apps/<id>.md`.

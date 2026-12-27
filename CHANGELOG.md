@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: DNS/WHOIS Lookup
+- **DNS:** registros **A, AAAA, CNAME, MX, NS, TXT e SOA** de um domínio, todos de uma vez ou um só, por
+  HTTPS (Cloudflare, com o Google de reserva).
+- **WHOIS:** registrante, registrar, datas de criação e expiração, nameservers e status. Usa o RDAP, o
+  sucessor oficial do WHOIS, e o WHOIS clássico onde ele não existe.
+- Botão **Ajuda** no topo, que abre a página do app na wiki. Os outros apps podem usar o mesmo botão.
+- Entra no menu na categoria **Coleta de Informações** e na Freedom Store.
+
 ### Wiki
 - Nova **wiki** em site próprio (GitHub Pages, a partir da pasta `wiki/`): uma página de ajuda para cada
   app, além de instalação, personalização, como criar um app, como compilar e FAQ. Publicada

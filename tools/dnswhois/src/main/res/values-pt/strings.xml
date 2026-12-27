@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DNS/WHOIS Lookup</string>
+    <string name="subtitle">Registros DNS e dados de registro de um domínio</string>
+    <string name="domain">Domínio</string>
+    <string name="domain_hint">exemplo.com.br</string>
+    <string name="domain_invalid">Digite um domínio, como exemplo.com.br</string>
+    <string name="records">Registros</string>
+    <string name="all">Todos</string>
+    <string name="search">Consultar</string>
+    <string name="loading">Consultando %1$s…</string>
+    <string name="failed">Não foi possível consultar %1$s. Verifique a internet e tente de novo.</string>
+    <string name="dns_of">Registros DNS de %1$s</string>
+    <string name="no_domain">%1$s não existe no DNS.</string>
+    <string name="no_records">Sem registros: %1$s</string>
+    <string name="types_failed">Não foi possível consultar: %1$s</string>
+    <string name="soa_server">Servidor</string>
+    <string name="soa_contact">Contato</string>
+    <string name="soa_serial">Serial</string>
+    <string name="soa_refresh">Atualização (s)</string>
+    <string name="soa_retry">Nova tentativa (s)</string>
+    <string name="soa_expire">Expiração (s)</string>
+    <string name="soa_minimum">Mínimo (s)</string>
+    <string name="whois_of">Registro de %1$s</string>
+    <string name="not_registered">%1$s: nenhum registro encontrado.</string>
+    <string name="unsupported">O registro de .%1$s não tem consulta pública.</string>
+    <string name="expires_in">Expira em %1$d dias</string>
+    <string name="expired">A data de expiração já passou</string>
+    <string name="registrant">Registrante</string>
+    <string name="not_public">não é público</string>
+    <string name="registrar">Registrar</string>
+    <string name="created">Criação</string>
+    <string name="updated">Atualização</string>
+    <string name="expires">Expiração</string>
+    <string name="name_servers">Nameservers</string>
+    <string name="source">Fonte</string>
+    <string name="yes">sim</string>
+    <string name="no">não</string>
+    <string name="full_answer">Resposta completa</string>
+    <string name="dns_note">As consultas vão por HTTPS para a Cloudflare (1.1.1.1) ou, se falhar, para o Google (8.8.8.8). Toque numa caixa para copiar.</string>
+    <string name="whois_note">Os dados vêm direto do registro do domínio. Muitos escondem o registrante por privacidade. Toque numa caixa para copiar.</string>
+</resources>
