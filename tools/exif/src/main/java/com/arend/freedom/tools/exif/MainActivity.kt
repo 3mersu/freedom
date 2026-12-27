@@ -172,7 +172,7 @@ private fun FileResult(examined: Examined, canSeeLocation: Boolean, onAllowLocat
                 }
             }
         }
-        canSeeLocation -> Text(stringResource(R.string.no_location), color = c.textDim, fontSize = 13.sp)
+        canSeeLocation -> Text(stringResource(if (examined.untouched) R.string.no_location else R.string.location_uncertain), color = c.textDim, fontSize = 13.sp)
         else -> {
             Text(stringResource(R.string.location_hidden), color = c.textDim, fontSize = 13.sp)
             ToolButtons { ToolButton(stringResource(R.string.allow_location), onClick = onAllowLocation) }

@@ -44,7 +44,11 @@ data class FileDetails(
 }
 
 /** [file] is null when the file could not be opened; [report] when its format has nothing else to read. */
-data class Examined(val file: FileDetails?, val report: FileReport?, val preview: Bitmap?, val width: Int, val height: Int)
+data class Examined(
+    val file: FileDetails?, val report: FileReport?, val preview: Bitmap?, val width: Int, val height: Int,
+    /** False when the GPS position may have been removed before the file got here. */
+    val untouched: Boolean = false,
+)
 
 data class ExifState(
     val uris: List<Uri> = emptyList(),
@@ -96,25 +100,29 @@ class ExifViewModel(app: Application) : AndroidViewModel(app) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         attempt { resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } }
         val preview = if (bounds.outWidth > 0) attempt { preview(uri, bounds) } else null
-        return Examined(file, report(uri, file), preview, bounds.outWidth, bounds.outHeight)
+        return Examined(file, report(uri, file), preview, bounds.outWidth, bounds.outHeight, untouched(uri))
     }
 
     private fun report(uri: Uri, file: FileDetails): FileReport? = when (file.kind?.reader) {
-        Reader.PHOTO -> photo(uri)
+        Reader.PHOTO -> photo(uri, file.size)
         Reader.MEDIA -> {
             val media = attempt { openOriginal(uri).use(MediaReader::read) }
-            val tags = photo(uri)
+            val tags = photo(uri, file.size)
             if (media != null && tags != null) media + tags else media ?: tags
         }
         Reader.PDF -> if (file.tooLarge) null else attempt { PdfReader.read(openOriginal(uri).use { it.createInputStream().readBytes() }) }
         Reader.ZIP -> attempt { openOriginal(uri).use { ZipReader.read(it.createInputStream().buffered()) } }
         // Some photo formats have no known signature (e.g. a few RAW ones).
-        null -> photo(uri)
+        null -> photo(uri, file.size)
         Reader.NONE -> null
     }
 
-    private fun photo(uri: Uri): FileReport? =
-        attempt { openOriginal(uri).use { PhotoReader.read(it.createInputStream().buffered()) } }
+    private fun photo(uri: Uri, size: Long): FileReport? = attempt {
+        openOriginal(uri).use {
+            val input = it.createInputStream()
+            if (size <= MAX_IN_MEMORY) PhotoReader.read(input.readBytes()) else PhotoReader.read(input.buffered())
+        }
+    }
 
     /** Files come from anywhere and may be broken or hostile: a bad one must not close the app. */
     private fun <T> attempt(block: () -> T): T? = try {
@@ -130,15 +138,19 @@ class ExifViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The untouched file, with its GPS position, when Android lets us; otherwise what the picker gives. */
-    private fun openOriginal(uri: Uri): AssetFileDescriptor {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canSeeLocation()) {
-            attempt {
-                val media = if (uri.authority == MediaStore.AUTHORITY) uri else MediaStore.getMediaUri(getApplication(), uri)
-                media?.let { resolver.openAssetFileDescriptor(MediaStore.setRequireOriginal(it), "r") }
-            }?.let { return it }
+    private fun openOriginal(uri: Uri): AssetFileDescriptor =
+        original(uri) ?: checkNotNull(resolver.openAssetFileDescriptor(uri, "r"))
+
+    private fun original(uri: Uri): AssetFileDescriptor? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canSeeLocation()) return null
+        return attempt {
+            val media = if (uri.authority == MediaStore.AUTHORITY) uri else MediaStore.getMediaUri(getApplication(), uri)
+            media?.let { resolver.openAssetFileDescriptor(MediaStore.setRequireOriginal(it), "r") }
         }
-        return checkNotNull(resolver.openAssetFileDescriptor(uri, "r"))
     }
+
+    private fun untouched(uri: Uri): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || original(uri)?.use { true } == true
 
     private fun describe(uri: Uri): FileDetails {
         val digests = listOf("MD5", "SHA-1", "SHA-256").map(MessageDigest::getInstance)
@@ -192,5 +204,6 @@ class ExifViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val PREVIEW_PX = 800
+        const val MAX_IN_MEMORY = 64L * 1024 * 1024
     }
 }

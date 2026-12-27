@@ -18,6 +18,19 @@ object PhotoReader {
     /** Throws when the file is not a supported image. */
     fun read(input: InputStream): FileReport = of(ImageMetadataReader.readMetadata(input))
 
+    /**
+     * Same, for a photo already in memory: the library has to go back in HEIC files, and
+     * loses their EXIF when Android's stream does not let it.
+     */
+    fun read(bytes: ByteArray): FileReport {
+        val metadata = ImageMetadataReader.readMetadata(bytes.inputStream())
+        val hasExif = metadata.getDirectoriesOfType(ExifDirectoryBase::class.java).isNotEmpty()
+        if (!hasExif && FileKind.detect(bytes.copyOf(minOf(bytes.size, FileKind.HEAD))) == FileKind.HEIF) {
+            HeifExif.addTo(metadata, bytes)
+        }
+        return of(metadata)
+    }
+
     fun of(metadata: Metadata): FileReport {
         val exif = metadata.getDirectoriesOfType(ExifDirectoryBase::class.java).filter { it !is GpsDirectory }
         // The thumbnail's own tags come after the photo's, so the first match is the photo's.

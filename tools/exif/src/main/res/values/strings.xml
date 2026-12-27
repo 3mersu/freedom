@@ -54,4 +54,5 @@
     <string name="pages">Pages</string>
     <string name="revisions">Revisions</string>
     <string name="template">Template</string>
+    <string name="location_uncertain">No GPS position found, but the app that gave this file may have removed it. Try opening it from the camera folder.</string>
 </resources>
