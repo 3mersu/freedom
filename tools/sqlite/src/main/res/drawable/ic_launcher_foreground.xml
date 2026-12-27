@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A database cylinder. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2F9BFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M34,38 A20,8 0 0,1 74,38 A20,8 0 0,1 34,38 M34,38 L34,70 A20,8 0 0,0 74,70 L74,38 M34,54 A20,8 0 0,0 74,54" />
+</vector>

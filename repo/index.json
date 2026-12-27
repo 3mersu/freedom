@@ -118,6 +118,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/encoder.png"
     },
     {
+      "id": "sqlite",
+      "package": "com.arend.freedom.tools.sqlite",
+      "name": {
+        "en": "SQLite Viewer",
+        "pt": "SQLite Viewer"
+      },
+      "description": {
+        "en": "Opens SQLite databases: tables, structure, data by page and SQL queries. Offline, read only by default.",
+        "pt": "Abre bancos SQLite: tabelas, estrutura, dados em páginas e consultas SQL. Offline e somente leitura por padrão."
+      },
+      "category": "utilities",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-sqlite.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/sqlite.png"
+    },
+    {
       "id": "bruteforce",
       "package": "com.arend.freedom.tools.bruteforce",
       "name": {
