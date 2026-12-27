@@ -2,6 +2,15 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Wi-Fi Scanner
+- Lista as redes Wi-Fi por perto, do sinal mais forte para o mais fraco: nome, BSSID, **fabricante**, canal, banda,
+  **segurança**, sinal e distância aproximada. Filtra por banda e por segurança.
+- Destaca as redes **abertas** e as de **segurança fraca** (WEP, WPA, TKIP) e explica o risco e o que fazer.
+- O sinal da rede conectada atualiza a cada segundo; o das outras, a cada 31 segundos, por um limite do Android que a
+  wiki ensina a desligar.
+- **Só observa:** não conecta nem testa senhas. Sem permissão de internet. Entra no menu na categoria **Redes Sem
+  Fio** e na Freedom Store.
+
 ### Network Info: quem está na sua rede
 - Cada aparelho encontrado mostra **nome, fabricante, IP, MAC** e tempo de resposta. O nome vem do roteador ou do
   próprio aparelho, e a busca agora acha também quem **ignora ping**.

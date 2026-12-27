@@ -214,6 +214,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/bluetooth.png"
     },
     {
+      "id": "wifi",
+      "package": "com.arend.freedom.tools.wifi",
+      "name": {
+        "en": "Wi-Fi Scanner",
+        "pt": "Wi-Fi Scanner"
+      },
+      "description": {
+        "en": "Lists the Wi-Fi networks around you: signal, channel, maker and security, with a warning for open and weak ones.",
+        "pt": "Lista as redes Wi-Fi por perto: sinal, canal, fabricante e segurança, com alerta para as abertas e as fracas."
+      },
+      "category": "wireless",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-wifi.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/wifi.png"
+    },
+    {
       "id": "exif",
       "package": "com.arend.freedom.tools.exif",
       "name": {
