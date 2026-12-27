@@ -59,6 +59,8 @@ nav:
           - DNS/WHOIS Lookup: apps/dnswhois.md
           - Metadata Viewer: apps/exif.md
           - Steganography: apps/stego.md
+      - Redes sem fio:
+          - NFC Tools: apps/nfc.md
       - Ataques de senha:
           - Bruteforce: apps/bruteforce.md
           - Wordlist Generator: apps/wordlist.md

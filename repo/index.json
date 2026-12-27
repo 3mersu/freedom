@@ -182,6 +182,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/dnswhois.png"
     },
     {
+      "id": "nfc",
+      "package": "com.arend.freedom.tools.nfc",
+      "name": {
+        "en": "NFC Tools",
+        "pt": "NFC Tools"
+      },
+      "description": {
+        "en": "Reads, writes, erases and locks NFC tags: text, links, contacts and Wi-Fi. Also shows the raw memory.",
+        "pt": "Lê, grava, apaga e bloqueia tags NFC: texto, links, contatos e Wi-Fi. Também mostra a memória bruta."
+      },
+      "category": "wireless",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-nfc.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/nfc.png"
+    },
+    {
       "id": "exif",
       "package": "com.arend.freedom.tools.exif",
       "name": {
