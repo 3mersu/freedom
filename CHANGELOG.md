@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: NFC Tools
+- **Ler:** modelo, UID, tecnologias, espaço, se a tag é gravável e bloqueável, e cada registro NDEF (texto,
+  link, contato, Wi-Fi, app…), já interpretado e em bytes. Opcionalmente, a **memória bruta** de NTAG,
+  MIFARE Ultralight e MIFARE Classic.
+- **Gravar:** texto, link, contato ou Wi-Fi, com conferência depois de gravar, e **Apagar**.
+- **Bloquear:** deixa a tag somente leitura para sempre, com aviso e confirmação.
+- **Offline**, sem permissão de internet. Entra no menu na categoria **Redes Sem Fio** e na Freedom Store.
+
 ### Hash Toolkit (antes Hash)
 - **Gerar:** além de **MD5, SHA-1, SHA-256 e SHA-512**, agora também **bcrypt**, com custo de 4 a 16. O
   resultado aparece na hora e inteiro, e dá para comparar o texto com um hash, inclusive bcrypt.

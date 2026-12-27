@@ -27,6 +27,12 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | [Metadata Viewer](exif.md) | o que qualquer arquivo revela (metadados, GPS, hashes) |
 | [Steganography](stego.md) | esconde e extrai dados de imagens e áudio |
 
+## Redes sem fio
+
+| App | Para que serve |
+|---|---|
+| [NFC Tools](nfc.md) | lê, grava, apaga e bloqueia tags NFC |
+
 ## Ataques de senha
 
 | App | Para que serve |
