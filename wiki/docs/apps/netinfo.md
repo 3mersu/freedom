@@ -2,10 +2,11 @@
 
 **Pacote:** `com.arend.freedom.tools.netinfo` · **Categoria:** Coleta de informações
 
-Mostra os detalhes de rede do aparelho e encontra os outros dispositivos na rede local.
+Mostra os detalhes de rede do celular e quem mais está na rede local: nome, fabricante, IP e MAC de cada aparelho,
+com um apelido que você escolhe.
 
 <figure markdown>
-  ![Network Info](../assets/netinfo.png){ width="300" }
+  ![Network Info](../assets/netinfo.png){ width="600" }
 </figure>
 
 ## O que mostra
@@ -13,13 +14,55 @@ Mostra os detalhes de rede do aparelho e encontra os outros dispositivos na rede
 - **Redes conectadas:** IP local, IPv6, **gateway**, **DNS**, DNS privado, domínio e MTU de cada
   interface (Wi-Fi, dados móveis, Ethernet, VPN). Atualiza sozinho quando a rede muda.
 - **IP público:** IPv4 e IPv6, por HTTPS, consultado **só quando você toca no botão**.
-- **Aparelhos na rede:** procura quem responde na faixa local (ping e conexões TCP, sem root), com
-  progresso em tempo real e o nome quando a rede informa. Botão **Parar** imediato.
+- **Aparelhos na rede:** toque em **Procurar**. **Parar** encerra na hora e mantém a lista.
 
-## Dicas
+O IP público é o único recurso que usa a internet. O resto é tudo local, inclusive a lista de fabricantes, que vem
+dentro do app.
 
-- A descoberta de aparelhos varre a faixa da sua sub-rede local; em redes grandes pode demorar.
-- O IP público é o único recurso que usa a internet; o resto é tudo local.
+## Os aparelhos
+
+| Campo | De onde vem |
+|---|---|
+| **Nome** | do DNS da rede (em geral, o roteador) ou do próprio aparelho, por mDNS ou NetBIOS |
+| **Fabricante** | do começo do MAC (OUI), pelo registro do IEEE. É quem fez a placa de rede, nem sempre a marca do aparelho |
+| **IP** e **MAC** | da rede |
+| **Resposta** | quantos milissegundos ele levou para responder. **—** quer dizer que está na rede, mas ignora ping e conexões |
+
+O Android não informa a força do sinal Wi-Fi dos outros aparelhos: só o roteador sabe.
+
+Toque num aparelho para ver os detalhes. **Copiar lista** copia todos de uma vez.
+
+### MAC aleatório
+
+Celulares e computadores recentes costumam **inventar** um MAC para cada rede, para não serem rastreados. O app
+marca esses aparelhos com **MAC ALEATÓRIO**. O endereço pode mudar, então não serve como identidade fixa nem revela
+o fabricante.
+
+Dá para reconhecer pelo segundo dígito do MAC: **2, 6, A ou E** (por exemplo, `DA:3B:…`). Máquinas virtuais e alguns
+roteadores também usam endereços assim.
+
+## Apelidos
+
+Toque num aparelho, escreva o apelido e toque em **Salvar**. Ele fica só neste celular e aparece nas próximas buscas,
+mesmo que o IP mude. O app reconhece o aparelho assim:
+
+- **MAC de fábrica:** pelo MAC.
+- **MAC aleatório:** pelo nome do aparelho na rede. Se ele não informa um nome, o apelido vale até o MAC mudar.
+- **Sem MAC e sem nome:** não dá para salvar, porque nada diferencia o aparelho dos outros.
+
+Se você mudar o nome de um aparelho com MAC aleatório, dê o apelido de novo. Dois aparelhos de MAC aleatório com o mesmo
+nome dividem o apelido.
+
+## Problemas comuns
+
+- **O Android avisa que o app foi feito para uma versão mais antiga:** é esperado no Android 14 ou mais novo. Desde o
+  Android 13, só apps feitos para o Android 12 ou anterior podem ver os MACs da rede sem root, então o Network Info se
+  declara assim de propósito. Toque em **Mais detalhes** e em **Instalar mesmo assim**.
+- **Nenhum MAC aparece:** alguns celulares bloqueiam esse acesso mesmo assim. A busca continua funcionando, sem o MAC
+  e o fabricante. O MAC do próprio celular nunca aparece, porque o Android não informa.
+- **Falta um aparelho:** ele pode estar dormindo; procure de novo. Redes de convidados costumam isolar os aparelhos, e
+  então só o roteador aparece.
+- **A busca demora:** ela passa por toda a faixa da rede. Em redes grandes, digite uma faixa menor.
 
 !!! note
-    Sem root não dá pra fazer ARP scan nem modo monitor. A descoberta usa ping e portas TCP comuns.
+    Procure apenas em redes suas ou que você tenha permissão para testar.

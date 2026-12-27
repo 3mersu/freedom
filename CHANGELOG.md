@@ -2,6 +2,15 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Network Info: quem está na sua rede
+- Cada aparelho encontrado mostra **nome, fabricante, IP, MAC** e tempo de resposta. O nome vem do roteador ou do
+  próprio aparelho, e a busca agora acha também quem **ignora ping**.
+- Avisa quando o aparelho usa **MAC aleatório**, que pode mudar e não serve como identidade fixa.
+- **Apelidos:** toque num aparelho para dar um nome a ele. Fica salvo no celular e aparece nas próximas buscas.
+- Botão **Ajuda** e botão para copiar a lista.
+- No Android 14 ou mais novo, o Play Protect pode avisar que o app foi feito para uma versão mais antiga: é o que
+  permite ver os MACs. A wiki explica.
+
 ### Novo app: Bluetooth Scanner
 - Procura ao mesmo tempo os aparelhos **BLE** e **Bluetooth clássico** por perto, do sinal mais forte para o
   mais fraco, com o **sinal ao vivo**.

@@ -6,9 +6,11 @@ import android.net.LinkProperties
 import android.net.Network
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,15 +34,32 @@ data class SearchState(
     val range: String = "",
     val total: Int = 0,
     val done: Int = 0,
-    /** Devices found, by address, with the name when the network knows one. */
-    val hosts: Map<Int, String?> = emptyMap(),
+    /** Devices found, by address. */
+    val hosts: Map<Int, Device> = emptyMap(),
+    /** This Android doesn't let the app read MAC addresses. */
+    val noMacs: Boolean = false,
 ) {
     val running: Boolean get() = phase == SearchPhase.RUNNING
 
-    fun plus(ip: Int, alive: Boolean) = copy(done = done + 1, hosts = if (alive) hosts + (ip to null) else hosts)
+    /** After probing [ip], which answered in [ms], or didn't (null). */
+    fun plus(ip: Int, ms: Int?) =
+        copy(done = done + 1, hosts = if (ms != null) hosts + (ip to (hosts[ip] ?: Device(ip)).copy(ms = ms)) else hosts)
+
+    /**
+     * Fills in the MAC addresses and adds the devices in [range] that only the neighbour table noticed:
+     * they ignore ping and connections, but nothing on a network can hide from ARP. An address seen in
+     * several of them doesn't count, because some routers answer ARP in the place of everyone.
+     */
+    fun plus(table: List<Neighbour>, range: Set<Int>): SearchState {
+        val shared = table.groupingBy { it.mac }.eachCount().filterValues { it > 1 }.keys
+        val seen = table.filter { it.ip in hosts || (it.ip in range && it.confirmed && it.mac !in shared) }
+        return copy(hosts = hosts + seen.associate { it.ip to (hosts[it.ip] ?: Device(it.ip)).copy(mac = it.mac) })
+    }
+
+    fun named(ip: Int, name: String) = hosts[ip]?.let { copy(hosts = hosts + (ip to it.copy(name = name))) } ?: this
 
     /** In address order. */
-    val sorted: List<Pair<Int, String?>> get() = hosts.toList().sortedBy { it.first.toUInt() }
+    val sorted: List<Device> get() = hosts.values.sortedBy { it.ip.toUInt() }
 }
 
 /** Follows the connected networks and owns the host search, so rotating the screen doesn't interrupt it. */
@@ -56,6 +75,13 @@ class NetInfoViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _search = MutableStateFlow(SearchState())
     val search: StateFlow<SearchState> = _search.asStateFlow()
+
+    private val nicknamesStore = Nicknames(app)
+    val nicknames: StateFlow<Map<String, String>> = nicknamesStore.all
+
+    /** Null until the first search needs it. */
+    private val _makers = MutableStateFlow<Makers?>(null)
+    val makers: StateFlow<Makers?> = _makers.asStateFlow()
 
     private var publicJob: Job? = null
     private var searchJob: Job? = null
@@ -112,18 +138,47 @@ class NetInfoViewModel(app: Application) : AndroidViewModel(app) {
         _search.value = SearchState(id, SearchPhase.RUNNING, subnet.toString(), hosts.size)
         // With Wi-Fi connected but another network active, only sockets tied to Wi-Fi reach its devices.
         val local = _networks.value.orEmpty().firstOrNull { it.subnet == subnet && !it.active }?.network
+        if (_makers.value == null) viewModelScope.launch(Dispatchers.IO) {
+            _makers.value = getApplication<Application>().assets.open("makers.txt").bufferedReader().useLines(::Makers)
+        }
         searchJob = viewModelScope.launch(Dispatchers.IO) {
+            val range = hosts.toSet()
+            val asked = ConcurrentHashMap.newKeySet<Int>()
+            // Names can take long to arrive, so they are looked up on the side, without holding the search.
+            fun askNames() = _search.value.hosts.keys.filter(asked::add).forEach { ip ->
+                launch {
+                    val name = HostFinder.nameOf(ip)
+                        ?: DeviceNames.ask(ip) { socket -> if (local != null) runCatching { local.bindSocket(socket) } }
+                        ?: return@launch
+                    _search.update { if (it.id == id) it.named(ip, name) else it }
+                }
+            }
+            fun readNeighbours(): List<Neighbour> {
+                val table = Neighbours.read()
+                update(id) { if (table == null) it.copy(noMacs = true) else it.plus(table, range) }
+                askNames()
+                return table.orEmpty()
+            }
+            val neighbours = launch {
+                while (true) {
+                    delay(NEIGHBOURS_EVERY_MS)
+                    readNeighbours()
+                }
+            }
             HostFinder.find(
                 hosts,
                 // Fails under VPNs that don't allow bypassing: then the default route is all there is.
                 prepare = { socket -> if (local != null) runCatching { local.bindSocket(socket) } },
-            ) { ip, alive ->
-                update(id) { it.plus(ip, alive) }
-                // Names can take long to resolve, so they arrive later, without holding the search.
-                if (alive) launch {
-                    val name = HostFinder.nameOf(ip) ?: return@launch
-                    _search.update { if (it.id == id) it.copy(hosts = it.hosts + (ip to name)) else it }
-                }
+            ) { ip, ms ->
+                update(id) { it.plus(ip, ms) }
+                if (ms != null) askNames()
+            }
+            neighbours.cancelAndJoin()
+            // A device the kernel already knew takes it a few more seconds to confirm.
+            var waited = 0
+            while (readNeighbours().any { it.pending && it.ip in range && it.ip !in _search.value.hosts } && waited < CONFIRM_MS) {
+                delay(NEIGHBOURS_EVERY_MS)
+                waited += NEIGHBOURS_EVERY_MS.toInt()
             }
             update(id) { it.copy(phase = SearchPhase.DONE) }
         }
@@ -134,9 +189,18 @@ class NetInfoViewModel(app: Application) : AndroidViewModel(app) {
         searchJob?.cancel()
     }
 
+    fun rename(identities: List<String>, nickname: String) = nicknamesStore.set(identities, nickname)
+
     /** Ignores late results from a search that was already stopped or replaced. */
     private fun update(id: Int, change: (SearchState) -> SearchState) =
         _search.update { if (it.id == id && it.running) change(it) else it }
 
     override fun onCleared() = cm.unregisterNetworkCallback(callback)
+
+    private companion object {
+        const val NEIGHBOURS_EVERY_MS = 1_000L
+
+        /** The kernel waits 5 s before asking again and gives up 3 s later. */
+        const val CONFIRM_MS = 9_000
+    }
 }

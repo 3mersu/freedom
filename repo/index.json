@@ -157,8 +157,8 @@
         "pt": "Network Info"
       },
       "description": {
-        "en": "Shows local and public IP, gateway and DNS, and finds the devices on your network.",
-        "pt": "Mostra IP local e público, gateway e DNS, e encontra os aparelhos na sua rede."
+        "en": "Shows local and public IP, gateway and DNS, and finds the devices on your network: name, maker, IP and MAC, with your own nicknames.",
+        "pt": "Mostra IP local e público, gateway e DNS, e encontra os aparelhos na sua rede: nome, fabricante, IP e MAC, com apelidos seus."
       },
       "category": "info_gathering",
       "required": false,
