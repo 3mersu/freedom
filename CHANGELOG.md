@@ -2,6 +2,14 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: SQLite Viewer
+- Abre bancos SQLite do celular (`.db`, `.sqlite`, `.sqlite3`) e mostra as **tabelas**, a **estrutura** e os **dados**,
+  50 linhas por vez. Lê também o arquivo `-wal`, que guarda as mudanças mais recentes.
+- Roda **consultas SQL**, com botão para parar as demoradas e o motivo do erro quando algo falha.
+- Abre **somente para leitura**. Com **Permitir escrita**, as mudanças vão para uma cópia, e o arquivo original só muda
+  se você salvar por cima. Comandos que apagam ou substituem dados pedem confirmação.
+- **Offline**, sem permissão de internet. Entra no menu na categoria **Utilitários** e na Freedom Store.
+
 ### Novo app: Wi-Fi Scanner
 - Lista as redes Wi-Fi por perto, do sinal mais forte para o mais fraco: nome, BSSID, **fabricante**, canal, banda,
   **segurança**, sinal e distância aproximada. Filtra por banda e por segurança.
