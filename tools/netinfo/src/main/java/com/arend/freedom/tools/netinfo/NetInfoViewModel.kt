@@ -6,6 +6,7 @@ import android.net.LinkProperties
 import android.net.Network
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,6 +35,8 @@ data class SearchState(
     val range: String = "",
     val total: Int = 0,
     val done: Int = 0,
+    /** Every address was asked once, and the silent ones are being asked again. */
+    val insisting: Boolean = false,
     /** Devices found, by address. */
     val hosts: Map<Int, Device> = emptyMap(),
     /** This Android doesn't let the app read MAC addresses. */
@@ -47,14 +50,18 @@ data class SearchState(
 
     /**
      * Fills in the MAC addresses and adds the devices in [range] that only the neighbour table noticed:
-     * they ignore ping and connections, but nothing on a network can hide from ARP. An address seen in
-     * several of them doesn't count, because some routers answer ARP in the place of everyone.
+     * they ignore ping and connections, but nothing on a network can hide from ARP. A MAC that has just
+     * answered for several addresses doesn't count, because some routers answer ARP in the place of everyone.
+     * Unconfirmed entries don't matter for that: they may be the address that a device had before.
      */
     fun plus(table: List<Neighbour>, range: Set<Int>): SearchState {
-        val shared = table.groupingBy { it.mac }.eachCount().filterValues { it > 1 }.keys
+        val shared = table.filter { it.confirmed }.groupingBy { it.mac }.eachCount().filterValues { it > 1 }.keys
         val seen = table.filter { it.ip in hosts || (it.ip in range && it.confirmed && it.mac !in shared) }
         return copy(hosts = hosts + seen.associate { it.ip to (hosts[it.ip] ?: Device(it.ip)).copy(mac = it.mac) })
     }
+
+    /** [ip] answered in [ms] when asked again. */
+    fun late(ip: Int, ms: Int) = plus(ip, ms).copy(done = done)
 
     fun named(ip: Int, name: String) = hosts[ip]?.let { copy(hosts = hosts + (ip to it.copy(name = name))) } ?: this
 
@@ -165,13 +172,21 @@ class NetInfoViewModel(app: Application) : AndroidViewModel(app) {
                     readNeighbours()
                 }
             }
-            HostFinder.find(
-                hosts,
-                // Fails under VPNs that don't allow bypassing: then the default route is all there is.
-                prepare = { socket -> if (local != null) runCatching { local.bindSocket(socket) } },
-            ) { ip, ms ->
+            // Fails under VPNs that don't allow bypassing: then the default route is all there is.
+            fun prepare(socket: Socket) {
+                if (local != null) runCatching { local.bindSocket(socket) }
+            }
+            HostFinder.find(hosts, prepare = ::prepare) { ip, ms ->
                 update(id) { it.plus(ip, ms) }
                 if (ms != null) askNames()
+            }
+            update(id) { it.copy(insisting = true) }
+            val silent = hosts.filter { _search.value.hosts[it]?.ms == null }
+            HostFinder.find(silent, HostFinder.PATIENT, prepare = ::prepare) { ip, ms ->
+                if (ms != null) {
+                    update(id) { it.late(ip, ms) }
+                    askNames()
+                }
             }
             neighbours.cancelAndJoin()
             // A device the kernel already knew takes it a few more seconds to confirm.

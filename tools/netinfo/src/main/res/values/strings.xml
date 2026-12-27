@@ -27,6 +27,7 @@
     <string name="search">Search</string>
     <string name="stop">Stop</string>
     <string name="search_running">%1$s · %2$d/%3$d · found: %4$d</string>
+    <string name="search_insisting">%1$s · asking again whoever didn\'t answer… · found: %4$d</string>
     <string name="search_done">%1$s · done · found: %4$d</string>
     <string name="search_stopped">%1$s · stopped at %2$d/%3$d · found: %4$d</string>
     <string name="this_device">this device</string>

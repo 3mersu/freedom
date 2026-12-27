@@ -4,7 +4,8 @@
 
 ### Network Info: quem está na sua rede
 - Cada aparelho encontrado mostra **nome, fabricante, IP, MAC** e tempo de resposta. O nome vem do roteador ou do
-  próprio aparelho, e a busca agora acha também quem **ignora ping**.
+  próprio aparelho, e a busca agora acha também quem **ignora ping**, e
+  insiste com quem demora a responder, como um celular economizando bateria.
 - Avisa quando o aparelho usa **MAC aleatório**, que pode mudar e não serve como identidade fixa.
 - **Apelidos:** toque num aparelho para dar um nome a ele. Fica salvo no celular e aparece nas próximas buscas.
 - Botão **Ajuda** e botão para copiar a lista.
