@@ -55,4 +55,5 @@
     <string name="revisions">Revisions</string>
     <string name="template">Template</string>
     <string name="location_uncertain">No GPS position found, but the app that gave this file may have removed it. Try opening it from the camera folder.</string>
+    <string name="hash_changed">Without the photo location permission, Android may give a changed copy, and the hashes would not match the original.</string>
 </resources>

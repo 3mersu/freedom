@@ -96,8 +96,14 @@
 - **PDF:** autor, programa, datas, páginas, criptografia, JavaScript, arquivos embutidos e versões salvas.
 - **Word, Excel, PowerPoint, LibreOffice e EPUB:** autor, quem salvou por último, empresa, revisões e datas.
 - **Áudio e vídeo:** título, artista, duração, data e localização. **ZIP e APK:** lista de arquivos com datas.
-- Corrigido: fotos **HEIC** de câmeras como as da Samsung apareciam sem EXIF nem **localização**. E, quando o
-  Android ou outro app pode ter removido o GPS, o app avisa em vez de dizer que ele não existe.
+- Corrigido: o app publicado não mostrava EXIF nem **localização** de **nenhuma foto**, porque a otimização do APK
+  removia uma parte da biblioteca. Fotos **HEIC** com o índice no fim, como as da Samsung, também são lidas.
+- **Busca geral:** procura EXIF e XMP dentro de qualquer arquivo, como as fotos dentro de um PDF, mesmo sem um leitor
+  próprio para o formato. Se um leitor falha, o relatório diz qual foi o erro.
+- Novos formatos: **Office 97-2003**, RTF, HTML, SVG, texto, **MKV/WebM**, GZIP, programas do Windows e **APK**
+  (pacote, versão e permissões).
+- GIFs animados mostram um resumo dos quadros em vez de repetir os dados de cada um.
+- Avisa quando o Android pode ter entregue uma cópia sem GPS, o que também muda os hashes.
 
 ### Novo app: EXIF Metadata Viewer
 - Lê os metadados de uma ou mais fotos (JPEG, HEIC, PNG, WebP, TIFF e RAW), **offline**: o app nem tem

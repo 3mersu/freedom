@@ -1,7 +1,7 @@
 package com.arend.freedom.tools.exif
 
 /** How a file is examined. */
-enum class Reader { PHOTO, MEDIA, PDF, ZIP, NONE }
+enum class Reader { PHOTO, MEDIA, PDF, ZIP, OLD_OFFICE, RTF, TEXT, GZIP, EXE, NONE }
 
 /**
  * What a file really is, from its first bytes: the name and the type a phone reports only follow the
@@ -24,24 +24,29 @@ enum class FileKind(val label: String, val reader: Reader, vararg val extensions
     AAC("AAC", Reader.MEDIA, "aac"),
     OGG("Ogg", Reader.MEDIA, "ogg", "oga", "ogv", "opus"),
     FLAC("FLAC", Reader.MEDIA, "flac"),
+    ASF("Windows Media", Reader.MEDIA, "wma", "wmv", "asf"),
+    AIFF("AIFF", Reader.MEDIA, "aif", "aiff", "aifc"),
+    MIDI("MIDI", Reader.MEDIA, "mid", "midi"),
+    FLV("Flash Video", Reader.MEDIA, "flv"),
+    MPEG("MPEG", Reader.MEDIA, "mpg", "mpeg", "vob"),
     AMR("AMR", Reader.MEDIA, "amr"),
     PDF("PDF", Reader.PDF, "pdf"),
     ZIP(
         "ZIP", Reader.ZIP, "zip", "docx", "docm", "dotx", "xlsx", "xlsm", "xltx", "pptx", "pptm", "ppsx", "odt", "ods",
         "odp", "odg", "epub", "apk", "apks", "xapk", "aab", "jar", "aar", "kmz", "cbz", "ipa", "xpi", "whl", "3mf",
     ),
-    OLE("Office 97-2003", Reader.NONE, "doc", "xls", "xlt", "ppt", "pps", "msg", "msi"),
-    RTF("RTF", Reader.NONE, "rtf"),
+    OLE("Office 97-2003", Reader.OLD_OFFICE, "doc", "xls", "xlt", "ppt", "pps", "msg", "msi"),
+    RTF("RTF", Reader.RTF, "rtf"),
     RAR("RAR", Reader.NONE, "rar", "cbr"),
     SEVEN_ZIP("7-Zip", Reader.NONE, "7z"),
-    GZIP("GZIP", Reader.NONE, "gz", "tgz"),
+    GZIP("GZIP", Reader.GZIP, "gz", "tgz"),
     BZIP2("BZIP2", Reader.NONE, "bz2", "tbz2"),
     XZ("XZ", Reader.NONE, "xz", "txz"),
     SQLITE("SQLite", Reader.NONE, "sqlite", "sqlite3", "db3"),
     ELF("ELF (Linux/Android)", Reader.NONE, "so", "elf"),
-    EXE("Windows EXE/DLL", Reader.NONE, "exe", "dll", "sys", "scr"),
+    EXE("Windows EXE/DLL", Reader.EXE, "exe", "dll", "sys", "scr"),
     DEX("Android DEX", Reader.NONE, "dex"),
-    TEXT("Text", Reader.NONE),
+    TEXT("Text", Reader.TEXT),
     ;
 
     companion object {
@@ -71,6 +76,11 @@ enum class FileKind(val label: String, val reader: Reader, vararg val extensions
                 s.startsWith("OggS") -> OGG
                 s.startsWith("fLaC") -> FLAC
                 s.startsWith("#!AMR") -> AMR
+                s.startsWith("\u0030\u0026\u00B2\u0075\u008E\u0066\u00CF\u0011") -> ASF
+                s.startsWith("FORM") && s.startsWith("AIF", 8) -> AIFF
+                s.startsWith("MThd") -> MIDI
+                s.startsWith("FLV\u0001") -> FLV
+                s.startsWith("\u0000\u0000\u0001\u00BA") || s.startsWith("\u0000\u0000\u0001\u00B3") -> MPEG
                 s.startsWith("ID3") -> MP3
                 at(0) == 0xFF && at(1) and 0xF6 == 0xF0 -> AAC
                 // MPEG sync, a valid version and layer III; 0xFF 0xFE is UTF-16 text instead.
@@ -88,6 +98,7 @@ enum class FileKind(val label: String, val reader: Reader, vararg val extensions
                 s.startsWith("\u007FELF") -> ELF
                 s.startsWith("dex\n") -> DEX
                 s.startsWith("MZ") && 0.toChar() in s -> EXE
+                s.startsWith("\u00FF\u00FE") || s.startsWith("\u00FE\u00FF") -> TEXT // UTF-16
                 s.isNotEmpty() && s.none { it.code < 9 || it.code in 14..26 || it.code in 28..31 } -> TEXT
                 else -> null
             }

@@ -228,8 +228,6 @@ class PdfReader private constructor(private val bytes: ByteArray) {
     }
 
     companion object {
-        /** The whole file has to fit in memory. */
-        const val MAX_SIZE = 48L * 1024 * 1024
         private const val MAX_UNPACKED = 16 * 1024 * 1024
         private const val MAX_OBJECT = 64 * 1024
 

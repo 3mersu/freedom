@@ -133,6 +133,10 @@ private fun FileResult(examined: Examined, canSeeLocation: Boolean, onAllowLocat
     )
     ToolLabel(stringResource(R.string.file))
     ToolOutput(table(fileRows))
+    // Android blanks the GPS position of the copy it gives, and that changes every hash.
+    if (!canSeeLocation && file.kind?.reader.let { it == Reader.PHOTO || it == Reader.MEDIA }) {
+        Text(stringResource(R.string.hash_changed), color = c.textDim, fontSize = 12.sp)
+    }
     if (file.disguised) {
         Text(
             stringResource(R.string.disguised, file.kind?.label ?: stringResource(R.string.unknown)),

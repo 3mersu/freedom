@@ -35,7 +35,8 @@ class FileReadersTest {
         assertEquals(FileKind.MP3, FileKind.detect(latin1("\u00FF\u00FB\u0090\u0000")))
         assertEquals(FileKind.AAC, FileKind.detect(latin1("\u00FF\u00F1\u0050\u0080")))
         assertEquals(FileKind.TEXT, FileKind.detect("olá, mundo".toByteArray()))
-        assertNull(FileKind.detect(latin1("\u00FF\u00FEa\u0000")))
+        assertEquals(FileKind.TEXT, FileKind.detect(latin1("\u00FF\u00FEa\u0000")))
+        assertEquals(FileKind.ASF, FileKind.detect(latin1("0&\u00B2u\u008Ef\u00CF\u0011")))
         assertNull(FileKind.detect(ByteArray(0)))
     }
 

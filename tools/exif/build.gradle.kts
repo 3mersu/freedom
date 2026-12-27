@@ -49,7 +49,7 @@ android {
             // R8: smaller, faster APKs (matters on older phones).
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("freedomDev")
         }
     }

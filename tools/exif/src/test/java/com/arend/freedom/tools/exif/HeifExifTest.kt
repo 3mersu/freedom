@@ -96,6 +96,40 @@ class HeifExifTest {
     @Test
     fun readsExifOfLargePhotos() = check(bytes(samsung(), box("free", ByteArray(200_000))))
 
+    /**
+     * A Galaxy photo: 48 tiles, the grid that joins them (kept in "idat"), a thumbnail and the EXIF, with
+     * numbers from 10000 on, a 64-bit "mdat" and the index at the end.
+     */
+    private fun galaxy(listed: Boolean = true): ByteArray {
+        val tile = ByteArray(580) { 7 }
+        val exif = exifItem("Exif\u0000\u0000")
+        val data = bytes(*Array(49) { tile }, exif)
+        val start = ftyp.size + 16
+        val ids = (10000..10050).toList()
+        fun infe(id: Int) = box("infe", 0x02000000, id.toShort(), 0.toShort(), if (id == 10048) "grid" else if (id == 10050) "Exif" else "hvc1", "\u0000")
+        fun iloc(id: Int) = when (id) {
+            10048 -> bytes(id.toShort(), 1.toShort(), 0.toShort(), 1.toShort(), 0, 8)
+            10050 -> bytes(id.toShort(), 0.toShort(), 0.toShort(), 1.toShort(), start + 49 * tile.size, exif.size)
+            else -> bytes(id.toShort(), 0.toShort(), 0.toShort(), 1.toShort(), start + (if (id > 10048) 48 else id - 10000) * tile.size, tile.size)
+        }
+        val index = box(
+            "meta", 0,
+            box("hdlr", 0, 0, "pict", 0, 0, 0, "\u0000"),
+            box("pitm", 0, 10048.toShort()),
+            box("iloc", 0x01000000, "\u0044\u0000", ids.size.toShort(), *ids.map(::iloc).toTypedArray()),
+            ids.filter { listed || it != 10049 }.let { box("iinf", 0, it.size.toShort(), *it.map(::infe).toTypedArray()) },
+            box("iprp", box("ipco", box("ispe", 0, 4080, 3060), box("irot", "\u0002"), box("colr", "nclx", ByteArray(7)))),
+            box("idat", 0x00000507, 0x0FF00BF4),
+        )
+        return bytes(ftyp, 1, "mdat", 0, data.size + 16, data, index)
+    }
+
+    @Test
+    fun readsGalaxyPhotos() = check(galaxy())
+
+    @Test
+    fun readsPhotosTheLibraryRejects() = check(galaxy(listed = false))
+
     @Test
     fun survivesDamagedFiles() {
         val heic = samsung()
