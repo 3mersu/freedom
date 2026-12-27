@@ -88,6 +88,8 @@
 - **PDF:** autor, programa, datas, páginas, criptografia, JavaScript, arquivos embutidos e versões salvas.
 - **Word, Excel, PowerPoint, LibreOffice e EPUB:** autor, quem salvou por último, empresa, revisões e datas.
 - **Áudio e vídeo:** título, artista, duração, data e localização. **ZIP e APK:** lista de arquivos com datas.
+- Corrigido: fotos **HEIC** de câmeras como as da Samsung apareciam sem EXIF nem **localização**. E, quando o
+  Android ou outro app pode ter removido o GPS, o app avisa em vez de dizer que ele não existe.
 
 ### Novo app: EXIF Metadata Viewer
 - Lê os metadados de uma ou mais fotos (JPEG, HEIC, PNG, WebP, TIFF e RAW), **offline**: o app nem tem

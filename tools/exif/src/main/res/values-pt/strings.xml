@@ -54,4 +54,5 @@
     <string name="pages">Páginas</string>
     <string name="revisions">Revisões</string>
     <string name="template">Modelo</string>
+    <string name="location_uncertain">Nenhuma posição de GPS encontrada, mas o app que entregou este arquivo pode tê-la removido. Tente abrir pela pasta da câmera.</string>
 </resources>
