@@ -17,11 +17,15 @@ import kotlinx.coroutines.launch
 /** Finds the devices that answer on the local network: ping plus TCP, no root, no external binaries. */
 object HostFinder {
     private const val CONCURRENCY = 64
-    private const val PING_TIMEOUT_MS = 500
-    private const val TCP_TIMEOUT_MS = 300
 
-    /** Tried on devices that ignore ping: http, https, smb, ssh and the port iPhones keep open. */
-    private val TCP_PORTS = listOf(80, 443, 445, 22, 62078)
+    /** How long to insist on each address. [ports] are only tried on the ones that ignore ping. */
+    class Effort(val pingMs: Int, val tcpMs: Int, val ports: List<Int>)
+
+    /** Enough for a device that is awake. The ports: http, https, smb, ssh and the one iPhones keep open. */
+    val QUICK = Effort(pingMs = 500, tcpMs = 300, ports = listOf(80, 443, 445, 22, 62078))
+
+    /** For phones saving battery, which take a while to answer, and for questions lost on a busy Wi-Fi. */
+    val PATIENT = Effort(pingMs = 1_500, tcpMs = 1_000, ports = listOf(443))
 
     /**
      * Probes every address and calls [onResult] after each one, from background threads, with how long
@@ -31,6 +35,7 @@ object HostFinder {
      */
     suspend fun find(
         hosts: List<Int>,
+        effort: Effort = QUICK,
         prepare: (Socket) -> Unit = {},
         onResult: (ip: Int, ms: Int?) -> Unit,
     ) = coroutineScope {
@@ -50,14 +55,14 @@ object HostFinder {
                 while (true) {
                     val ip = hosts.getOrNull(next.getAndIncrement()) ?: break
                     val address = Subnet.address(ip)
-                    val ms = timed { answersPing(address) } ?: TCP_PORTS.firstNotNullOfOrNull { port ->
+                    val ms = timed { answersPing(address, effort.pingMs) } ?: effort.ports.firstNotNullOfOrNull { port ->
                         val socket = Socket()
                         inFlight += socket
                         try {
                             // Checked after registering, so the closer can't miss this socket.
                             ensureActive()
                             prepare(socket)
-                            timed { answersTcp(socket, InetSocketAddress(address, port)) }
+                            timed { answersTcp(socket, InetSocketAddress(address, port), effort.tcpMs) }
                         } finally {
                             inFlight -= socket
                             runCatching { socket.close() }
@@ -77,15 +82,15 @@ object HostFinder {
         return if (probe()) ((System.nanoTime() - start) / 1_000_000).toInt() else null
     }
 
-    private fun answersPing(address: InetAddress) = try {
-        address.isReachable(PING_TIMEOUT_MS)
+    private fun answersPing(address: InetAddress, timeoutMs: Int) = try {
+        address.isReachable(timeoutMs)
     } catch (_: IOException) {
         false
     }
 
     /** An open port and a refused connection both prove that there is a device at the address. */
-    private fun answersTcp(socket: Socket, target: InetSocketAddress) = try {
-        socket.connect(target, TCP_TIMEOUT_MS)
+    private fun answersTcp(socket: Socket, target: InetSocketAddress, timeoutMs: Int) = try {
+        socket.connect(target, timeoutMs)
         true
     } catch (e: ConnectException) {
         // Android reports several errors as ConnectException; only a refusal comes from the device.

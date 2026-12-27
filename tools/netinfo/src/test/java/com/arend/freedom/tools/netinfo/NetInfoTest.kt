@@ -72,6 +72,8 @@ class NetInfoTest {
                 entry("10.0.0.4", "A4:00:00:00:00:04"),
                 entry("192.168.0.5", "A4:00:00:00:00:05"),
                 entry("192.168.0.6", "A4:00:00:00:00:05"),
+                // The address that 192.168.0.2 had before.
+                entry("192.168.0.7", "A4:00:00:00:00:02", state = 0x04),
             ),
             range,
         )
@@ -83,6 +85,7 @@ class NetInfoTest {
             s.sorted,
         )
         // Answering later keeps what was known.
+        assertEquals(1, s.late(ip("192.168.0.2"), 7).done)
         assertEquals("A4:00:00:00:00:02", s.plus(ip("192.168.0.2"), 7).hosts[ip("192.168.0.2")]?.mac)
     }
 

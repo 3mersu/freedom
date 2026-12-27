@@ -27,6 +27,7 @@
     <string name="search">Procurar</string>
     <string name="stop">Parar</string>
     <string name="search_running">%1$s · %2$d/%3$d · encontrados: %4$d</string>
+    <string name="search_insisting">%1$s · insistindo com quem não respondeu… · encontrados: %4$d</string>
     <string name="search_done">%1$s · concluído · encontrados: %4$d</string>
     <string name="search_stopped">%1$s · parado em %2$d/%3$d · encontrados: %4$d</string>
     <string name="this_device">este aparelho</string>

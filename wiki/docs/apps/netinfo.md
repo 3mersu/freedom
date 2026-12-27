@@ -60,9 +60,10 @@ nome dividem o apelido.
   declara assim de propósito. Toque em **Mais detalhes** e em **Instalar mesmo assim**.
 - **Nenhum MAC aparece:** alguns celulares bloqueiam esse acesso mesmo assim. A busca continua funcionando, sem o MAC
   e o fabricante. O MAC do próprio celular nunca aparece, porque o Android não informa.
-- **Falta um aparelho:** ele pode estar dormindo; procure de novo. Redes de convidados costumam isolar os aparelhos, e
-  então só o roteador aparece.
-- **A busca demora:** ela passa por toda a faixa da rede. Em redes grandes, digite uma faixa menor.
+- **Falta um aparelho:** acenda a tela dele e procure só o IP dele, por exemplo `192.168.0.35`. Se ainda assim não
+  aparecer, veja se os dois estão na mesma rede e se o roteador tem a opção **isolamento de AP** (ou *isolamento de
+  clientes*) ligada: ela impede que os aparelhos se vejam. Redes de convidados costumam vir com ela ligada.
+- **A busca demora:** ela passa por toda a faixa da rede e depois insiste com quem não respondeu. Em redes grandes, digite uma faixa menor.
 
 !!! note
     Procure apenas em redes suas ou que você tenha permissão para testar.

@@ -198,7 +198,7 @@ private fun HostSearch(
     val status = when (s.phase) {
         SearchPhase.DONE -> R.string.search_done
         SearchPhase.STOPPED -> R.string.search_stopped
-        else -> R.string.search_running
+        else -> if (s.insisting) R.string.search_insisting else R.string.search_running
     }
     Text(
         stringResource(status, s.range, s.done, s.total, s.hosts.size),
