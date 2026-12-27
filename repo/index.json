@@ -166,6 +166,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/netinfo.png"
     },
     {
+      "id": "dnswhois",
+      "package": "com.arend.freedom.tools.dnswhois",
+      "name": {
+        "en": "DNS/WHOIS Lookup",
+        "pt": "DNS/WHOIS Lookup"
+      },
+      "description": {
+        "en": "A domain's DNS records (A, AAAA, MX, NS, TXT, CNAME, SOA) and registration data (WHOIS).",
+        "pt": "Registros DNS (A, AAAA, MX, NS, TXT, CNAME, SOA) e dados de registro (WHOIS) de um domínio."
+      },
+      "category": "info_gathering",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-dnswhois.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/dnswhois.png"
+    },
+    {
       "id": "exif",
       "package": "com.arend.freedom.tools.exif",
       "name": {

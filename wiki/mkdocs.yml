@@ -56,6 +56,7 @@ nav:
       - Coleta de informações:
           - Port Scanner: apps/portscanner.md
           - Network Info: apps/netinfo.md
+          - DNS/WHOIS Lookup: apps/dnswhois.md
           - Metadata Viewer: apps/exif.md
           - Steganography: apps/stego.md
       - Ataques de senha:

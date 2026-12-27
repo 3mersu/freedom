@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DNS/WHOIS Lookup</string>
+    <string name="subtitle">DNS records and registration data of a domain</string>
+    <string name="domain">Domain</string>
+    <string name="domain_hint">example.com</string>
+    <string name="domain_invalid">Type a domain, like example.com</string>
+    <string name="records">Records</string>
+    <string name="all">All</string>
+    <string name="search">Look up</string>
+    <string name="loading">Looking up %1$s…</string>
+    <string name="failed">Could not look up %1$s. Check the internet connection and try again.</string>
+    <string name="dns_of">DNS records of %1$s</string>
+    <string name="no_domain">%1$s does not exist in the DNS.</string>
+    <string name="no_records">No records: %1$s</string>
+    <string name="types_failed">Could not look up: %1$s</string>
+    <string name="soa_server">Server</string>
+    <string name="soa_contact">Contact</string>
+    <string name="soa_serial">Serial</string>
+    <string name="soa_refresh">Refresh (s)</string>
+    <string name="soa_retry">Retry (s)</string>
+    <string name="soa_expire">Expire (s)</string>
+    <string name="soa_minimum">Minimum (s)</string>
+    <string name="whois_of">Registration of %1$s</string>
+    <string name="not_registered">%1$s: no registration found.</string>
+    <string name="unsupported">The .%1$s registry has no public lookup service.</string>
+    <string name="expires_in">Expires in %1$d days</string>
+    <string name="expired">The expiration date has passed</string>
+    <string name="registrant">Registrant</string>
+    <string name="not_public">not public</string>
+    <string name="registrar">Registrar</string>
+    <string name="created">Created</string>
+    <string name="updated">Updated</string>
+    <string name="expires">Expires</string>
+    <string name="name_servers">Name servers</string>
+    <string name="source">Source</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="full_answer">Full answer</string>
+    <string name="dns_note">Queries go over HTTPS to Cloudflare (1.1.1.1) or, if it fails, Google (8.8.8.8). Tap a box to copy it.</string>
+    <string name="whois_note">Data comes straight from the domain\'s registry. Many hide the registrant for privacy. Tap a box to copy it.</string>
+</resources>

@@ -3,6 +3,8 @@ package com.arend.freedom.core.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -38,18 +41,26 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.arend.freedom.core.R
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.theme.TerminalFont
 
 /** Small, shared building blocks so every Freedom tool looks the same. */
 
+/** Pages of the apps in the Freedom wiki: this plus the app's catalog id. */
+const val WIKI_APPS = "https://3mersu.github.io/freedom/apps/"
+
+/** [helpId] is the app's catalog id: it shows a Help button that opens the app's page in the wiki. */
 @Composable
-fun ToolScreen(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun ToolScreen(title: String, subtitle: String? = null, helpId: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalFreedomColors.current
     Column(Modifier.fillMaxSize().background(c.background).imePadding()) {
-        Column(Modifier.fillMaxWidth().background(c.panel).padding(16.dp, 12.dp)) {
-            Text(title, color = c.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            if (subtitle != null) Text(subtitle, color = c.textDim, fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth().background(c.panel).padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = c.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                if (subtitle != null) Text(subtitle, color = c.textDim, fontSize = 12.sp)
+            }
+            if (helpId != null) HelpButton(helpId)
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -57,6 +68,24 @@ fun ToolScreen(title: String, subtitle: String? = null, content: @Composable Col
             content = content,
         )
     }
+}
+
+@Composable
+private fun HelpButton(id: String) {
+    val c = LocalFreedomColors.current
+    val context = LocalContext.current
+    Text(
+        stringResource(R.string.freedom_help),
+        color = c.accent,
+        fontWeight = FontWeight.Bold,
+        fontSize = 13.sp,
+        modifier = Modifier
+            .clickable {
+                // Fails only on a device without any browser.
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$WIKI_APPS$id/"))) }
+            }
+            .padding(12.dp, 8.dp),
+    )
 }
 
 @Composable
