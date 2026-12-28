@@ -3,45 +3,58 @@ package com.arend.freedom.launcher
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Something placed on the desktop grid, at a cell index (row * columns + column). */
+/** Something placed on a desktop page, at a cell index (row * columns + column) of its grid. */
 sealed interface DesktopItem {
     val cell: Int
 
-    data class App(val pkg: String, override val cell: Int) : DesktopItem
-    data class Folder(val name: String, val pkgs: List<String>, override val cell: Int) : DesktopItem
+    /** 0 = the first page. */
+    val page: Int
+
+    data class App(val pkg: String, override val cell: Int, override val page: Int = 0) : DesktopItem
+    data class Folder(val name: String, val pkgs: List<String>, override val cell: Int, override val page: Int = 0) : DesktopItem
 
     /** A real file or folder inside Freedom/Desktop, by name. */
-    data class Entry(val name: String, override val cell: Int) : DesktopItem
+    data class Entry(val name: String, override val cell: Int, override val page: Int = 0) : DesktopItem
 }
 
 /**
- * The desktop layout and the apps pinned to the taskbar. Immutable: every change returns a
+ * The layout of the desktop pages and the apps pinned to the taskbar. Immutable: every change returns a
  * new copy, which the launcher saves to Freedom/config/desktop.json. No Android dependency.
  */
 data class Desktop(
     val items: List<DesktopItem> = emptyList(),
     val pinned: List<String> = emptyList(),
-    val widgets: List<String> = emptyList(),
+    /** The widgets of each page, always [PAGES] lists. */
+    val widgets: List<List<String>> = NO_WIDGETS,
 ) {
 
-    /** Turns a desktop widget on (added at the bottom) or off. Unknown ids are ignored. */
-    fun toggleWidget(id: String): Desktop = when {
-        id in widgets -> copy(widgets = widgets - id)
-        id in WIDGETS -> copy(widgets = widgets + id)
+    /** Turns a widget of a page on (added at the bottom) or off. Unknown ids are ignored. */
+    fun toggleWidget(id: String, page: Int = 0): Desktop = when {
+        id in widgets[page] -> withWidgets(page, widgets[page] - id)
+        id in WIDGETS -> withWidgets(page, widgets[page] + id)
         else -> this
     }
 
     /** Moves a widget one place up; the first one wraps to the bottom. */
-    fun moveWidgetUp(id: String): Desktop {
-        val i = widgets.indexOf(id)
-        if (i < 0 || widgets.size < 2) return this
-        val list = widgets.toMutableList()
+    fun moveWidgetUp(id: String, page: Int = 0): Desktop {
+        val i = widgets[page].indexOf(id)
+        if (i < 0 || widgets[page].size < 2) return this
+        val list = widgets[page].toMutableList()
         list.removeAt(i)
         if (i == 0) list.add(id) else list.add(i - 1, id)
-        return copy(widgets = list)
+        return withWidgets(page, list)
     }
 
-    fun at(cell: Int): DesktopItem? = items.firstOrNull { it.cell == cell }
+    /** Sends a widget to the bottom of another page. If that page already has it, only one stays. */
+    fun moveWidget(id: String, from: Int, to: Int): Desktop {
+        if (from == to || id !in widgets[from]) return this
+        return withWidgets(from, widgets[from] - id).withWidgets(to, widgets[to] - id + id)
+    }
+
+    private fun withWidgets(page: Int, ids: List<String>): Desktop =
+        copy(widgets = widgets.mapIndexed { i, old -> if (i == page) ids else old })
+
+    fun at(cell: Int, page: Int = 0): DesktopItem? = items.firstOrNull { it.isAt(cell, page) }
 
     fun contains(pkg: String): Boolean = items.any {
         when (it) {
@@ -51,48 +64,51 @@ data class Desktop(
         }
     }
 
-    fun firstFree(capacity: Int): Int? = (0 until capacity).firstOrNull { at(it) == null }
+    fun firstFree(capacity: Int, page: Int = 0): Int? = (0 until capacity).firstOrNull { at(it, page) == null }
 
-    /** Adds an app shortcut in the first free cell. Unchanged if it is already there or the grid is full. */
-    fun add(pkg: String, capacity: Int): Desktop {
+    /**
+     * Adds an app shortcut in the first free cell of a page. Unchanged if it is already on the
+     * desktop (any page) or the page is full.
+     */
+    fun add(pkg: String, capacity: Int, page: Int = 0): Desktop {
         if (contains(pkg)) return this
-        val cell = firstFree(capacity) ?: return this
-        return copy(items = items + DesktopItem.App(pkg, cell))
+        val cell = firstFree(capacity, page) ?: return this
+        return copy(items = items + DesktopItem.App(pkg, cell, page))
     }
 
     /**
-     * Drops the item at [from] on [to]:
+     * Drops the item at [from] on [to], which may be on another page:
      * empty cell → moves there; app on app → new folder; app on folder → into the folder;
      * anything else → the two swap places.
      */
-    fun drop(from: Int, to: Int, newFolderName: String): Desktop {
-        if (from == to) return this
-        val moving = at(from) ?: return this
-        val target = at(to)
-        val rest = items.filter { it.cell != from && it.cell != to }
+    fun drop(from: Int, to: Int, newFolderName: String, fromPage: Int = 0, toPage: Int = fromPage): Desktop {
+        if (from == to && fromPage == toPage) return this
+        val moving = at(from, fromPage) ?: return this
+        val target = at(to, toPage)
+        val rest = items.filter { it != moving && it != target }
         return when {
-            target == null -> copy(items = rest + moving.moveTo(to))
+            target == null -> copy(items = rest + moving.moveTo(to, toPage))
             moving is DesktopItem.App && target is DesktopItem.App ->
-                copy(items = rest + DesktopItem.Folder(newFolderName, listOf(target.pkg, moving.pkg), to))
+                copy(items = rest + DesktopItem.Folder(newFolderName, listOf(target.pkg, moving.pkg), to, toPage))
             moving is DesktopItem.App && target is DesktopItem.Folder ->
                 copy(items = rest + target.copy(pkgs = (target.pkgs + moving.pkg).distinct()))
-            else -> copy(items = rest + moving.moveTo(to) + target.moveTo(from))
+            else -> copy(items = rest + moving.moveTo(to, toPage) + target.moveTo(from, fromPage))
         }
     }
 
     /**
      * Matches the desktop to the [names] now in Freedom/Desktop: files that are gone leave the
-     * grid, new ones take the first free cells (the grid scrolls, so there is always room).
+     * grid, new ones take the first free cells of [page] (it scrolls, so there is always room).
      */
-    fun syncFiles(names: List<String>): Desktop {
+    fun syncFiles(names: List<String>, page: Int = 0): Desktop {
         val present = names.toSet()
         val kept = items.filter { it !is DesktopItem.Entry || it.name in present }
         val placed = kept.filterIsInstance<DesktopItem.Entry>().map { it.name }.toSet()
-        val used = kept.map { it.cell }.toMutableSet()
+        val used = kept.filter { it.page == page }.map { it.cell }.toMutableSet()
         var cell = 0
         val added = names.distinct().filter { it !in placed }.take((MAX_ENTRIES - placed.size).coerceAtLeast(0)).map { name ->
             while (!used.add(cell)) cell++
-            DesktopItem.Entry(name, cell)
+            DesktopItem.Entry(name, cell, page)
         }
         return copy(items = kept + added)
     }
@@ -101,18 +117,18 @@ data class Desktop(
     fun renameEntry(old: String, new: String): Desktop =
         copy(items = items.map { if (it is DesktopItem.Entry && it.name == old) it.copy(name = new) else it })
 
-    fun removeAt(cell: Int): Desktop = copy(items = items.filter { it.cell != cell })
+    fun removeAt(cell: Int, page: Int = 0): Desktop = copy(items = items.filter { !it.isAt(cell, page) })
 
-    fun renameFolder(cell: Int, name: String): Desktop =
-        copy(items = items.map { if (it.cell == cell && it is DesktopItem.Folder) it.copy(name = name) else it })
+    fun renameFolder(cell: Int, name: String, page: Int = 0): Desktop =
+        copy(items = items.map { if (it.isAt(cell, page) && it is DesktopItem.Folder) it.copy(name = name) else it })
 
     /** Takes an app out of a folder; a folder left with one app turns back into that app. */
-    fun removeFromFolder(cell: Int, pkg: String): Desktop = copy(
+    fun removeFromFolder(cell: Int, pkg: String, page: Int = 0): Desktop = copy(
         items = items.map { item ->
-            if (item.cell != cell || item !is DesktopItem.Folder) item
+            if (!item.isAt(cell, page) || item !is DesktopItem.Folder) item
             else {
                 val left = item.pkgs - pkg
-                if (left.size == 1) DesktopItem.App(left[0], cell) else item.copy(pkgs = left)
+                if (left.size == 1) DesktopItem.App(left[0], cell, page) else item.copy(pkgs = left)
             }
         }.filter { it !is DesktopItem.Folder || it.pkgs.isNotEmpty() },
     )
@@ -130,7 +146,7 @@ data class Desktop(
                     val left = item.pkgs.filter { it in installed }
                     when (left.size) {
                         0 -> null
-                        1 -> DesktopItem.App(left[0], item.cell)
+                        1 -> DesktopItem.App(left[0], item.cell, item.page)
                         else -> item.copy(pkgs = left)
                     }
                 }
@@ -142,18 +158,23 @@ data class Desktop(
     fun toJson(): String = JSONObject()
         .put("items", JSONArray(items.map { item ->
             when (item) {
-                is DesktopItem.App -> JSONObject().put("type", "app").put("pkg", item.pkg).put("cell", item.cell)
+                is DesktopItem.App -> JSONObject().put("type", "app").put("pkg", item.pkg)
                 is DesktopItem.Folder -> JSONObject().put("type", "folder").put("name", item.name)
-                    .put("pkgs", JSONArray(item.pkgs)).put("cell", item.cell)
-                is DesktopItem.Entry -> JSONObject().put("type", "file").put("name", item.name).put("cell", item.cell)
-            }
+                    .put("pkgs", JSONArray(item.pkgs))
+                is DesktopItem.Entry -> JSONObject().put("type", "file").put("name", item.name)
+            }.put("cell", item.cell).put("page", item.page)
         }))
         .put("pinned", JSONArray(pinned))
-        .put("widgets", JSONArray(widgets))
+        .put("widgets", JSONArray(widgets.map { JSONArray(it) }))
         .toString(2)
 
     companion object {
         const val CONFIG_KEY = "desktop.json"
+
+        /** How many pages the desktop has. */
+        const val PAGES = 3
+
+        private val NO_WIDGETS = List(PAGES) { emptyList<String>() }
 
         /** Desktop widgets, in the order the picker lists them. */
         val WIDGETS = listOf("clock", "calendar", "weather", "system", "note")
@@ -161,24 +182,28 @@ data class Desktop(
         /** Most files drawn on the desktop; the rest stay in the folder, reachable in Files. */
         const val MAX_ENTRIES = 120
 
-        /** Parses a saved desktop; returns null when there is none or it is unreadable. */
+        /**
+         * Parses a saved desktop; returns null when there is none or it is unreadable. Files from
+         * before the pages have no "page" and one flat widget list: all of it is the first page.
+         */
         fun parse(json: String?): Desktop? {
             if (json.isNullOrBlank()) return null
             return runCatching {
                 val root = JSONObject(json)
                 val arr = root.optJSONArray("items") ?: JSONArray()
-                val seen = mutableSetOf<Int>()
+                val seen = mutableSetOf<Pair<Int, Int>>()
                 val items = (0 until arr.length()).mapNotNull { i ->
                     val o = arr.getJSONObject(i)
                     val cell = o.optInt("cell", -1)
-                    if (cell < 0 || !seen.add(cell)) return@mapNotNull null
+                    val page = o.optInt("page", 0).coerceIn(0, PAGES - 1)
+                    if (cell < 0 || !seen.add(page to cell)) return@mapNotNull null
                     when (o.optString("type")) {
-                        "app" -> DesktopItem.App(o.getString("pkg"), cell)
+                        "app" -> DesktopItem.App(o.getString("pkg"), cell, page)
                         "folder" -> {
                             val p = o.optJSONArray("pkgs") ?: JSONArray()
-                            DesktopItem.Folder(o.optString("name", "Folder"), (0 until p.length()).map { p.getString(it) }, cell)
+                            DesktopItem.Folder(o.optString("name", "Folder"), (0 until p.length()).map { p.getString(it) }, cell, page)
                         }
-                        "file" -> DesktopItem.Entry(o.getString("name"), cell)
+                        "file" -> DesktopItem.Entry(o.getString("name"), cell, page)
                         else -> null
                     }
                 }
@@ -187,15 +212,21 @@ data class Desktop(
                 Desktop(
                     items,
                     (0 until pins.length()).map { pins.getString(it) },
-                    (0 until w.length()).map { w.getString(it) }.filter { it in WIDGETS }.distinct(),
+                    if (w.optJSONArray(0) == null) listOf(widgetIds(w)) + NO_WIDGETS.drop(1)
+                    else List(PAGES) { widgetIds(w.optJSONArray(it)) },
                 )
             }.getOrNull()
         }
+
+        private fun widgetIds(a: JSONArray?): List<String> =
+            (0 until (a?.length() ?: 0)).map { a!!.optString(it) }.filter { it in WIDGETS }.distinct()
     }
 }
 
-private fun DesktopItem.moveTo(cell: Int): DesktopItem = when (this) {
-    is DesktopItem.App -> copy(cell = cell)
-    is DesktopItem.Folder -> copy(cell = cell)
-    is DesktopItem.Entry -> copy(cell = cell)
+private fun DesktopItem.isAt(cell: Int, page: Int) = this.cell == cell && this.page == page
+
+private fun DesktopItem.moveTo(cell: Int, page: Int): DesktopItem = when (this) {
+    is DesktopItem.App -> copy(cell = cell, page = page)
+    is DesktopItem.Folder -> copy(cell = cell, page = page)
+    is DesktopItem.Entry -> copy(cell = cell, page = page)
 }

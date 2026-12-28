@@ -60,10 +60,10 @@ class DesktopTest {
 
     @Test fun widgetsToggleReorderAndSurviveJson() {
         val d = base.toggleWidget("clock").toggleWidget("note").toggleWidget("bogus").toggleWidget("system")
-        assertEquals(listOf("clock", "note", "system"), d.widgets)
-        assertEquals(listOf("note", "system", "clock"), d.moveWidgetUp("clock").widgets)
-        assertEquals(listOf("note", "clock", "system"), d.moveWidgetUp("note").widgets)
-        assertEquals(listOf("clock", "system"), d.toggleWidget("note").widgets)
+        assertEquals(listOf("clock", "note", "system"), d.widgets[0])
+        assertEquals(listOf("note", "system", "clock"), d.moveWidgetUp("clock").widgets[0])
+        assertEquals(listOf("note", "clock", "system"), d.moveWidgetUp("note").widgets[0])
+        assertEquals(listOf("clock", "system"), d.toggleWidget("note").widgets[0])
         assertEquals(d, Desktop.parse(d.toJson()))
         assertEquals(d.widgets, d.prune(setOf("a")).widgets)
     }
@@ -92,5 +92,52 @@ class DesktopTest {
         val d = Desktop().syncFiles((1..500).map { "f$it" })
         assertEquals(Desktop.MAX_ENTRIES, d.items.size)
         assertEquals(d, d.syncFiles((1..500).map { "f$it" }))
+    }
+
+    @Test fun eachPageHasItsOwnGrid() {
+        val d = base.add("d", 8, page = 1).syncFiles(listOf("a.txt"), page = 1)
+        assertEquals(DesktopItem.App("a", 0), d.at(0))
+        assertEquals(DesktopItem.App("d", 0, 1), d.at(0, 1))
+        assertEquals(DesktopItem.Entry("a.txt", 1, 1), d.at(1, 1))
+        assertEquals(d, d.add("a", 8, page = 2)) // already on the first page
+        assertEquals(d, d.syncFiles(listOf("a.txt"))) // stays on its page
+        assertEquals(DesktopItem.App("a", 0), d.removeAt(0, 1).at(0))
+        assertNull(d.removeAt(0, 1).at(0, 1))
+        assertEquals(d, Desktop.parse(d.toJson()))
+    }
+
+    @Test fun itemsMoveBetweenPages() {
+        val moved = base.drop(0, 0, "F", fromPage = 0, toPage = 2) // same cell, another page
+        assertNull(moved.at(0))
+        assertEquals(DesktopItem.App("a", 0, 2), moved.at(0, 2))
+
+        val folder = moved.drop(1, 0, "F", fromPage = 0, toPage = 2)
+        assertEquals(DesktopItem.Folder("F", listOf("a", "b"), 0, 2), folder.at(0, 2))
+        assertEquals("X", (folder.renameFolder(0, "X", 2).at(0, 2) as DesktopItem.Folder).name)
+        assertEquals(DesktopItem.App("b", 0, 2), folder.removeFromFolder(0, "a", 2).at(0, 2))
+        assertEquals(DesktopItem.App("a", 0, 2), folder.prune(setOf("a", "c")).at(0, 2))
+
+        val swapped = folder.drop(0, 2, "F", fromPage = 2, toPage = 0)
+        assertTrue(swapped.at(2) is DesktopItem.Folder)
+        assertEquals(DesktopItem.App("c", 0, 2), swapped.at(0, 2))
+    }
+
+    @Test fun widgetsBelongToAPage() {
+        val d = Desktop().toggleWidget("clock").toggleWidget("clock", 1).toggleWidget("note", 1)
+        assertEquals(listOf(listOf("clock"), listOf("clock", "note"), emptyList()), d.widgets)
+        assertEquals(listOf(listOf("clock"), listOf("clock"), listOf("note")), d.moveWidget("note", 1, 2).widgets)
+        assertEquals(listOf(emptyList(), listOf("note", "clock"), emptyList()), d.moveWidget("clock", 0, 1).widgets)
+        assertEquals(d, Desktop.parse(d.toJson()))
+    }
+
+    @Test fun desktopsSavedBeforeThePagesOpenOnTheFirst() {
+        val d = Desktop.parse(
+            """{"items":[{"type":"app","pkg":"a","cell":0},{"type":"file","name":"x","cell":5}],
+            "pinned":["a"],"widgets":["note","clock"]}""",
+        )!!
+        assertEquals(listOf(DesktopItem.App("a", 0), DesktopItem.Entry("x", 5)), d.items)
+        assertEquals(listOf("a"), d.pinned)
+        assertEquals(listOf(listOf("note", "clock"), emptyList(), emptyList()), d.widgets)
+        assertEquals(Desktop(), Desktop.parse("""{"widgets":[]}"""))
     }
 }

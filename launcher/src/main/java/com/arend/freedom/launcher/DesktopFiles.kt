@@ -61,14 +61,16 @@ class DesktopFolder(val dir: File) {
         files = if (readable) FileOps.list(dir, showHidden = false).associateBy { it.name } else emptyMap()
     }
 
-    fun sync(desktop: Desktop): Desktop = if (available) desktop.syncFiles(files.keys.toList()) else desktop
+    /** New files go on [page]. */
+    fun sync(desktop: Desktop, page: Int = 0): Desktop = if (available) desktop.syncFiles(files.keys.toList(), page) else desktop
 }
 
-/** File operations started from the desktop: run off the main thread, then the grid is updated. */
+/** File operations started from a desktop [page]: run off the main thread, then the grid is updated. */
 class FileActions(
     private val context: Context,
     private val scope: CoroutineScope,
     private val folder: DesktopFolder,
+    private val page: Int,
     private val desktop: () -> Desktop,
     private val onChange: (Desktop) -> Unit,
 ) {
@@ -95,19 +97,19 @@ class FileActions(
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching(block).isSuccess }
             folder.reload()
-            onChange(folder.sync(if (ok) layout(desktop()) else desktop()))
+            onChange(folder.sync(if (ok) layout(desktop()) else desktop(), page))
             if (!ok) Toast.makeText(context, R.string.file_failed, Toast.LENGTH_SHORT).show()
         }
     }
 }
 
 @Composable
-fun rememberFileActions(folder: DesktopFolder, desktop: Desktop, onChange: (Desktop) -> Unit): FileActions {
+fun rememberFileActions(folder: DesktopFolder, desktop: Desktop, page: Int, onChange: (Desktop) -> Unit): FileActions {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val latest by rememberUpdatedState(desktop)
     val change by rememberUpdatedState(onChange)
-    return remember(folder, context) { FileActions(context, scope, folder, { latest }, { change(it) }) }
+    return remember(folder, context, page) { FileActions(context, scope, folder, page, { latest }, { change(it) }) }
 }
 
 /** Folders open in Files, text in the Editor, anything else in an app the user picks. */

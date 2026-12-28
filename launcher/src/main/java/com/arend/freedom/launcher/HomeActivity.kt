@@ -67,6 +67,7 @@ class HomeActivity : ComponentActivity() {
     private var desktop by mutableStateOf(Desktop())
     private val desktopFolder = DesktopFolder(FreedomStorage.desktop)
     private var capacity by mutableStateOf(16)
+    private var homePresses by mutableStateOf(0)
     private var desktopLoaded = false
     private var pickerApps by mutableStateOf<List<FreedomApp>?>(null)
     /** Web-app add/edit dialog: null = closed, a Pair(open, app) where app is null for a new one. */
@@ -136,6 +137,7 @@ class HomeActivity : ComponentActivity() {
                     desktopFolder = desktopFolder,
                     onCapacity = { capacity = it },
                     capacity = capacity,
+                    homePresses = homePresses,
                     onCloseRunning = { app -> running = running.filter { it.key != app.key } },
                     onRequestStorage = { FreedomStorage.requestAccess(this) },
                     onRequestDefault = ::requestDefaultHome,
@@ -190,8 +192,10 @@ class HomeActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Pressing the Home button while already home closes the menu.
-        menuOpen = false
+        // Pressing the Home button while already home closes the menu, or goes to the first page.
+        // Coming home from another app (no focus yet) stays on the page the user left.
+        if (menuOpen) menuOpen = false
+        else if (hasWindowFocus() && intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
     }
 
     override fun onDestroy() {
