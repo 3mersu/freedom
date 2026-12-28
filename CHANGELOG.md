@@ -2,6 +2,13 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Área de trabalho com 3 páginas
+- **Arraste para os lados** para mudar de página. Os pontos embaixo mostram em qual você está, e o botão Início volta
+  para a primeira.
+- Cada página tem seus **ícones, pastas, arquivos e widgets**. O que você já tinha continua na primeira.
+- Para levar um ícone ou pasta a outra página, segure e arraste até a **borda da tela**. Widgets mudam de página pelo
+  menu (toque e segure).
+
 ### Novo app: SQLite Viewer
 - Abre bancos SQLite do celular (`.db`, `.sqlite`, `.sqlite3`) e mostra as **tabelas**, a **estrutura** e os **dados**,
   50 linhas por vez. Lê também o arquivo `-wal`, que guarda as mudanças mais recentes.

@@ -23,18 +23,25 @@ Por padrão, a barra mostra só os **favoritos**. Para ver também os apps abert
 
 ## Área de trabalho
 
-Uma grade de ícones, pastas, arquivos e widgets, salva em `Freedom/config/desktop.json`.
+São **3 páginas**, cada uma com seus ícones, pastas, arquivos e widgets. Tudo fica salvo em
+`Freedom/config/desktop.json`.
 
-- **Mover:** segure e arraste um ícone.
+- **Mudar de página:** arraste para os lados. Os pontos embaixo mostram em qual você está, e o botão
+  **Início** volta para a primeira.
+- **Mover:** segure e arraste um ícone. Para levar a outra página, segure o ícone na **borda da tela** até
+  ela virar.
 - **Criar pasta:** solte um app sobre outro, ou sobre uma pasta.
 - **Menu de um ícone** (segure sem arrastar): adicionar à barra de tarefas, tirar da área de trabalho,
   renomear ou remover pasta.
-- **Arquivos:** os itens em `Freedom/home/Desktop` aparecem na área de trabalho (até 120).
+- **Arquivos:** os itens em `Freedom/home/Desktop` aparecem na área de trabalho (até 120). Os novos entram na primeira
+  página, ou na página em que você os criou.
 
 ## Widgets
 
 Menu → **Widgets…**: relógio, calendário, clima (Open-Meteo, por localização aproximada), monitor do
-sistema e nota rápida.
+sistema e nota rápida. A lista vale para a página que está na tela.
+
+Segure um widget para subir, **mover para outra página** ou remover.
 
 ## Menu de aplicativos
 

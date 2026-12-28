@@ -47,13 +47,17 @@ import java.util.Locale
 
 private const val NOTE_KEY = "note.txt"
 
-/** The desktop widgets the user turned on, stacked above the icon grid. */
+/** Goes up when the note is saved, so a note widget on another page shows the new text. */
+private var noteVersion by mutableStateOf(0)
+
+/** The widgets the user turned on for a desktop page, stacked above its icon grid. */
 @Composable
-fun DesktopWidgets(desktop: Desktop, onChange: (Desktop) -> Unit, modifier: Modifier = Modifier) {
-    if (desktop.widgets.isEmpty()) return
+fun DesktopWidgets(desktop: Desktop, page: Int, onChange: (Desktop) -> Unit, modifier: Modifier = Modifier) {
+    val widgets = desktop.widgets[page]
+    if (widgets.isEmpty()) return
     var menuFor by remember { mutableStateOf<String?>(null) }
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        desktop.widgets.forEach { id ->
+        widgets.forEach { id ->
             when (id) {
                 "clock" -> ClockWidget { menuFor = id }
                 "calendar" -> CalendarWidget { menuFor = id }
@@ -66,25 +70,27 @@ fun DesktopWidgets(desktop: Desktop, onChange: (Desktop) -> Unit, modifier: Modi
     menuFor?.let { id ->
         WidgetMenu(
             title = widgetName(id),
-            canMove = desktop.widgets.size > 1,
-            onMoveUp = { onChange(desktop.moveWidgetUp(id)); menuFor = null },
-            onRemove = { onChange(desktop.toggleWidget(id)); menuFor = null },
+            canMove = widgets.size > 1,
+            otherPages = (0 until Desktop.PAGES) - page,
+            onMoveUp = { onChange(desktop.moveWidgetUp(id, page)); menuFor = null },
+            onMoveTo = { onChange(desktop.moveWidget(id, page, it)); menuFor = null },
+            onRemove = { onChange(desktop.toggleWidget(id, page)); menuFor = null },
             onDismiss = { menuFor = null },
         )
     }
 }
 
-/** Picker opened from the app menu: turns each widget on or off. */
+/** Picker opened from the app menu: turns each widget of the page showing on or off. */
 @Composable
-fun WidgetsDialog(desktop: Desktop, onChange: (Desktop) -> Unit, onDismiss: () -> Unit) {
+fun WidgetsDialog(desktop: Desktop, page: Int, onChange: (Desktop) -> Unit, onDismiss: () -> Unit) {
     val c = LocalFreedomColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.widgets_title)) },
+        title = { Text(stringResource(R.string.widgets_title, page + 1)) },
         text = {
             Column {
                 Desktop.WIDGETS.forEach { id ->
-                    ToolCheck(widgetName(id), id in desktop.widgets) { onChange(desktop.toggleWidget(id)) }
+                    ToolCheck(widgetName(id), id in desktop.widgets[page]) { onChange(desktop.toggleWidget(id, page)) }
                 }
                 Text(stringResource(R.string.widgets_hint), color = c.textDim, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
             }
@@ -228,7 +234,7 @@ private fun uptime(ms: Long): String {
 @Composable
 private fun NoteWidget(onLongClick: () -> Unit) {
     val c = LocalFreedomColors.current
-    var note by remember { mutableStateOf(FreedomStorage.readConfig(NOTE_KEY).orEmpty()) }
+    val note = remember(noteVersion) { FreedomStorage.readConfig(NOTE_KEY).orEmpty() }
     var editing by remember { mutableStateOf(false) }
     WidgetCard(onClick = { editing = true }, onLongClick = onLongClick) {
         Text(
@@ -247,8 +253,8 @@ private fun NoteWidget(onLongClick: () -> Unit) {
             text = { ToolField(draft, { draft = it.take(1000) }, stringResource(R.string.note_empty), singleLine = false) },
             confirmButton = {
                 TextButton(onClick = {
-                    note = draft
                     FreedomStorage.writeConfig(NOTE_KEY, draft)
+                    noteVersion++
                     editing = false
                 }) { Text(stringResource(R.string.done), color = c.accent) }
             },
@@ -259,7 +265,15 @@ private fun NoteWidget(onLongClick: () -> Unit) {
 }
 
 @Composable
-private fun WidgetMenu(title: String, canMove: Boolean, onMoveUp: () -> Unit, onRemove: () -> Unit, onDismiss: () -> Unit) {
+private fun WidgetMenu(
+    title: String,
+    canMove: Boolean,
+    otherPages: List<Int>,
+    onMoveUp: () -> Unit,
+    onMoveTo: (Int) -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val c = LocalFreedomColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -267,6 +281,7 @@ private fun WidgetMenu(title: String, canMove: Boolean, onMoveUp: () -> Unit, on
         text = {
             Column {
                 if (canMove) MenuText(stringResource(R.string.widget_move_up), onMoveUp)
+                otherPages.forEach { MenuText(stringResource(R.string.widget_move_page, it + 1)) { onMoveTo(it) } }
                 MenuText(stringResource(R.string.widget_remove), onRemove)
             }
         },

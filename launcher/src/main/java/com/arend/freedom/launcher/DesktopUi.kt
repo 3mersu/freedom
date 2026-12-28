@@ -7,10 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +20,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -26,9 +31,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,29 +44,83 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.arend.freedom.core.FreedomApp
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.ui.ToolField
 import kotlin.math.abs
-import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val CellHeight = 96.dp
+private val GridPadding = 4.dp
 
-/** Everything between the status bar and the taskbar: widgets, then the icon grid. Scrolls when it does not fit. */
+/** Holding a dragged icon this close to the side of the screen turns the page. */
+private val EdgeWidth = 28.dp
+private const val EDGE_HOLD_MS = 700L
+
+/**
+ * The icon being dragged. It is drawn over the pages instead of inside one, so it stays under
+ * the finger while they turn. Positions are relative to the desktop area.
+ */
+private class DesktopDrag {
+    var item by mutableStateOf<DesktopItem?>(null)
+        private set
+    private var start = Offset.Zero
+    private var touch = Offset.Zero
+    var moved by mutableStateOf(Offset.Zero)
+
+    /** Top left corner of the icon, and the finger over it. */
+    val position get() = start + moved
+    val finger get() = position + touch
+
+    var area: LayoutCoordinates? = null
+    val grids = arrayOfNulls<LayoutCoordinates>(Desktop.PAGES)
+    val rows = IntArray(Desktop.PAGES) { 1 }
+
+    /** [corner] is where the icon is in the grid of its page, [touch] where the finger is in the icon. */
+    fun begin(item: DesktopItem, corner: Offset, touch: Offset) {
+        val area = area ?: return
+        val grid = grids[item.page] ?: return
+        start = area.localPositionOf(grid, corner)
+        this.touch = touch
+        moved = Offset.Zero
+        this.item = item
+    }
+
+    /** How far down the grid of [page] a height of the area is; pages scroll on their own. */
+    fun yInGrid(page: Int, y: Float): Float {
+        val area = area ?: return y
+        return grids[page]?.localPositionOf(area, Offset(0f, y))?.y ?: y
+    }
+
+    fun end() {
+        item = null
+        moved = Offset.Zero
+    }
+}
+
+/**
+ * Everything between the status bar and the taskbar: the desktop pages, side by side. Swipe to
+ * change page; a dragged icon held at the side of the screen turns the page with it.
+ */
 @Composable
 fun DesktopArea(
     desktop: Desktop,
+    pager: PagerState,
     apps: Map<String, FreedomApp>,
     folder: DesktopFolder,
     onChange: (Desktop) -> Unit,
@@ -68,24 +130,111 @@ fun DesktopArea(
     onWidgets: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
+    val drag = remember { DesktopDrag() }
+    BoxWithConstraints(modifier.fillMaxWidth().onGloballyPositioned { drag.area = it }) {
+        val cols = if (maxWidth > 600.dp) 6 else 4
+        val width = constraints.maxWidth.toFloat()
+        val edgePx = with(LocalDensity.current) { EdgeWidth.toPx() }
+        val edge by remember(width, edgePx) {
+            derivedStateOf {
+                when {
+                    drag.item == null || drag.moved.getDistance() < edgePx -> 0
+                    drag.finger.x < edgePx -> -1
+                    drag.finger.x > width - edgePx -> 1
+                    else -> 0
+                }
+            }
+        }
+        LaunchedEffect(edge) {
+            while (edge != 0) {
+                delay(EDGE_HOLD_MS)
+                val next = pager.targetPage + edge
+                if (next !in 0 until Desktop.PAGES) break
+                // Its own coroutine: leaving the edge must not stop the page halfway.
+                scope.launch { pager.animateScrollToPage(next) }
+            }
+        }
+
+        HorizontalPager(
+            pager,
+            Modifier.fillMaxSize(),
+            // Keeps every page alive: the one a drag started on must go on receiving the finger.
+            beyondViewportPageCount = Desktop.PAGES - 1,
+            userScrollEnabled = drag.item == null,
+        ) { page ->
+            DesktopPage(page, desktop, pager, cols, drag, apps, folder, onChange, onLaunch, onCapacity, onOpenIntent, onWidgets)
+        }
+        PageDots(pager, Modifier.align(Alignment.BottomCenter))
+        drag.item?.let { item ->
+            Box(
+                Modifier
+                    .offset { drag.position.round() }
+                    .size((maxWidth - GridPadding * 2) / cols, CellHeight)
+                    .scale(1.12f),
+                contentAlignment = Alignment.TopCenter,
+            ) { ItemIcon(item, apps, folder) }
+        }
+    }
+}
+
+/** Which page is showing. Sits in the empty strip under the last row of icons. */
+@Composable
+private fun PageDots(pager: PagerState, modifier: Modifier = Modifier) {
+    val c = LocalFreedomColors.current
+    val label = stringResource(R.string.desktop_page, pager.currentPage + 1, Desktop.PAGES)
+    Row(
+        modifier
+            .padding(bottom = 4.dp)
+            .background(c.background.copy(alpha = 0.35f), CircleShape)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        repeat(Desktop.PAGES) { page ->
+            Box(Modifier.size(6.dp).background(if (page == pager.currentPage) c.accent else c.text.copy(alpha = 0.4f), CircleShape))
+        }
+    }
+}
+
+/** One page: its widgets, then its icon grid. Scrolls when it does not fit. */
+@Composable
+private fun DesktopPage(
+    page: Int,
+    desktop: Desktop,
+    pager: PagerState,
+    cols: Int,
+    drag: DesktopDrag,
+    apps: Map<String, FreedomApp>,
+    folder: DesktopFolder,
+    onChange: (Desktop) -> Unit,
+    onLaunch: (FreedomApp) -> Unit,
+    onCapacity: (Int) -> Unit,
+    onOpenIntent: (Intent) -> Unit,
+    onWidgets: () -> Unit,
+) {
     val density = LocalDensity.current
     var widgetsHeight by remember { mutableStateOf(0) }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val left = maxHeight - with(density) { widgetsHeight.toDp() }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.onSizeChanged { widgetsHeight = it.height }) { DesktopWidgets(desktop, onChange) }
-            DesktopGrid(desktop, apps, folder, left.coerceAtLeast(CellHeight), onChange, onLaunch, onCapacity, onOpenIntent, onWidgets)
+            Box(Modifier.onSizeChanged { widgetsHeight = it.height }) { DesktopWidgets(desktop, page, onChange) }
+            DesktopGrid(page, desktop, pager, cols, drag, apps, folder, left.coerceAtLeast(CellHeight), onChange, onLaunch, onCapacity, onOpenIntent, onWidgets)
         }
     }
 }
 
 /**
- * Desktop grid: tap to open, long-press and drag to move. Dropping an app on another app makes
- * a folder; dropping it on a folder puts it inside. Long-press without moving opens the item menu.
+ * Icon grid of a page: tap to open, long-press and drag to move. Dropping an app on another app
+ * makes a folder; dropping it on a folder puts it inside. Long-press without moving opens the item menu.
  */
 @Composable
 private fun DesktopGrid(
+    page: Int,
     desktop: Desktop,
+    pager: PagerState,
+    cols: Int,
+    drag: DesktopDrag,
     apps: Map<String, FreedomApp>,
     folder: DesktopFolder,
     minHeight: Dp,
@@ -94,50 +243,45 @@ private fun DesktopGrid(
     onCapacity: (Int) -> Unit,
     onOpenIntent: (Intent) -> Unit,
     onWidgets: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val files = rememberFileActions(folder, desktop, onChange)
+    val files = rememberFileActions(folder, desktop, page, onChange)
     var desktopMenu by remember { mutableStateOf(false) }
     val density = LocalDensity.current
     val folderName = stringResource(R.string.folder_new)
-    var dragging by remember { mutableStateOf<Int?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var menuFor by remember { mutableStateOf<DesktopItem?>(null) }
     var openFolder by remember { mutableStateOf<Int?>(null) }
+    val items = remember(desktop, page) { desktop.items.filter { it.page == page } }
 
-    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        val cols = if (maxWidth > 600.dp) 6 else 4
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = GridPadding).onGloballyPositioned { drag.grids[page] = it }) {
         val cellW = maxWidth / cols
         // Fill the screen, or grow (and scroll) when there are items further down.
-        val lastRow = (desktop.items.maxOfOrNull { it.cell } ?: 0) / cols
+        val lastRow = (items.maxOfOrNull { it.cell } ?: 0) / cols
         val rows = maxOf((minHeight / CellHeight).toInt(), lastRow + 1)
+        SideEffect { drag.rows[page] = rows }
         // One spare row, so there is always room to add an app.
-        LaunchedEffect(cols, rows) { onCapacity(cols * (rows + 1)) }
+        val showing = pager.currentPage == page
+        LaunchedEffect(cols, rows, showing) { if (showing) onCapacity(cols * (rows + 1)) }
         val cellWpx = with(density) { cellW.toPx() }
         val cellHpx = with(density) { CellHeight.toPx() }
+        val paddingPx = with(density) { GridPadding.toPx() }
 
         Box(
             Modifier.fillMaxWidth().height(maxOf(minHeight, CellHeight * rows)).pointerInput(desktop, cols) {
                 detectTapGestures(onLongPress = { p ->
                     val cell = (p.y / cellHpx).toInt() * cols + (p.x / cellWpx).toInt().coerceIn(0, cols - 1)
-                    if (desktop.at(cell) == null) desktopMenu = true
+                    if (desktop.at(cell, page) == null) desktopMenu = true
                 })
             },
         )
-        desktop.items.forEach { item ->
-            val col = item.cell % cols
-            val row = item.cell / cols
-            val isDragged = dragging == item.cell
-            val base = IntOffset((col * cellWpx).roundToInt(), (row * cellHpx).roundToInt())
+        items.forEach { item ->
+            val corner = Offset(item.cell % cols * cellWpx, item.cell / cols * cellHpx)
             Box(
                 Modifier
-                    .offset {
-                        if (isDragged) base + IntOffset(dragOffset.x.roundToInt(), dragOffset.y.roundToInt()) else base
-                    }
+                    .offset { corner.round() }
                     .size(cellW, CellHeight)
-                    .zIndex(if (isDragged) 1f else 0f)
-                    .scale(if (isDragged) 1.12f else 1f)
+                    // The dragged icon is drawn by DesktopArea, over the pages.
+                    .alpha(if (drag.item == item) 0f else 1f)
                     // Outside the drag detector, which then sees the release first: a long press must
                     // open the menu, never the item.
                     .clickable {
@@ -149,38 +293,33 @@ private fun DesktopGrid(
                     }
                     .pointerInput(item.cell, desktop) {
                         detectDragGesturesAfterLongPress(
-                            onDragStart = { dragging = item.cell; dragOffset = Offset.Zero },
-                            onDrag = { change, amount -> change.consume(); dragOffset += amount },
+                            onDragStart = { drag.begin(item, corner, it) },
+                            onDrag = { change, amount -> change.consume(); drag.moved += amount },
                             onDragEnd = {
-                                val moved = abs(dragOffset.x) > cellWpx / 3 || abs(dragOffset.y) > cellHpx / 3
+                                val toPage = pager.targetPage
+                                val moved = toPage != page || abs(drag.moved.x) > cellWpx / 3 || abs(drag.moved.y) > cellHpx / 3
                                 if (!moved) {
                                     menuFor = item
                                 } else {
-                                    val tc = ((col * cellWpx + dragOffset.x + cellWpx / 2) / cellWpx).toInt().coerceIn(0, cols - 1)
-                                    val tr = ((row * cellHpx + dragOffset.y + cellHpx / 2) / cellHpx).toInt().coerceIn(0, rows - 1)
+                                    val center = drag.position + Offset(cellWpx / 2, cellHpx / 2)
+                                    val tc = ((center.x - paddingPx) / cellWpx).toInt().coerceIn(0, cols - 1)
+                                    val tr = (drag.yInGrid(toPage, center.y) / cellHpx).toInt().coerceIn(0, drag.rows[toPage] - 1)
                                     val to = tr * cols + tc
                                     val moving = (item as? DesktopItem.Entry)?.let { folder.files[it.name] }
-                                    val target = (desktop.at(to) as? DesktopItem.Entry)?.let { folder.files[it.name] }
+                                    val target = (desktop.at(to, toPage) as? DesktopItem.Entry)?.let { folder.files[it.name] }
                                     if (moving != null && target != null && moving != target && target.isDirectory) {
                                         files.moveInto(moving, target)
                                     } else {
-                                        onChange(desktop.drop(item.cell, to, folderName))
+                                        onChange(desktop.drop(item.cell, to, folderName, page, toPage))
                                     }
                                 }
-                                dragging = null
-                                dragOffset = Offset.Zero
+                                drag.end()
                             },
-                            onDragCancel = { dragging = null; dragOffset = Offset.Zero },
+                            onDragCancel = { drag.end() },
                         )
                     },
                 contentAlignment = Alignment.TopCenter,
-            ) {
-                when (item) {
-                    is DesktopItem.App -> apps[item.pkg]?.let { DesktopIcon(it.label) { AppIcon(it.icon, Modifier.size(44.dp)) } }
-                    is DesktopItem.Folder -> DesktopIcon(item.name) { FolderIcon(item.pkgs.mapNotNull { apps[it] }) }
-                    is DesktopItem.Entry -> folder.files[item.name]?.let { f -> DesktopIcon(item.name) { FileIcon(f) } }
-                }
-            }
+            ) { ItemIcon(item, apps, folder) }
         }
     }
 
@@ -195,11 +334,20 @@ private fun DesktopGrid(
         } else ItemMenu(item, desktop, apps, onChange = onChange, onDismiss = { menuFor = null })
     }
     openFolder?.let { cell ->
-        val folder = desktop.at(cell) as? DesktopItem.Folder
+        val folder = desktop.at(cell, page) as? DesktopItem.Folder
         if (folder == null) openFolder = null
         else FolderDialog(folder, apps, onLaunch = { openFolder = null; onLaunch(it) },
-            onRemove = { pkg -> onChange(desktop.removeFromFolder(cell, pkg)) },
+            onRemove = { pkg -> onChange(desktop.removeFromFolder(cell, pkg, page)) },
             onDismiss = { openFolder = null })
+    }
+}
+
+@Composable
+private fun ItemIcon(item: DesktopItem, apps: Map<String, FreedomApp>, folder: DesktopFolder) {
+    when (item) {
+        is DesktopItem.App -> apps[item.pkg]?.let { DesktopIcon(it.label) { AppIcon(it.icon, Modifier.size(44.dp)) } }
+        is DesktopItem.Folder -> DesktopIcon(item.name) { FolderIcon(item.pkgs.mapNotNull { apps[it] }) }
+        is DesktopItem.Entry -> folder.files[item.name]?.let { f -> DesktopIcon(item.name) { FileIcon(f) } }
     }
 }
 
@@ -265,11 +413,11 @@ private fun ItemMenu(
                             MenuLine(stringResource(if (pinned) R.string.unpin_taskbar else R.string.pin_taskbar)) {
                                 onChange(if (pinned) desktop.unpin(item.pkg) else desktop.pin(item.pkg)); onDismiss()
                             }
-                            MenuLine(stringResource(R.string.desktop_remove)) { onChange(desktop.removeAt(item.cell)); onDismiss() }
+                            MenuLine(stringResource(R.string.desktop_remove)) { onChange(desktop.removeAt(item.cell, item.page)); onDismiss() }
                         }
                         is DesktopItem.Folder -> {
                             MenuLine(stringResource(R.string.folder_rename)) { renaming = true }
-                            MenuLine(stringResource(R.string.folder_remove)) { onChange(desktop.removeAt(item.cell)); onDismiss() }
+                            MenuLine(stringResource(R.string.folder_remove)) { onChange(desktop.removeAt(item.cell, item.page)); onDismiss() }
                         }
                         is DesktopItem.Entry -> Unit // has its own menu: FileMenu
                     }
@@ -278,7 +426,7 @@ private fun ItemMenu(
         },
         confirmButton = {
             if (renaming) TextButton(onClick = {
-                if (name.isNotBlank()) onChange(desktop.renameFolder(item.cell, name.trim()))
+                if (name.isNotBlank()) onChange(desktop.renameFolder(item.cell, name.trim(), item.page))
                 onDismiss()
             }) { Text(stringResource(R.string.done), color = c.accent) }
         },
@@ -330,11 +478,12 @@ private fun FolderDialog(
     )
 }
 
-/** Long-press on an app in the menu or the taskbar: add it to the desktop or pin it to the taskbar. */
+/** Long-press on an app in the menu or the taskbar: add it to a desktop page or pin it to the taskbar. */
 @Composable
 fun AppOptionsDialog(
     app: FreedomApp,
     desktop: Desktop,
+    page: Int,
     capacity: Int,
     onChange: (Desktop) -> Unit,
     onEditWebApp: (() -> Unit)? = null,
@@ -347,7 +496,7 @@ fun AppOptionsDialog(
         text = {
             Column {
                 if (!desktop.contains(app.key)) {
-                    MenuLine(stringResource(R.string.add_desktop)) { onChange(desktop.add(app.key, capacity)); onDismiss() }
+                    MenuLine(stringResource(R.string.add_desktop)) { onChange(desktop.add(app.key, capacity, page)); onDismiss() }
                 }
                 val pinned = app.key in desktop.pinned
                 MenuLine(stringResource(if (pinned) R.string.unpin_taskbar else R.string.pin_taskbar)) {

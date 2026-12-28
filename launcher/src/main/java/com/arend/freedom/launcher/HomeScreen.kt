@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -95,11 +96,15 @@ fun HomeScreen(
     desktopFolder: DesktopFolder,
     onCapacity: (Int) -> Unit = {},
     capacity: Int = 16,
+    /** Goes up when the Home button is pressed on the desktop: back to the first page. */
+    homePresses: Int = 0,
     onOpenIntent: (android.content.Intent) -> Unit = {},
 ) {
     val byPkg = remember(apps) { apps.associateBy { it.key } }
     var optionsFor by remember { mutableStateOf<FreedomApp?>(null) }
     var widgetsOpen by remember { mutableStateOf(false) }
+    val pager = rememberPagerState { Desktop.PAGES }
+    LaunchedEffect(homePresses) { if (homePresses > 0) pager.animateScrollToPage(0) }
     val c = LocalFreedomColors.current
     Box(Modifier.fillMaxSize().background(c.background)) {
         Wallpaper(hasStorage, refreshKey)
@@ -126,6 +131,7 @@ fun HomeScreen(
             }
             DesktopArea(
                 desktop = desktop,
+                pager = pager,
                 apps = byPkg,
                 folder = desktopFolder,
                 onChange = onDesktopChange,
@@ -188,12 +194,12 @@ fun HomeScreen(
         )
         optionsFor?.let { app ->
             AppOptionsDialog(
-                app, desktop, capacity, onDesktopChange,
+                app, desktop, pager.currentPage, capacity, onDesktopChange,
                 onEditWebApp = { onMenuOpenChange(false); onEditWebApp(app) }.takeIf { app.category == FreedomCategory.WEBAPPS },
                 onDismiss = { optionsFor = null },
             )
         }
-        if (widgetsOpen) WidgetsDialog(desktop, onDesktopChange, onDismiss = { widgetsOpen = false })
+        if (widgetsOpen) WidgetsDialog(desktop, pager.currentPage, onDesktopChange, onDismiss = { widgetsOpen = false })
     }
 }
 
