@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <!-- The icon of the notification: the same shield, only in white. -->
+    <group android:translateX="-26" android:translateY="-26.5">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,30 L74,37 L74,53 C74,66 66,74 54,79 C42,74 34,66 34,53 L34,37 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,44 A6,6 0 0,1 57,55.2 L59,65 L49,65 L51,55.2 A6,6 0 0,1 54,44 Z" />
+    </group>
+</vector>

@@ -35,6 +35,12 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | [Bluetooth Scanner](bluetooth.md) | aparelhos Bluetooth clássicos e BLE por perto |
 | [Wi-Fi Scanner](wifi.md) | redes Wi-Fi por perto: canal, sinal, fabricante e segurança |
 
+## Rede
+
+| App | Para que serve |
+|---|---|
+| [VPN Client](vpn.md) | conecta em VPNs OpenVPN com um arquivo `.ovpn`, como a do TryHackMe |
+
 ## Ataques de senha
 
 | App | Para que serve |
