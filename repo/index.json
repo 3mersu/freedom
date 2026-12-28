@@ -246,6 +246,22 @@
       "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/wifi.png"
     },
     {
+      "id": "vpn",
+      "package": "com.arend.freedom.tools.vpn",
+      "name": {
+        "en": "VPN Client",
+        "pt": "VPN Client"
+      },
+      "description": {
+        "en": "Connects to OpenVPN servers with an .ovpn file, like the ones from TryHackMe, and shows your IP on the VPN.",
+        "pt": "Conecta em servidores OpenVPN com um arquivo .ovpn, como os do TryHackMe, e mostra o seu IP na VPN."
+      },
+      "category": "network",
+      "required": false,
+      "apk": "https://github.com/3mersu/freedom/releases/download/nightly/freedom-vpn.apk",
+      "icon": "https://raw.githubusercontent.com/3mersu/freedom/main/repo/icons/vpn.png"
+    },
+    {
       "id": "exif",
       "package": "com.arend.freedom.tools.exif",
       "name": {

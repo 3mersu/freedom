@@ -2,6 +2,16 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: VPN Client
+- Conecta em servidores **OpenVPN** com um arquivo **`.ovpn`**, como o do **TryHackMe**: importe, toque em
+  **Conectar** e pronto. Dá para guardar vários perfis.
+- Mostra o **seu IP na VPN** (toque para copiar), o servidor, o tempo, o tráfego e as redes que passam por ela. O resto
+  da internet continua fora da VPN, a não ser que o servidor peça tudo.
+- Continua ligado com o app fechado, com um botão para desconectar na notificação, e **reconecta sozinho** quando a rede
+  muda. Se algo falha, explica o motivo e o que fazer.
+- O protocolo foi escrito em Kotlin, dentro do próprio Freedom. Os perfis ficam só no app, porque têm a sua chave
+  particular. Entra no menu na categoria **Rede** e na Freedom Store.
+
 ### Área de trabalho com 3 páginas
 - **Arraste para os lados** para mudar de página. Os pontos embaixo mostram em qual você está, e o botão Início volta
   para a primeira.

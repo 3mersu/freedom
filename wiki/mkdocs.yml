@@ -63,6 +63,8 @@ nav:
           - NFC Tools: apps/nfc.md
           - Bluetooth Scanner: apps/bluetooth.md
           - Wi-Fi Scanner: apps/wifi.md
+      - Rede:
+          - VPN Client: apps/vpn.md
       - Ataques de senha:
           - Bruteforce: apps/bruteforce.md
           - Wordlist Generator: apps/wordlist.md
