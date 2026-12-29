@@ -3,8 +3,14 @@ package com.arend.freedom.tools.dirbuster
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.SecureRandom
+import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.X509TrustManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
@@ -22,6 +28,22 @@ data class Probe(val path: String, val code: Int, val location: String?)
 object DirBuster {
 
     private const val MAX_BODY_DRAIN = 2048
+
+    /**
+     * Accepts any TLS certificate. Authorized CTF, lab and self-hosted targets routinely use
+     * self-signed or hostname-mismatched certificates (and are often reached by raw IP), which the
+     * default verifier rejects — so every https probe would fail before the server even answers.
+     * This is a scanner for targets the user is allowed to test, so it connects like `curl -k`.
+     * Applied only to this tool's own connections, never to the whole app.
+     */
+    private val trustAllFactory: SSLSocketFactory by lazy {
+        val trustAll = object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {}
+            override fun checkServerTrusted(chain: Array<X509Certificate>?, authType: String?) {}
+            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+        }
+        SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustAll), SecureRandom()) }.socketFactory
+    }
 
     /**
      * Probes every path with up to [concurrency] requests at a time and calls [onResult] after each
@@ -80,6 +102,11 @@ object DirBuster {
                 readTimeout = timeoutMs
                 setRequestProperty("User-Agent", userAgent)
                 setRequestProperty("Accept", "*/*")
+                // Reach https targets with self-signed or mismatched certs (CTF, labs, raw IPs).
+                if (this is HttpsURLConnection) {
+                    sslSocketFactory = trustAllFactory
+                    setHostnameVerifier { _, _ -> true }
+                }
             }
             inFlight += conn
             val code = conn.responseCode
