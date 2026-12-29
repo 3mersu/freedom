@@ -2,6 +2,16 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Dir Buster
+- Procura **páginas, arquivos e pastas escondidos** em um site testando uma **wordlist** de caminhos comuns
+  (`login.php`, `robots.txt`, `admin`, `backup.zip`…). Vem com uma lista interna pronta, e dá para **carregar a sua** de
+  um `.txt` ou digitar caminhos extras.
+- Testa também as **extensões** que você escolher (`php`, `html`, `txt`…) em cada caminho, com **requisições em
+  paralelo** e tempo limite ajustáveis. Mostra o que achou **ao vivo**, com o código HTTP de cada um (200, 301, 403…) e
+  para onde um redirecionamento aponta.
+- Não segue redirecionamentos sozinho, então um `301`/`403` aparece como achado — útil em CTFs como o **Pickle Rick**
+  para encontrar a página de login. Entra no menu na categoria **Web** e na Freedom Store.
+
 ### Novo app: VPN Client
 - Conecta em servidores **OpenVPN** com um arquivo **`.ovpn`**, como o do **TryHackMe**: importe, toque em
   **Conectar** e pronto. Dá para guardar vários perfis.
