@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dir Buster</string>
+    <string name="subtitle">Find hidden pages, files and folders on a website</string>
+    <string name="target">Target URL</string>
+    <string name="target_hint">http://10.10.10.10 or example.com</string>
+    <string name="wordlist">Wordlist</string>
+    <string name="wordlist_bundled">Built-in list: %1$d paths</string>
+    <string name="wordlist_custom">Custom list: %1$s (%2$d paths)</string>
+    <string name="choose_wordlist">Choose a .txt list</string>
+    <string name="wordlist_reset">Use built-in</string>
+    <string name="extensions">Also try extensions</string>
+    <string name="extra_paths">Extra paths (one per line)</string>
+    <string name="extra_paths_hint">login.php\nsecret\nbackup.zip</string>
+    <string name="concurrency">Simultaneous requests: %1$d</string>
+    <string name="timeout">Timeout per request: %1$d ms</string>
+    <string name="total_paths">%1$d paths to try</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="findings">Findings</string>
+    <string name="nothing_found">Nothing found. Try another wordlist or extensions.</string>
+    <string name="progress">%1$d/%2$d (%3$d%%) · found: %4$d</string>
+    <string name="log_done">Finished in %1$s s\n%2$d found, %3$d not found</string>
+    <string name="log_stopped">Stopped after %1$s s\n%2$d found, %3$d not found</string>
+    <string name="log_errors">%1$d requests failed (timeout or unreachable)</string>
+    <string name="log_more">… and %1$d more findings</string>
+    <string name="error_url">Enter a valid target URL and at least one path to try.</string>
+    <string name="disclaimer">Only scan websites and servers that are yours or that you have permission to test.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dir Buster</string>
+    <string name="subtitle">Encontra páginas, arquivos e pastas escondidos em um site</string>
+    <string name="target">URL alvo</string>
+    <string name="target_hint">http://10.10.10.10 ou exemplo.com</string>
+    <string name="wordlist">Wordlist</string>
+    <string name="wordlist_bundled">Lista interna: %1$d caminhos</string>
+    <string name="wordlist_custom">Lista própria: %1$s (%2$d caminhos)</string>
+    <string name="choose_wordlist">Escolher um .txt</string>
+    <string name="wordlist_reset">Usar a interna</string>
+    <string name="extensions">Testar também as extensões</string>
+    <string name="extra_paths">Caminhos extras (um por linha)</string>
+    <string name="extra_paths_hint">login.php\nsecret\nbackup.zip</string>
+    <string name="concurrency">Requisições simultâneas: %1$d</string>
+    <string name="timeout">Tempo limite por requisição: %1$d ms</string>
+    <string name="total_paths">%1$d caminhos a testar</string>
+    <string name="start">Iniciar</string>
+    <string name="stop">Parar</string>
+    <string name="findings">Encontrados</string>
+    <string name="nothing_found">Nada encontrado. Tente outra wordlist ou extensões.</string>
+    <string name="progress">%1$d/%2$d (%3$d%%) · encontrados: %4$d</string>
+    <string name="log_done">Concluído em %1$s s\n%2$d encontrados, %3$d inexistentes</string>
+    <string name="log_stopped">Parado após %1$s s\n%2$d encontrados, %3$d inexistentes</string>
+    <string name="log_errors">%1$d requisições falharam (tempo limite ou inacessível)</string>
+    <string name="log_more">… e mais %1$d encontrados</string>
+    <string name="error_url">Informe uma URL alvo válida e ao menos um caminho para testar.</string>
+    <string name="disclaimer">Escaneie apenas sites e servidores seus ou que você tenha permissão para testar.</string>
+</resources>
