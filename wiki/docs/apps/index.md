@@ -40,6 +40,7 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | App | Para que serve |
 |---|---|
 | [VPN Client](vpn.md) | conecta em VPNs OpenVPN com um arquivo `.ovpn`, como a do TryHackMe |
+| [Netcat](netcat.md) | escuta um reverse shell numa porta TCP, ou conecta por TCP/UDP; a conexão segue com o app em segundo plano |
 
 ## Ataques de senha
 

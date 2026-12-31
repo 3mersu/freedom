@@ -65,6 +65,7 @@ nav:
           - Wi-Fi Scanner: apps/wifi.md
       - Rede:
           - VPN Client: apps/vpn.md
+          - Netcat: apps/netcat.md
       - Ataques de senha:
           - Bruteforce: apps/bruteforce.md
           - Wordlist Generator: apps/wordlist.md

@@ -2,6 +2,18 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: Netcat
+- Um **netcat** no celular, sem root. Dois modos: **Escutar** uma porta TCP (como `nc -lvp PORTA`) para
+  receber um **reverse shell**, e **Cliente** para conectar em um `host:porta` por **TCP ou UDP** e trocar dados.
+- O **log da conexão** mostra de onde veio (host e porta), o que chega e o que você envia, com um campo para
+  **mandar comandos de volta** e escolher a quebra de linha (**LF**, **CRLF** ou nenhuma).
+- **Resolve a falta de memória:** a escuta roda num **serviço em primeiro plano** com notificação fixa, então
+  a conexão **continua de pé quando você troca de app** — dá para deixar escutando e ir ao navegador disparar o
+  shell sem o Android matar a conexão. Dá para parar pela notificação ou pelo app.
+- Portas abaixo de 1024 exigem root, então o app usa **portas altas** (3333 por padrão) e avisa com clareza
+  quando algo falha (porta em uso, conexão recusada, host não encontrado…). Entra no menu na categoria **Rede**
+  e na Freedom Store.
+
 ### Novo app: Dir Buster
 - Procura **páginas, arquivos e pastas escondidos** em um site testando uma **wordlist** de caminhos comuns
   (`login.php`, `robots.txt`, `admin`, `backup.zip`…). Vem com uma lista interna pronta, e dá para **carregar a sua** de
