@@ -142,7 +142,7 @@ object ApkAnalyzer {
     }
 
     private fun certificates(info: PackageInfo): List<Certificate> {
-        val signatures: Array<Signature> = when {
+        val signatures: Array<out Signature> = when {
             Build.VERSION.SDK_INT >= 28 -> info.signingInfo?.let {
                 if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory
             }.orEmpty()
