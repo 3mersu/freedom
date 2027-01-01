@@ -14,4 +14,22 @@
     <string name="cat_webapps">Web apps</string>
     <string name="cat_other">Other</string>
     <string name="cat_android">Android apps</string>
+
+    <!-- Shared "Use Termux" option, reused by every tool that can use Termux as a backend. -->
+    <string name="termux_use">Use Termux</string>
+    <string name="termux_cancel">Cancel</string>
+    <string name="termux_install">Install</string>
+    <string name="termux_open_page">Open install page</string>
+    <string name="termux_open_app">Open Termux</string>
+    <string name="termux_ready">Termux ready · %1$s</string>
+    <string name="termux_checking">Checking Termux…</string>
+    <string name="termux_installing">Installing %1$s in Termux…</string>
+    <string name="termux_needs_app">Termux is not installed</string>
+    <string name="termux_needs_pkg">%1$s is not installed in Termux</string>
+    <string name="termux_needs_permission">Allow Freedom to run commands in Termux</string>
+    <string name="termux_app_title">Install Termux?</string>
+    <string name="termux_app_message">This tool can use Termux as a backend to run real Linux tools. Termux is a separate free app. Freedom will open its install page (F-Droid); after installing and opening Termux once, come back and tick the box again to install %1$s.</string>
+    <string name="termux_pkg_title">Install %1$s in Termux?</string>
+    <string name="termux_pkg_message">Freedom will run \"pkg install %1$s\" in Termux. This downloads the package over your connection. Continue?</string>
+    <string name="termux_setup_needed">Termux refused the command. In Termux run: echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</string>
 </resources>

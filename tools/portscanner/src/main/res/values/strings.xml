@@ -26,4 +26,16 @@
     <string name="error_host">✗ Could not find the host %1$s</string>
     <string name="udp_note">UDP only confirms a port when the service replies. \"No response\" can mean open or filtered.</string>
     <string name="disclaimer">Only scan devices and servers that are yours or that you have permission to test.</string>
+
+    <!-- Termux / nmap backend -->
+    <string name="nmap_advantage">With Termux, nmap adds service/version detection (-sV), NSE scripts and a real UDP scan — beyond plain sockets.</string>
+    <string name="nmap_running">Running nmap against %1$s… (keeps going in the background)</string>
+    <string name="nmap_done">nmap finished in %1$s s · %2$d open</string>
+    <string name="nmap_stopped">Stopped after %1$s s</string>
+    <string name="nmap_open_ports">Open ports</string>
+    <string name="nmap_output">nmap output</string>
+    <string name="nmap_note_running">Running nmap scan…</string>
+    <string name="nmap_err_unreachable">Could not reach Termux. Open it once, allow the permission, and make sure allow-external-apps is on.</string>
+    <string name="nmap_err_termux">Termux error: %1$s</string>
+    <string name="nmap_err_generic">nmap could not complete the scan.</string>
 </resources>
