@@ -2,6 +2,19 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Port Scanner com backend Termux (nmap)
+- Nova opção **Utilizar Termux** no Port Scanner. Marcada, a varredura passa a rodar o **nmap** de verdade
+  pelo [Termux](https://3mersu.github.io/freedom/apps/terminal/) em vez do scanner de sockets em Kotlin: ganha
+  **detecção de serviço/versão** (`-sV`), **scripts NSE** e uma **varredura UDP** de verdade.
+- **Se o Termux já estiver instalado, a opção já vem marcada.** Se não estiver, o app avisa e abre a página de
+  instalação (F-Droid). Na primeira vez, **com o seu consentimento**, o Freedom roda `pkg install nmap` para
+  instalar a ferramenta — nada é instalado sem você confirmar.
+- A varredura nmap roda num **serviço em primeiro plano** com notificação, então **continua quando você troca de
+  app** e dá para parar pela notificação. O scanner de sockets nativo continua igual para quem não usa Termux.
+- **Ponte reutilizável app↔Termux** no core (`com.arend.freedom.core.termux.Termux` + a opção de UI compartilhada),
+  para as próximas ferramentas reaproveitarem o mesmo padrão: o app manda o comando, o Termux executa e o app
+  formata a saída, usando o serviço `RUN_COMMAND` do Termux.
+
 ### Novo app: Netcat
 - Um **netcat** no celular, sem root. Dois modos: **Escutar** uma porta TCP (como `nc -lvp PORTA`) para
   receber um **reverse shell**, e **Cliente** para conectar em um `host:porta` por **TCP ou UDP** e trocar dados.

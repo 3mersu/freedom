@@ -1,8 +1,10 @@
 package com.arend.freedom.tools.portscanner
 
+import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arend.freedom.core.termux.Termux
 import java.net.InetAddress
 import java.net.UnknownHostException
 import kotlinx.coroutines.Dispatchers
@@ -44,13 +46,23 @@ data class ScanState(
     )
 }
 
+/** Where the Termux/nmap backend stands, so the screen knows what to show and offer. */
+enum class TermuxStatus { UNKNOWN, CHECKING, NEEDS_APP, NEEDS_PERMISSION, NEEDS_SETUP, NEEDS_PKG, INSTALLING, READY }
+
+data class TermuxUi(val status: TermuxStatus = TermuxStatus.UNKNOWN)
+
 /** Owns the running scan, so rotating the screen doesn't interrupt it. */
 class ScanViewModel : ViewModel() {
     private val _state = MutableStateFlow(ScanState())
     val state: StateFlow<ScanState> = _state.asStateFlow()
 
+    private val _termux = MutableStateFlow(TermuxUi())
+    val termux: StateFlow<TermuxUi> = _termux.asStateFlow()
+
     private var job: Job? = null
     private var startedAt = 0L
+
+    // --- Built-in Kotlin socket scan (no Termux) ------------------------------------------------
 
     fun start(host: String, ports: List<Int>, protocol: Protocol, concurrency: Int, timeoutMs: Int) {
         if (_state.value.running) return
@@ -81,4 +93,51 @@ class ScanViewModel : ViewModel() {
     /** Ignores late results from a scan that was already stopped or replaced. */
     private fun update(id: Int, change: (ScanState) -> ScanState) =
         _state.update { if (it.id == id && it.running) change(it) else it }
+
+    // --- Termux / nmap backend ------------------------------------------------------------------
+
+    /**
+     * Recomputes how ready the Termux backend is. Fast checks (app + permission) run inline;
+     * whether the package is installed needs a Termux round-trip, so that runs in the background.
+     */
+    fun refreshTermux(context: Context) {
+        val app = context.applicationContext
+        when {
+            !Termux.isInstalled(app) -> _termux.value = TermuxUi(TermuxStatus.NEEDS_APP)
+            !Termux.hasPermission(app) -> _termux.value = TermuxUi(TermuxStatus.NEEDS_PERMISSION)
+            else -> {
+                _termux.value = TermuxUi(TermuxStatus.CHECKING)
+                viewModelScope.launch(Dispatchers.IO) {
+                    val out = Termux.run(app, Termux.Scripts.has(Nmap.BINARY))
+                    _termux.value = TermuxUi(
+                        when {
+                            !out.reached -> TermuxStatus.NEEDS_APP
+                            // Reachable but refused: usually allow-external-apps is off.
+                            out.error != null -> TermuxStatus.NEEDS_SETUP
+                            out.stdout.trim() == "ok" -> TermuxStatus.READY
+                            else -> TermuxStatus.NEEDS_PKG
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    /** Installs nmap in Termux (the user has already consented), then re-checks readiness. */
+    fun installPackage(context: Context) {
+        val app = context.applicationContext
+        if (_termux.value.status == TermuxStatus.INSTALLING) return
+        _termux.value = TermuxUi(TermuxStatus.INSTALLING)
+        viewModelScope.launch(Dispatchers.IO) {
+            Termux.run(app, Termux.Scripts.install(Nmap.PACKAGE))
+            refreshTermux(app)
+        }
+    }
+
+    /** Starts an nmap scan through the foreground service; output arrives via [NmapScanHub]. */
+    fun startNmap(context: Context, host: String, ports: String, protocol: Protocol) {
+        NmapScanService.start(context.applicationContext, host, Nmap.command(host, ports, protocol))
+    }
+
+    fun stopNmap(context: Context) = NmapScanService.stop(context.applicationContext)
 }

@@ -14,4 +14,22 @@
     <string name="cat_webapps">Web apps</string>
     <string name="cat_other">Outros</string>
     <string name="cat_android">Apps Android</string>
+
+    <!-- Opção "Utilizar Termux" compartilhada, reutilizada por toda ferramenta que usa Termux como backend. -->
+    <string name="termux_use">Utilizar Termux</string>
+    <string name="termux_cancel">Cancelar</string>
+    <string name="termux_install">Instalar</string>
+    <string name="termux_open_page">Abrir página de instalação</string>
+    <string name="termux_open_app">Abrir o Termux</string>
+    <string name="termux_ready">Termux pronto · %1$s</string>
+    <string name="termux_checking">Verificando o Termux…</string>
+    <string name="termux_installing">Instalando %1$s no Termux…</string>
+    <string name="termux_needs_app">Termux não está instalado</string>
+    <string name="termux_needs_pkg">%1$s não está instalado no Termux</string>
+    <string name="termux_needs_permission">Permita o Freedom rodar comandos no Termux</string>
+    <string name="termux_app_title">Instalar o Termux?</string>
+    <string name="termux_app_message">Esta ferramenta pode usar o Termux como backend para rodar ferramentas Linux de verdade. O Termux é um app gratuito à parte. O Freedom vai abrir a página de instalação (F-Droid); depois de instalar e abrir o Termux uma vez, volte aqui e marque a opção de novo para instalar o %1$s.</string>
+    <string name="termux_pkg_title">Instalar %1$s no Termux?</string>
+    <string name="termux_pkg_message">O Freedom vai rodar \"pkg install %1$s\" no Termux. Isso baixa o pacote pela sua conexão. Continuar?</string>
+    <string name="termux_setup_needed">O Termux recusou o comando. No Termux rode: echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties &amp;&amp; termux-reload-settings</string>
 </resources>

@@ -26,4 +26,16 @@
     <string name="error_host">✗ Não foi possível encontrar o host %1$s</string>
     <string name="udp_note">Em UDP, a porta só é confirmada quando o serviço responde. \"Sem resposta\" pode ser aberta ou filtrada.</string>
     <string name="disclaimer">Escaneie apenas aparelhos e servidores seus ou que você tenha permissão para testar.</string>
+
+    <!-- Backend Termux / nmap -->
+    <string name="nmap_advantage">Com o Termux, o nmap acrescenta detecção de serviço/versão (-sV), scripts NSE e uma varredura UDP de verdade — além do alcance de sockets puros.</string>
+    <string name="nmap_running">Rodando o nmap em %1$s… (continua em segundo plano)</string>
+    <string name="nmap_done">nmap concluído em %1$s s · %2$d abertas</string>
+    <string name="nmap_stopped">Parado após %1$s s</string>
+    <string name="nmap_open_ports">Portas abertas</string>
+    <string name="nmap_output">Saída do nmap</string>
+    <string name="nmap_note_running">Rodando varredura nmap…</string>
+    <string name="nmap_err_unreachable">Não foi possível falar com o Termux. Abra-o uma vez, permita o acesso e confira se allow-external-apps está ativo.</string>
+    <string name="nmap_err_termux">Erro do Termux: %1$s</string>
+    <string name="nmap_err_generic">O nmap não conseguiu concluir a varredura.</string>
 </resources>
