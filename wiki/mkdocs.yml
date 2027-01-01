@@ -78,6 +78,7 @@ nav:
           - Hash Toolkit: apps/hash.md
           - Encoder/Decoder: apps/encoder.md
           - SQLite Viewer: apps/sqlite.md
+          - APK Analyzer: apps/apkanalyzer.md
           - Editor: apps/editor.md
           - Files: apps/files.md
           - Find: apps/find.md

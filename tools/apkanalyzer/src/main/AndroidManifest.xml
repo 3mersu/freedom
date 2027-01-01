@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Optional Termux backend: run the decompiler (jadx/apktool) in Termux and read its output. -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+
+    <!-- Decompiling a big APK can take minutes; the foreground service keeps it alive in the
+         background with a notification. "specialUse" because waiting on a Termux command is not one
+         of Android's predefined foreground-service types. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- So this app can see Termux to check it is installed and launch it (Android 11+). The broader
+         "see installed apps to analyze" visibility comes from the launcher query declared in core. -->
+    <queries>
+        <package android:name="com.termux" />
+    </queries>
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Freedom"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Freedom contract: this is what makes the app show up in the Freedom menu. -->
+            <intent-filter>
+                <action android:name="com.arend.freedom.action.APP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.arend.freedom.CATEGORY"
+                android:value="utilities" />
+        </activity>
+
+        <!-- Keeps the Termux decompile/diff alive while the user switches apps. -->
+        <service
+            android:name=".DecompileService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a user-started APK decompile running in Termux while the app is in the background." />
+        </service>
+    </application>
+</manifest>
