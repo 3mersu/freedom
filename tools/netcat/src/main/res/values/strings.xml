@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Netcat</string>
+    <string name="subtitle">Listen for a reverse shell, or connect to a host over TCP/UDP</string>
+
+    <string name="mode">Mode</string>
+    <string name="mode_listen">Listener</string>
+    <string name="mode_connect">Client</string>
+
+    <string name="listen_port">Listen on port</string>
+    <string name="connect_port">Port</string>
+    <string name="port_invalid">Use a port from 1 to 65535</string>
+    <string name="privileged_hint">Ports below 1024 need root; Android will refuse them. Use a high port like 3333.</string>
+    <string name="listen_hint">Like nc -lvp PORT. Keep this open and switch to your browser; the connection stays up.</string>
+
+    <string name="protocol">Protocol</string>
+    <string name="udp_note">UDP has no connection: there is no confirmation the other side received or exists.</string>
+    <string name="host">Host or IP</string>
+    <string name="host_hint">10.10.0.5 or example.com</string>
+
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="connect">Connect</string>
+
+    <string name="transcript">Connection</string>
+    <string name="send">Send</string>
+    <string name="send_hint">Type a command to send back…</string>
+    <string name="ending_lf">LF</string>
+    <string name="ending_crlf">CRLF</string>
+    <string name="ending_none">no newline</string>
+
+    <string name="status_starting">Starting…</string>
+    <string name="status_connecting">Connecting to %1$s:%2$d…</string>
+    <string name="status_listening">Listening on port %1$d — waiting for a connection</string>
+    <string name="status_connected">Connected to %1$s:%2$d · in %3$d B · out %4$d B</string>
+    <string name="status_closed">Connection closed</string>
+    <string name="status_failed">Failed</string>
+
+    <string name="note_working">Working…</string>
+    <string name="note_listening">Listening on port %1$d</string>
+    <string name="note_connected">Connected to %1$s:%2$d</string>
+
+    <string name="log_listening">Listening on 0.0.0.0:%1$d</string>
+    <string name="log_reachable">Reachable at %1$s:%2$d</string>
+    <string name="log_connecting">Connecting to %1$s:%2$d</string>
+    <string name="log_connected">Connection from %1$s:%2$d</string>
+    <string name="log_udp_ready">Ready to send to %1$s:%2$d (UDP)</string>
+    <string name="log_closed_remote">The other side closed the connection</string>
+    <string name="log_stopped">Stopped</string>
+    <string name="log_send_failed">Could not send: %1$s</string>
+
+    <string name="err_host">Could not find that host</string>
+    <string name="err_timeout">The connection timed out</string>
+    <string name="err_privileged">Port %1$d needs root. Android does not allow it; use a port of 1024 or higher.</string>
+    <string name="err_permission">Android refused the socket (missing permission)</string>
+    <string name="err_in_use">Port %1$d is already in use</string>
+    <string name="err_refused">The connection was refused: nothing is listening there</string>
+    <string name="err_unreachable">The network or host is unreachable</string>
+    <string name="err_generic">Error: %1$s</string>
+
+    <string name="disclaimer">Only connect to and listen for devices and servers that are yours or that you have permission to test.</string>
+</resources>
