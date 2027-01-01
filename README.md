@@ -57,6 +57,3 @@ Feito por **[@3mersu](https://instagram.com/elliot.alderson.404)** no Instagram.
 ## Licença
 
 [GPL-3.0](LICENSE). O visual é inspirado em distros de pentest, mas toda a arte é própria.
-
-**Topics**
-`android termux pentesting ethical-hacking security-tools ctf hacking-tools infosec network-scanner cybersecurity kotlin android-app`
