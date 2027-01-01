@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.arend.freedom.core.R as CoreR
 import com.arend.freedom.core.termux.Termux
 import com.arend.freedom.core.theme.LocalFreedomColors
 import com.arend.freedom.core.ui.FreedomActivity
@@ -152,16 +153,16 @@ class MainActivity : FreedomActivity() {
             )
             if (useTermux && !running) when (termux.status) {
                 TermuxStatus.NEEDS_APP -> ToolButtons {
-                    ToolButton(stringResource(R.string.termux_open_page)) { dialog = Dialog.INSTALL_APP }
+                    ToolButton(stringResource(CoreR.string.termux_open_page)) { dialog = Dialog.INSTALL_APP }
                 }
                 TermuxStatus.NEEDS_PERMISSION -> ToolButtons {
-                    ToolButton(stringResource(R.string.freedom_allow)) { Termux.requestPermission(this@MainActivity) }
+                    ToolButton(stringResource(CoreR.string.freedom_allow)) { Termux.requestPermission(this@MainActivity) }
                 }
                 TermuxStatus.NEEDS_SETUP -> ToolButtons {
-                    ToolButton(stringResource(R.string.termux_open_app)) { Termux.open(context) }
+                    ToolButton(stringResource(CoreR.string.termux_open_app)) { Termux.open(context) }
                 }
                 TermuxStatus.NEEDS_PKG -> ToolButtons {
-                    ToolButton(stringResource(R.string.termux_install)) { dialog = Dialog.INSTALL_PKG }
+                    ToolButton(stringResource(CoreR.string.termux_install)) { dialog = Dialog.INSTALL_PKG }
                 }
                 else -> Unit
             }
@@ -197,16 +198,16 @@ class MainActivity : FreedomActivity() {
 
         when (dialog) {
             Dialog.INSTALL_APP -> TermuxConsentDialog(
-                title = stringResource(R.string.termux_app_title),
-                message = stringResource(R.string.termux_app_message, Nmap.PACKAGE),
-                confirmLabel = stringResource(R.string.termux_open_page),
+                title = stringResource(CoreR.string.termux_app_title),
+                message = stringResource(CoreR.string.termux_app_message, Nmap.PACKAGE),
+                confirmLabel = stringResource(CoreR.string.termux_open_page),
                 onConfirm = { Termux.openInstallPage(context); dialog = Dialog.NONE },
                 onDismiss = { dialog = Dialog.NONE },
             )
             Dialog.INSTALL_PKG -> TermuxConsentDialog(
-                title = stringResource(R.string.termux_pkg_title, Nmap.PACKAGE),
-                message = stringResource(R.string.termux_pkg_message, Nmap.PACKAGE),
-                confirmLabel = stringResource(R.string.termux_install),
+                title = stringResource(CoreR.string.termux_pkg_title, Nmap.PACKAGE),
+                message = stringResource(CoreR.string.termux_pkg_message, Nmap.PACKAGE),
+                confirmLabel = stringResource(CoreR.string.termux_install),
                 onConfirm = { scan.installPackage(context); dialog = Dialog.NONE },
                 onDismiss = { dialog = Dialog.NONE },
             )
@@ -216,14 +217,14 @@ class MainActivity : FreedomActivity() {
 
     @Composable
     private fun termuxStatus(status: TermuxStatus): String = when (status) {
-        TermuxStatus.READY -> stringResource(R.string.termux_ready, Nmap.BINARY)
-        TermuxStatus.CHECKING -> stringResource(R.string.termux_checking)
-        TermuxStatus.INSTALLING -> stringResource(R.string.termux_installing, Nmap.PACKAGE)
-        TermuxStatus.NEEDS_APP -> stringResource(R.string.termux_needs_app)
-        TermuxStatus.NEEDS_PERMISSION -> stringResource(R.string.termux_needs_permission)
-        TermuxStatus.NEEDS_SETUP -> stringResource(R.string.termux_setup_needed)
-        TermuxStatus.NEEDS_PKG -> stringResource(R.string.termux_needs_pkg, Nmap.BINARY)
-        TermuxStatus.UNKNOWN -> stringResource(R.string.termux_checking)
+        TermuxStatus.READY -> stringResource(CoreR.string.termux_ready, Nmap.BINARY)
+        TermuxStatus.CHECKING -> stringResource(CoreR.string.termux_checking)
+        TermuxStatus.INSTALLING -> stringResource(CoreR.string.termux_installing, Nmap.PACKAGE)
+        TermuxStatus.NEEDS_APP -> stringResource(CoreR.string.termux_needs_app)
+        TermuxStatus.NEEDS_PERMISSION -> stringResource(CoreR.string.termux_needs_permission)
+        TermuxStatus.NEEDS_SETUP -> stringResource(CoreR.string.termux_setup_needed)
+        TermuxStatus.NEEDS_PKG -> stringResource(CoreR.string.termux_needs_pkg, Nmap.BINARY)
+        TermuxStatus.UNKNOWN -> stringResource(CoreR.string.termux_checking)
     }
 
     /** nmap report: the command, the open ports with service/version, and nmap's raw output. */
