@@ -10,6 +10,9 @@ Ele é dividido em apps separados que se encaixam: launcher, terminal, instalado
 
 *Freedom turns Android into its own pentest-distro-inspired system, **no root needed**, built from separate apps that fit together.*
 
+Reúne mais de 20 **ferramentas de segurança e pentest** num celular Android: scanner de portas, hash, DNS/WHOIS, encoder, esteganografia, NFC e Bluetooth — com **integração opcional ao Termux** (em andamento). Feito para **estudo de segurança, CTF e aprendizado de ethical hacking**.
+*Over 20 **security & pentesting tools** on an Android phone — port scanner, hash toolkit, DNS/WHOIS, encoder, steganography, NFC and Bluetooth — with **optional Termux integration** (in progress). Made for security study, CTF and ethical-hacking learning.*
+
 > O símbolo do Freedom é uma águia: liberdade.
 
 ## 📖 Documentação
