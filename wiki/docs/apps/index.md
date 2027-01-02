@@ -65,6 +65,7 @@ Instale e atualize todos pela [Freedom Store](updater.md).
 | [Hash Toolkit](hash.md) | gera, identifica e confere hashes de textos e arquivos |
 | [Encoder/Decoder](encoder.md) | Base64, Hex, URL, ROT13 e JWT |
 | [SQLite Viewer](sqlite.md) | tabelas, dados e consultas SQL de bancos SQLite |
+| [APK Analyzer](apkanalyzer.md) | inspeciona um APK (manifesto, assinatura, libs, segredos) e decompila via Termux |
 | [Editor](editor.md) | editor de textos |
 | [Files](files.md) | gerenciador de arquivos |
 | [Find](find.md) | procura texto ou arquivos |

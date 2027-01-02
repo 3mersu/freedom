@@ -2,6 +2,21 @@
 
 ## 0.4.0 (em desenvolvimento)
 
+### Novo app: APK Analyzer
+- Abre um **APK** (de um arquivo ou de um **app instalado**) e mostra o que ele é por dentro, **sem root
+  e sem instalar nada**. Análise **nativa em Kotlin, offline**: pacote, versão, API mín/alvo, tamanho e
+  **SHA-256**; **assinatura** (esquemas v1/v2/v3 e certificado com impressão SHA-256); indicadores de
+  segurança (**depurável**, **allowBackup**, HTTP sem criptografia); **permissões** com as **sensíveis em
+  destaque**; **componentes exportados**; **bibliotecas nativas** por ABI; e uma varredura dos bytes (dex,
+  recursos, assets) atrás de **URLs, IPs e possíveis segredos** (Google, AWS, GitHub, Stripe, JWT, chaves…).
+- **Backend Termux (opcional)** reaproveitando a ponte do core: marcando **Utilizar Termux**, ganha
+  **decompilação de verdade** — **jadx** reconstrói o **Java** e **apktool** decodifica o manifesto, os
+  recursos e o **smali** reais. Dá ainda para **comparar duas versões** (diff do apktool entre dois APKs).
+  **Se o Termux já estiver instalado, a opção já vem marcada**; a instalação de `jadx`/`apktool` só acontece
+  **com o seu consentimento**. A decompilação roda num **serviço em primeiro plano** (continua ao trocar de
+  app) e a saída completa fica salva na pasta `Freedom/home/apkanalyzer/`. Entra no menu em **Utilitários** e
+  na Freedom Store.
+
 ### Port Scanner com backend Termux (nmap)
 - Nova opção **Utilizar Termux** no Port Scanner. Marcada, a varredura passa a rodar o **nmap** de verdade
   pelo [Termux](https://3mersu.github.io/freedom/apps/terminal/) em vez do scanner de sockets em Kotlin: ganha

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">APK Analyzer</string>
+    <string name="subtitle">Inspect an APK: manifest, signature, libraries and secrets</string>
+    <string name="pick">Choose APK file</string>
+    <string name="pick_installed">Installed app</string>
+    <string name="installed_title">Choose an installed app</string>
+    <string name="loading">Analyzing…</string>
+    <string name="open_failed">Could not read this APK.</string>
+    <string name="disclaimer">Only analyze apps you own or are allowed to inspect. Findings are heuristic — a match is a lead, not proof.</string>
+    <string name="stop">Stop</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+
+    <!-- Overview -->
+    <string name="sec_overview">Overview</string>
+    <string name="lbl_package">Package</string>
+    <string name="lbl_version">Version</string>
+    <string name="lbl_sdk">Android API: min %1$d · target %2$d</string>
+    <string name="lbl_size">Size</string>
+    <string name="lbl_sha">APK SHA-256</string>
+
+    <!-- Signature -->
+    <string name="sec_signature">Signature</string>
+    <string name="sign_schemes">Schemes: %1$s</string>
+    <string name="sign_none">No v2/v3 signing block found.</string>
+    <string name="lbl_cert">Certificate</string>
+
+    <!-- Security flags -->
+    <string name="sec_flags">Security flags</string>
+    <string name="flag_debuggable">Debuggable: %1$s</string>
+    <string name="flag_allowbackup">Allow backup: %1$s</string>
+    <string name="flag_cleartext_default">Cleartext HTTP: allowed by default (targetSDK &lt; 28)</string>
+    <string name="flag_cleartext_blocked">Cleartext HTTP: blocked by default (targetSDK ≥ 28)</string>
+    <string name="warn_debuggable">⚠ Debuggable build — anyone can attach a debugger and read its data.</string>
+
+    <!-- Permissions -->
+    <string name="sec_permissions">Permissions (%1$d)</string>
+    <string name="perms_dangerous">Sensitive (%1$d)</string>
+    <string name="perms_other">Other</string>
+    <string name="perms_none">No permissions requested.</string>
+
+    <!-- Components -->
+    <string name="sec_exported">Exported components (%1$d)</string>
+    <string name="exported_none">No exported components.</string>
+
+    <!-- Native libraries -->
+    <string name="sec_abis">Native libraries</string>
+    <string name="abis_none">No bundled native libraries.</string>
+
+    <!-- Contents -->
+    <string name="sec_contents">Contents</string>
+    <string name="contents_summary">%1$d files · %2$d dex</string>
+
+    <!-- Findings -->
+    <string name="sec_urls">URLs (%1$d)</string>
+    <string name="sec_ips">IP addresses (%1$d)</string>
+    <string name="sec_secrets">Possible secrets (%1$d)</string>
+    <string name="secrets_none">No obvious secrets found in the scanned bytes.</string>
+
+    <!-- Termux / decompiler backend -->
+    <string name="dx_advantage">With Termux, jadx rebuilds readable Java and apktool decodes the real manifest, resources and smali — decompilation the phone cannot do on its own.</string>
+    <string name="dx_tool">Decompiler</string>
+    <string name="dx_run">Decompile</string>
+    <string name="dx_running">Running %1$s… (keeps going in the background)</string>
+    <string name="dx_done">%1$s finished in %2$s s</string>
+    <string name="dx_stopped">Stopped after %1$s s</string>
+    <string name="dx_output">Termux output</string>
+    <string name="dx_note_running">Running decompile…</string>
+    <string name="dx_out_hint">The full output is saved in the Freedom folder, so you can browse it in Files or Termux.</string>
+    <string name="dx_need_storage">Freedom needs access to the shared storage folder to hand the APK to Termux.</string>
+    <string name="dx_grant_storage">Grant storage access</string>
+    <string name="dx_err_unreachable">Could not reach Termux. Open it once, allow the permission, and make sure allow-external-apps is on.</string>
+    <string name="dx_err_termux">Termux error: %1$s</string>
+    <string name="dx_err_generic">The decompiler could not finish.</string>
+
+    <!-- Version diff -->
+    <string name="sec_diff">Compare two versions</string>
+    <string name="diff_pick">Choose the other APK</string>
+    <string name="diff_run">Diff (apktool)</string>
+    <string name="diff_ready">Second APK ready: %1$s</string>
+    <string name="diff_need_second">Choose a second APK to compare.</string>
+</resources>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Analisador de APKs</string>
+    <string name="subtitle">Inspeciona um APK: manifesto, assinatura, libs e segredos</string>
+    <string name="pick">Escolher arquivo APK</string>
+    <string name="pick_installed">App instalado</string>
+    <string name="installed_title">Escolha um app instalado</string>
+    <string name="loading">Analisando…</string>
+    <string name="open_failed">Não foi possível ler este APK.</string>
+    <string name="disclaimer">Analise apenas apps seus ou que você tenha permissão para inspecionar. As detecções são heurísticas — um achado é uma pista, não uma prova.</string>
+    <string name="stop">Parar</string>
+    <string name="yes">sim</string>
+    <string name="no">não</string>
+
+    <!-- Visão geral -->
+    <string name="sec_overview">Visão geral</string>
+    <string name="lbl_package">Pacote</string>
+    <string name="lbl_version">Versão</string>
+    <string name="lbl_sdk">API Android: mín %1$d · alvo %2$d</string>
+    <string name="lbl_size">Tamanho</string>
+    <string name="lbl_sha">SHA-256 do APK</string>
+
+    <!-- Assinatura -->
+    <string name="sec_signature">Assinatura</string>
+    <string name="sign_schemes">Esquemas: %1$s</string>
+    <string name="sign_none">Nenhum bloco de assinatura v2/v3 encontrado.</string>
+    <string name="lbl_cert">Certificado</string>
+
+    <!-- Indicadores de segurança -->
+    <string name="sec_flags">Indicadores de segurança</string>
+    <string name="flag_debuggable">Depurável: %1$s</string>
+    <string name="flag_allowbackup">Permite backup: %1$s</string>
+    <string name="flag_cleartext_default">HTTP sem criptografia: permitido por padrão (targetSDK &lt; 28)</string>
+    <string name="flag_cleartext_blocked">HTTP sem criptografia: bloqueado por padrão (targetSDK ≥ 28)</string>
+    <string name="warn_debuggable">⚠ Build depurável — qualquer um pode anexar um depurador e ler os dados.</string>
+
+    <!-- Permissões -->
+    <string name="sec_permissions">Permissões (%1$d)</string>
+    <string name="perms_dangerous">Sensíveis (%1$d)</string>
+    <string name="perms_other">Outras</string>
+    <string name="perms_none">Nenhuma permissão solicitada.</string>
+
+    <!-- Componentes -->
+    <string name="sec_exported">Componentes exportados (%1$d)</string>
+    <string name="exported_none">Nenhum componente exportado.</string>
+
+    <!-- Bibliotecas nativas -->
+    <string name="sec_abis">Bibliotecas nativas</string>
+    <string name="abis_none">Nenhuma biblioteca nativa incluída.</string>
+
+    <!-- Conteúdo -->
+    <string name="sec_contents">Conteúdo</string>
+    <string name="contents_summary">%1$d arquivos · %2$d dex</string>
+
+    <!-- Achados -->
+    <string name="sec_urls">URLs (%1$d)</string>
+    <string name="sec_ips">Endereços IP (%1$d)</string>
+    <string name="sec_secrets">Possíveis segredos (%1$d)</string>
+    <string name="secrets_none">Nenhum segredo óbvio nos bytes analisados.</string>
+
+    <!-- Backend Termux / decompilador -->
+    <string name="dx_advantage">Com o Termux, o jadx reconstrói Java legível e o apktool decodifica o manifesto, os recursos e o smali de verdade — decompilação que o celular não faz sozinho.</string>
+    <string name="dx_tool">Decompilador</string>
+    <string name="dx_run">Decompilar</string>
+    <string name="dx_running">Rodando o %1$s… (continua em segundo plano)</string>
+    <string name="dx_done">%1$s concluído em %2$s s</string>
+    <string name="dx_stopped">Parado após %1$s s</string>
+    <string name="dx_output">Saída do Termux</string>
+    <string name="dx_note_running">Rodando decompilação…</string>
+    <string name="dx_out_hint">A saída completa fica salva na pasta Freedom, para você navegar pelo Files ou pelo Termux.</string>
+    <string name="dx_need_storage">O Freedom precisa de acesso à pasta de armazenamento compartilhado para entregar o APK ao Termux.</string>
+    <string name="dx_grant_storage">Conceder acesso ao armazenamento</string>
+    <string name="dx_err_unreachable">Não foi possível falar com o Termux. Abra-o uma vez, permita o acesso e confira se allow-external-apps está ativo.</string>
+    <string name="dx_err_termux">Erro do Termux: %1$s</string>
+    <string name="dx_err_generic">O decompilador não conseguiu concluir.</string>
+
+    <!-- Diff entre versões -->
+    <string name="sec_diff">Comparar duas versões</string>
+    <string name="diff_pick">Escolher o outro APK</string>
+    <string name="diff_run">Diff (apktool)</string>
+    <string name="diff_ready">Segundo APK pronto: %1$s</string>
+    <string name="diff_need_second">Escolha um segundo APK para comparar.</string>
+</resources>
