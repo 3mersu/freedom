@@ -53,5 +53,19 @@
     <string name="nickname_by_random">The MAC is random and the device doesn\'t tell its name: the nickname lasts until the MAC changes.</string>
     <string name="nickname_own">Saved on this phone.</string>
     <string name="nickname_none">Can\'t save a nickname: without a MAC or a name, nothing tells this device from the others.</string>
+    <string name="find_hint">Find by name, IP or MAC</string>
+    <string name="find_showing">Showing %1$d of %2$d</string>
+    <string name="find_none">No device like that</string>
+    <string name="find_clear">Clear</string>
+    <string name="type">Type</string>
+    <string name="type_all">All</string>
+    <string name="type_phone">Phone</string>
+    <string name="type_computer">Computer</string>
+    <string name="type_tv">TV or console</string>
+    <string name="type_camera">Camera</string>
+    <string name="type_printer">Printer</string>
+    <string name="type_smart_home">Smart home</string>
+    <string name="type_network">Network</string>
+    <string name="type_unknown">Unidentified</string>
     <string name="disclaimer">Tap a device to see its details and give it a nickname. Only search networks that are yours or that you are allowed to test.</string>
 </resources>

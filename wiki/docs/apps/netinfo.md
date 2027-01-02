@@ -30,7 +30,24 @@ dentro do app.
 
 O Android não informa a força do sinal Wi-Fi dos outros aparelhos: só o roteador sabe.
 
-Toque num aparelho para ver os detalhes. **Copiar lista** copia todos de uma vez.
+Toque num aparelho para ver os detalhes. **Copiar lista** copia os que estão aparecendo.
+
+### Busca e filtros
+
+<figure markdown>
+  ![Busca e filtros](../assets/netinfo-filtros.png){ width="600" }
+</figure>
+
+- **Busca:** digite parte do nome, do apelido, do fabricante, do IP ou do MAC. O MAC pode ir com ou sem os dois-pontos, e
+  acentos e maiúsculas não importam.
+- **Filtros:** toque num tipo para ver só ele, ou em vários para somar. O número é quantos foram encontrados. **Todos**
+  volta à lista inteira.
+
+Nenhum aparelho informa o que é, então o **tipo é um palpite**, nesta ordem: o apelido, o nome na rede e o fabricante. Um
+aparelho de MAC aleatório sem outra pista conta como celular. Marcas que fazem de tudo, como Samsung e Apple, não bastam
+para saber, e aí ele fica em **Não identificado**.
+
+Se o palpite estiver errado, dê um apelido que diga o que é: “**Câmera** da garagem” vira câmera, “**TV** da sala” vira TV.
 
 ### MAC aleatório
 

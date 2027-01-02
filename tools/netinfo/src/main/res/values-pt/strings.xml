@@ -53,5 +53,19 @@
     <string name="nickname_by_random">O MAC é aleatório e o aparelho não informa um nome: o apelido vale até o MAC mudar.</string>
     <string name="nickname_own">Fica salvo neste celular.</string>
     <string name="nickname_none">Não dá para salvar um apelido: sem MAC nem nome, nada diferencia este aparelho dos outros.</string>
+    <string name="find_hint">Buscar por nome, IP ou MAC</string>
+    <string name="find_showing">Mostrando %1$d de %2$d</string>
+    <string name="find_none">Nenhum aparelho assim</string>
+    <string name="find_clear">Limpar</string>
+    <string name="type">Tipo</string>
+    <string name="type_all">Todos</string>
+    <string name="type_phone">Celular</string>
+    <string name="type_computer">Computador</string>
+    <string name="type_tv">TV ou videogame</string>
+    <string name="type_camera">Câmera</string>
+    <string name="type_printer">Impressora</string>
+    <string name="type_smart_home">Casa inteligente</string>
+    <string name="type_network">Rede</string>
+    <string name="type_unknown">Não identificado</string>
     <string name="disclaimer">Toque em um aparelho para ver os detalhes e dar um apelido. Procure apenas em redes suas ou que você tenha permissão para testar.</string>
 </resources>
