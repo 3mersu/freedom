@@ -137,6 +137,33 @@ class NetInfoTest {
         assertEquals(emptyMap<String, String>(), saved.renamed(random.identities(false), " "))
     }
 
+    private fun entry(name: String? = null, maker: String? = null, nickname: String? = null, mac: String? = "A4:00:00:00:00:01", gateway: Boolean = false) =
+        Entry(Device(ip("192.168.1.23"), name, mac), nickname, maker, own = false, gateway = gateway)
+
+    @Test fun guessesTheType() {
+        fun named(name: String) = entry(name).type
+        for (name in listOf("Redmi-Note-14-5G.home", "iPhonedeAna", "Galaxy-A14", "android-1a2b", "moto-g54")) assertEquals(name, DeviceType.PHONE, named(name))
+        for (name in listOf("DESKTOP-AB12", "Galaxy-Book3", "MacBook-Air", "PC01.lan")) assertEquals(name, DeviceType.COMPUTER, named(name))
+        for (name in listOf("android-tv", "SmartTV", "tv2.lan", "PS5-123")) assertEquals(name, DeviceType.TV, named(name))
+        assertEquals(DeviceType.PRINTER, named("HP3C52A1.home"))
+        // Not "pc", "cam" or the network's own name.
+        for (name in listOf("upcoming", "camila", "x.router")) assertEquals(name, DeviceType.UNKNOWN, named(name))
+
+        assertEquals(DeviceType.CAMERA, entry("ln_sta.home", "Hangzhou Huacheng Network Technology Co.,Ltd").type)
+        assertEquals(DeviceType.TV, entry(maker = "LG Electronics").type)
+        assertEquals(DeviceType.PHONE, entry(maker = "LG Electronics (Mobile Communications)").type)
+        assertEquals(DeviceType.UNKNOWN, entry(maker = "Samsung Electronics Co.,Ltd").type)
+        assertEquals(DeviceType.NETWORK, entry("home", gateway = true).type)
+        assertEquals(DeviceType.PHONE, entry(mac = "92:00:00:00:00:01").type)
+        assertEquals(DeviceType.SMART_HOME, entry("android", nickname = "Lâmpada da TV").type)
+    }
+
+    @Test fun findsByNameIpOrMac() {
+        val e = entry("Redmi-Note-14.home", "Maker", "Câmera da Ana", "9A:7D:27:2C:26:31")
+        for (query in listOf("", " ", "redmi", "note 14", "camera ANA", "1.23", "9a:7d", "9A-7D", "7d272c")) assertTrue(query, e.matches(query))
+        for (query in listOf("iphone", "redmi tv", "1.24", "9a:7e")) assertFalse(query, e.matches(query))
+    }
+
     @Test fun readsMdnsAndNetbiosNames() {
         val question = DeviceNames.mdnsQuestion(ip("192.168.0.9"))
         assertTrue(String(question, Charsets.ISO_8859_1).contains("\u00019\u00010\u0003168\u0003192\u0007in-addr\u0004arpa"))

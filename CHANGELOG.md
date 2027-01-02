@@ -92,6 +92,8 @@
   insiste com quem demora a responder, como um celular economizando bateria.
 - Avisa quando o aparelho usa **MAC aleatório**, que pode mudar e não serve como identidade fixa.
 - **Apelidos:** toque num aparelho para dar um nome a ele. Fica salvo no celular e aparece nas próximas buscas.
+- **Busca e filtros:** ache um aparelho por nome, apelido, fabricante, IP ou MAC, ou mostre só um tipo (celular, TV,
+  câmera, computador…). O tipo é deduzido pelo nome e pelo fabricante, e o apelido corrige.
 - Botão **Ajuda** e botão para copiar a lista.
 - No Android 14 ou mais novo, o Play Protect pode avisar que o app foi feito para uma versão mais antiga: é o que
   permite ver os MACs. A wiki explica.
